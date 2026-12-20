@@ -7,6 +7,7 @@
     const state = { collections:[], savedItems:[], followedCuratorIds:new Set(), recentlyViewed:[], loading:false };
     const expandedCollections = new Set();
     const collectionPreviewLimit = 8;
+    let openPopover = "";
     let panelRoot = null;
     const cloud = () => getCloud?.();
     const defaultCollection = () => state.collections.find((item) => item.isDefault) || null;
@@ -152,6 +153,9 @@
       return `<li class="retention-item"><button class="retention-item-main" type="button" data-retention-open="${esc(item.targetType)}" data-retention-id="${esc(item.targetId)}" aria-label="Buka ${esc(title)}"><span class="retention-item-media">${media}</span><span class="retention-item-copy"><span>${typeLabel}</span><strong>${esc(title)}</strong></span>${OPEN_ICON}</button><div class="retention-item-actions${otherCollections.length ? " has-copy" : ""}">${otherCollections.length ? `<select aria-label="Pilih koleksi tujuan" data-retention-target-collection>${otherCollections.map((candidate) => `<option value="${esc(candidate.id)}">${esc(candidate.name)}</option>`).join("")}</select><button class="retention-icon-button" type="button" data-retention-copy="${esc(item.targetType)}" data-retention-id="${esc(item.targetId)}" aria-label="Tambahkan ${esc(title)} ke koleksi terpilih" title="Tambah ke koleksi">${PLUS_ICON}</button>` : ""}<button class="retention-icon-button is-danger" type="button" data-retention-remove="${esc(item.targetType)}" data-retention-id="${esc(item.targetId)}" data-retention-collection="${esc(collection.id)}" aria-label="Hapus ${esc(title)} dari ${esc(collection.name)}" title="Hapus dari koleksi">${TRASH_ICON}</button></div></li>`;
     }
 
+    const HISTORY_ICON = `<svg class="retention-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>`;
+    const USERS_ICON = `<svg class="retention-action-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 19a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14a4.5 4.5 0 0 1 4.5 4.5"/></svg>`;
+
     function renderPanel(root) {
       if (!root) return;
       panelRoot = root;
@@ -163,12 +167,51 @@
         const remaining = Math.max(0, items.length - visibleItems.length);
         return `<details class="retention-collection"${collection.isDefault ? " open" : ""}><summary><span><span class="eyebrow">${collection.isDefault ? "KOLEKSI UTAMA" : "KOLEKSI"}</span><strong>${esc(collection.name)}</strong></span><span class="retention-collection-meta"><b>${items.length}</b><small>item</small>${CHEVRON_ICON}</span></summary><div class="retention-collection-body">${items.length ? `<ul>${visibleItems.map((item) => savedRow(item, collection)).join("")}</ul>` : `<p class="retention-empty">Belum ada item di koleksi ini.</p>`}${items.length > collectionPreviewLimit ? `<button class="retention-more-button" type="button" data-retention-more="${esc(collection.id)}">${expanded ? "Tampilkan lebih sedikit" : `Lihat ${remaining} lainnya`} <span aria-hidden="true">${expanded ? "↑" : "↓"}</span></button>` : ""}${collection.isDefault ? "" : `<button class="retention-delete-collection" type="button" data-retention-delete-collection="${esc(collection.id)}">Hapus koleksi</button>`}</div></details>`;
       }).join("");
-      const followed = [...state.followedCuratorIds].map((id) => titleFor("curator", id));
-      const recent = state.recentlyViewed.slice(0, 8).map((item) => `<li><span>${esc(item.targetType.toUpperCase())}</span><strong>${esc(titleFor(item.targetType, item.targetId))}</strong></li>`).join("");
-      root.innerHTML = `<div class="retention-panel-head"><div><p class="eyebrow" style="color:var(--clay)">YOUR COMOOTD</p><h3>Simpan, susun, kembali lagi.</h3></div><p>Koleksi dan riwayat hanya bisa dilihat dari akunmu.</p></div><form class="retention-create" data-retention-create-collection><input name="collectionName" maxlength="60" required placeholder="Nama koleksi baru" /><button class="button-outline" type="submit">+ Buat koleksi</button></form><div class="retention-collections">${collections || `<p class="member-help">Simpan satu look atau produk untuk membuat koleksi utama.</p>`}</div><div class="retention-summary"><article><span class="eyebrow">CURATOR DIIKUTI</span><p>${followed.length ? esc(followed.join(" · ")) : "Belum mengikuti Curator."}</p></article><article><span class="eyebrow">TERAKHIR DILIHAT</span>${recent ? `<ul>${recent}</ul>` : `<p>Riwayatmu masih kosong.</p>`}</article></div>`;
+      const followedEntries = [...state.followedCuratorIds].map((id) => {
+        const curator = entryFor("curator", id);
+        return {
+          id,
+          name: curator?.displayName || curator?.display_name || titleFor("curator", id),
+          handle: curator?.handle || ""
+        };
+      });
+      const recentList = state.recentlyViewed.slice(0, 12);
+      const historyOpen = openPopover === "history";
+      const followingOpen = openPopover === "following";
+      const popBody = historyOpen
+        ? (recentList.length
+          ? `<ul class="retention-pop-list">${recentList.map((item) => {
+              const title = titleFor(item.targetType, item.targetId);
+              const image = imageFor(item.targetType, item.targetId);
+              const typeLabel = item.targetType === "look" ? "LOOK" : "PRODUK";
+              const media = image ? `<img src="${esc(image)}" alt="" loading="lazy" decoding="async" />` : `<span aria-hidden="true">${typeLabel.slice(0, 1)}</span>`;
+              return `<li><button class="retention-pop-row" type="button" data-retention-open="${esc(item.targetType)}" data-retention-id="${esc(item.targetId)}"><span class="retention-pop-thumb">${media}</span><span class="retention-pop-copy"><span>${typeLabel}</span><strong>${esc(title)}</strong></span>${OPEN_ICON}</button></li>`;
+            }).join("")}</ul>`
+          : `<p class="retention-pop-empty">Riwayat dilihat masih kosong.</p>`)
+        : followingOpen
+          ? (followedEntries.length
+            ? `<div class="retention-pop-chips">${followedEntries.map((entry) => entry.handle
+                ? `<a class="retention-pop-chip" href="/curators/${encodeURIComponent(entry.handle)}"><strong>${esc(entry.name)}</strong><span>@${esc(entry.handle)}</span></a>`
+                : `<span class="retention-pop-chip"><strong>${esc(entry.name)}</strong></span>`).join("")}</div>`
+            : `<p class="retention-pop-empty">Belum mengikuti Curator.</p>`)
+          : "";
+      const popTitle = historyOpen ? "Terakhir dilihat" : followingOpen ? "Curator diikuti" : "";
+      root.innerHTML = `<div class="retention-panel-head"><div><p class="eyebrow" style="color:var(--clay)">YOUR COMOOTD</p><h3>Simpan, susun, kembali lagi.</h3></div><p>Koleksi dan riwayat hanya bisa dilihat dari akunmu.</p></div><form class="retention-create" data-retention-create-collection><input name="collectionName" maxlength="60" required placeholder="Nama koleksi baru" /><button class="button-outline" type="submit">+ Buat koleksi</button></form><div class="retention-collections">${collections || `<p class="member-help">Simpan satu look atau produk untuk membuat koleksi utama.</p>`}</div><div class="retention-pop-wrap"><div class="retention-pop-bar" role="group" aria-label="Riwayat dan kurator diikuti"><button class="retention-pop-pill${historyOpen ? " is-active" : ""}" type="button" data-retention-pop="history" aria-expanded="${historyOpen}">${HISTORY_ICON}<span>Riwayat dilihat</span><b>${recentList.length}</b></button><button class="retention-pop-pill${followingOpen ? " is-active" : ""}" type="button" data-retention-pop="following" aria-expanded="${followingOpen}">${USERS_ICON}<span>Kurator diikuti</span><b>${followedEntries.length}</b></button></div><div class="retention-pop-drawer"${openPopover ? "" : " hidden"} role="region" aria-label="${esc(popTitle || "Detail aktivitas")}"><div class="retention-pop-drawer-head"><strong>${esc(popTitle)}</strong><button class="retention-pop-close" type="button" data-retention-pop-close aria-label="Tutup">×</button></div>${popBody}</div></div>`;
     }
 
     document.addEventListener("click", (event) => {
+      const popToggle = event.target.closest("[data-retention-pop]");
+      if (popToggle) {
+        const target = popToggle.dataset.retentionPop;
+        openPopover = openPopover === target ? "" : target;
+        renderPanel(panelRoot);
+        return;
+      }
+      if (event.target.closest("[data-retention-pop-close]")) {
+        openPopover = "";
+        renderPanel(panelRoot);
+        return;
+      }
       const open = event.target.closest("[data-retention-open]");
       if (open) { window.dispatchEvent(new CustomEvent("comootd:open-retention-item", { detail:{ type:open.dataset.retentionOpen, id:open.dataset.retentionId } })); return; }
       const more = event.target.closest("[data-retention-more]");

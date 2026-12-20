@@ -1181,12 +1181,12 @@
     const looks = ownCuratorLooks().sort((a, b) => String(b.publishedAt).localeCompare(String(a.publishedAt)));
     const quota = state.curator?.maxPublishedLooks || DEFAULT_QUOTA;
     const publishDisabled = publishedOwnLookCount() >= quota;
-    return `<section class="curator-studio-panel" data-curator-studio-panel="looks"><p class="eyebrow" style="color:var(--clay)">YOUR LOOK LIBRARY</p><h3>Kelola kurasi kamu.</h3><p class="curator-studio-lede">Buat, edit, atau hapus look. Look yang diterbitkan langsung tampil di profil publikmu.</p><p><button class="button" type="button" data-curator-new-look${publishDisabled ? " disabled title=\"Batas look aktif sudah tercapai\"" : ""}>+ Buat look baru</button></p>
+    return `<section class="curator-studio-panel" data-curator-studio-panel="looks"><p class="eyebrow" style="color:var(--clay)">YOUR LOOK LIBRARY</p><h3>Kelola kurasi kamu.</h3><p class="curator-studio-lede">Buat, edit, atau hapus look. Look yang diterbitkan langsung tampil di profil publikmu.</p><div class="curator-library-actions"><button class="button" type="button" data-curator-new-look${publishDisabled ? " disabled title=\"Batas look aktif sudah tercapai\"" : ""}>+ Buat look baru</button><div class="curator-draft-pop" data-draft-pop><button class="curator-pop-trigger" type="button" data-toggle-draft-pop aria-expanded="false" aria-controls="curatorDraftPopover"><svg class="curator-pop-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg><span>Draf</span><b class="curator-pop-badge" data-draft-count>0</b></button><div class="curator-pop-panel" id="curatorDraftPopover" role="region" aria-label="Draf di perangkat ini" hidden><div class="curator-pop-head"><strong>Draf di perangkat ini</strong><button class="curator-pop-close" type="button" data-close-draft-pop aria-label="Tutup draf">×</button></div><div class="curator-pop-body" data-draft-pop-body><p class="curator-pop-empty">Memuat draf…</p></div></div></div></div>
       ${looks.length ? `<div class="curator-studio-library">${looks.map((look) => `<article class="curator-studio-look-row"><div>${publicImage(look.coverImage) ? `<img class="curator-studio-thumb" src="${esc(publicImage(look.coverImage))}" alt="" />` : `<div class="curator-studio-thumb"></div>`}</div><div><h4>${esc(look.title)}</h4><p>${esc(humanDate(look.publishedAt))} · ${look.items.length} produk</p></div><div class="curator-studio-row-actions"><a class="curator-small-button" href="/looks/${encodeURIComponent(look.slug)}">Lihat ↗</a><button class="curator-small-button" type="button" data-edit-curator-look="${esc(look.id)}">Edit</button><button class="curator-small-button danger" type="button" data-delete-curator-look="${esc(look.id)}">Hapus</button></div></article>`).join("")}</div>` : `<div class="curator-studio-placeholder">Belum ada kurasi. Buat look pertamamu sekarang.</div>`}
     </section>`;
   }
   function studioInsightsMarkup() {
-    return `<section class="curator-studio-panel" data-curator-studio-panel="analytics"><p class="eyebrow" style="color:var(--clay)">YOUR PERFORMANCE</p><h3>Your Looks<br />in Numbers.</h3><p class="curator-studio-lede">Lihat berapa kali kurasimu dibuka, dibagikan, dan mengirim pengunjung ke produk—tanpa menampilkan identitas pengunjung.</p><div data-insights-dashboard="curator"><div class="insights-loading">Memuat statistik kuratormu…</div></div></section>`;
+    return `<section class="curator-studio-panel" data-curator-studio-panel="analytics"><p class="eyebrow" style="color:var(--clay)">STATISTIK</p><h3>Performa kurasimu</h3><p class="curator-studio-lede">Pantau semua metrik sekaligus atau pilih satu statistik di grafik.</p><div data-insights-dashboard="curator"><div class="insights-loading">Memuat statistik kuratormu…</div></div></section>`;
   }
   function renderStudio(tab = state.studioTab) {
     const dialog = document.getElementById("curatorStudioDialog");
@@ -1249,34 +1249,74 @@
     const owner = state.user?.id;
     const panel = dialog.querySelector('[data-curator-studio-panel="looks"]');
     if (!panel || !owner) return;
-    const container = document.createElement("section");
-    container.className = "curator-draft-list";
-    container.innerHTML = '<h4>Draf di perangkat ini</h4><p>Memuat draf…</p>';
-    panel.prepend(container);
-    try {
-      const drafts = await window.COMOOTDLookDrafts.list(owner);
-      if (!container.isConnected || state.user?.id !== owner) return;
-      container.innerHTML = `<h4>Draf di perangkat ini</h4>${drafts.length ? "" : "<p>Belum ada draf tersimpan.</p>"}`;
-      drafts.forEach((draft) => {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "curator-small-button";
-        button.textContent = `Lanjutkan: ${draft.title} · ${new Date(draft.updatedAt).toLocaleString("id-ID")}`;
-        button.onclick = () => {
-          if (state.user?.id !== owner) return;
-          if (draft.base.id && !ownCuratorLooks().some((look) => look.id === draft.base.id)) { showToast("Look asli sudah tidak tersedia. Draf tidak dapat diterbitkan sebagai perubahan."); return; }
-          state.editingLook = { ...draft.base, _draft:draft };
-          renderStudio("looks");
-        };
-        container.append(button);
-      });
-    } catch {
-      container.innerHTML = '<h4>Draf tidak dapat dibaca</h4><p>Penyimpanan browser mungkin dibatasi. Isian yang belum tersimpan jangan ditutup.</p>';
-      const retry = document.createElement("button");
-      retry.type = "button"; retry.className = "curator-small-button"; retry.textContent = "Coba lagi";
-      retry.onclick = () => { container.remove(); void renderDraftList(dialog); };
-      container.append(retry);
-    }
+    const popWrap = panel.querySelector("[data-draft-pop]");
+    const trigger = popWrap?.querySelector("[data-toggle-draft-pop]");
+    const countNode = popWrap?.querySelector("[data-draft-count]");
+    const popover = popWrap?.querySelector("#curatorDraftPopover");
+    const body = popWrap?.querySelector("[data-draft-pop-body]");
+    if (!popWrap || !trigger || !popover || !body) return;
+    const setOpen = (open) => {
+      popover.hidden = !open;
+      trigger.setAttribute("aria-expanded", String(open));
+      popWrap.classList.toggle("is-open", open);
+    };
+    trigger.onclick = (event) => {
+      event.stopPropagation();
+      setOpen(popover.hidden);
+    };
+    popWrap.querySelector("[data-close-draft-pop]")?.addEventListener("click", () => setOpen(false));
+    panel.addEventListener("click", (event) => {
+      if (!popover.hidden && !event.target.closest("[data-draft-pop]")) setOpen(false);
+    });
+    const populate = async () => {
+      try {
+        const drafts = await window.COMOOTDLookDrafts.list(owner);
+        if (!popWrap.isConnected || state.user?.id !== owner) return;
+        if (countNode) countNode.textContent = String(drafts.length);
+        trigger.classList.toggle("has-items", drafts.length > 0);
+        body.innerHTML = "";
+        if (!drafts.length) {
+          body.innerHTML = '<p class="curator-pop-empty">Belum ada draf tersimpan di perangkat ini.</p>';
+          return;
+        }
+        drafts.forEach((draft) => {
+          const item = document.createElement("div");
+          item.className = "curator-pop-item";
+          const openBtn = document.createElement("button");
+          openBtn.type = "button";
+          openBtn.className = "curator-pop-item-open";
+          openBtn.innerHTML = `<strong>${esc(draft.title || "Look tanpa judul")}</strong><small>${esc(new Date(draft.updatedAt).toLocaleString("id-ID", { day:"2-digit", month:"short", hour:"2-digit", minute:"2-digit" }))}</small>`;
+          openBtn.onclick = () => {
+            if (state.user?.id !== owner) return;
+            if (draft.base.id && !ownCuratorLooks().some((look) => look.id === draft.base.id)) { showToast("Look asli sudah tidak tersedia. Draf tidak dapat diterbitkan sebagai perubahan."); return; }
+            setOpen(false);
+            state.editingLook = { ...draft.base, _draft:draft };
+            renderStudio("looks");
+          };
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "curator-pop-item-del";
+          delBtn.setAttribute("aria-label", `Hapus draf ${draft.title || ""}`);
+          delBtn.title = "Hapus draf";
+          delBtn.textContent = "×";
+          delBtn.onclick = async () => {
+            try {
+              await window.COMOOTDLookDrafts.remove?.(draft.key);
+              await populate();
+            } catch { showToast("Draf belum dapat dihapus."); }
+          };
+          item.append(openBtn, delBtn);
+          body.append(item);
+        });
+      } catch {
+        body.innerHTML = '<p class="curator-pop-empty">Draf tidak dapat dibaca. Penyimpanan browser mungkin dibatasi.</p>';
+        const retry = document.createElement("button");
+        retry.type = "button"; retry.className = "curator-small-button"; retry.textContent = "Coba lagi";
+        retry.onclick = () => { void populate(); };
+        body.append(retry);
+      }
+    };
+    await populate();
   }
   function setFormStatus(target, message, success = false) {
     if (!target) return;

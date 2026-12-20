@@ -151,10 +151,14 @@
   async function list(owner) {
     return (await transaction("readonly", (store) => store.getAll())).filter((draft) => draft.owner === owner && draft.version === 1).sort((a,b) => b.updatedAt - a.updatedAt);
   }
+  async function remove(key) {
+    if (!key) return;
+    await transaction("readwrite", (store) => store.delete(key));
+  }
   window.addEventListener("beforeunload", (event) => {
     const session = document.querySelector("[data-curator-look-form]")?._draftSession;
     if (session?.dirty || session?.publishing) { event.preventDefault(); event.returnValue = ""; }
   });
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") void save(document.querySelector("[data-curator-look-form]")); });
-  window.COMOOTDLookDrafts = { attach, mark, save, leave, finish, list };
+  window.COMOOTDLookDrafts = { attach, mark, save, leave, finish, list, remove };
 })();

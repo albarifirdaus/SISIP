@@ -6,6 +6,23 @@
   const once = new Set();
   let inventorySearchTimer = 0;
 
+  const METRIC_SETS = {
+    curator: [
+      { key: "views", totalKey: "lookViews", label: "Look views", color: "#111111" },
+      { key: "clicks", totalKey: "productClicks", label: "Klik produk", color: "#FBBF24" },
+      { key: "shares", totalKey: "shares", label: "Bagikan", color: "#8A5A00" },
+      { key: "profile_views", totalKey: "profileViews", label: "Profil", color: "#4B5563" },
+      { key: "sessions", totalKey: "uniqueSessions", label: "Sesi", color: "#9CA3AF" }
+    ],
+    admin: [
+      { key: "page_views", totalKey: "pageViews", label: "Page views", color: "#111111" },
+      { key: "views", totalKey: "lookViews", label: "Look views", color: "#4B5563" },
+      { key: "clicks", totalKey: "productClicks", label: "Klik produk", color: "#FBBF24" },
+      { key: "shares", totalKey: "shares", label: "Bagikan", color: "#8A5A00" },
+      { key: "sessions", totalKey: "uniqueSessions", label: "Sesi", color: "#9CA3AF" }
+    ]
+  };
+
   function sessionId() {
     try {
       let value = sessionStorage.getItem(SESSION_KEY);
@@ -67,6 +84,17 @@
   const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#039;" })[char]);
   const number = (value) => new Intl.NumberFormat("id-ID").format(Number(value || 0));
 
+  function metricsForRole(role) {
+    return role === "admin" ? METRIC_SETS.admin : METRIC_SETS.curator;
+  }
+
+  function formatDayLabel(eventDay) {
+    const date = new Date(`${eventDay}T00:00:00`);
+    return Number.isNaN(date.getTime())
+      ? String(eventDay || "")
+      : new Intl.DateTimeFormat("id-ID", { day:"2-digit", month:"short" }).format(date);
+  }
+
   function barsMarkup(rows, labelKey, valueKey, secondaryKey = "", secondaryLabel = "") {
     const list = Array.isArray(rows) ? rows : [];
     if (!list.length) return `<div class="insights-empty">Belum cukup data pada periode ini.</div>`;
@@ -74,21 +102,109 @@
     return `<div class="insights-bars">${list.map((row) => `<div class="insights-bar"><span>${escapeHtml(row[labelKey] || "Direct")}${secondaryKey ? `<small>${number(row[secondaryKey])} ${escapeHtml(secondaryLabel)}</small>` : ""}</span><span class="insights-bar-track"><i style="--bar:${Math.max(3, Math.round(Number(row[valueKey] || 0) / max * 100))}%"></i></span><strong>${number(row[valueKey])}</strong></div>`).join("")}</div>`;
   }
 
-  function trendMarkup(rows, role) {
+  function readoutMarkup(rows, activeSeries, selectedIndex, activeMetric, totals, days) {
+    if (selectedIndex >= 0 && rows[selectedIndex]) {
+      const row = rows[selectedIndex];
+      const dayLabel = formatDayLabel(row.event_day);
+      const chips = activeSeries.map((metric) => `<span class="insights-readout-chip"><i style="background:${metric.color}"></i>${escapeHtml(metric.label)} <b>${number(row[metric.key])}</b></span>`).join("");
+      return `<div class="insights-chart-readout" data-chart-readout><strong>${escapeHtml(dayLabel)}</strong><div class="insights-readout-chips">${chips}</div></div>`;
+    }
+    if (activeMetric === "all") {
+      const sum = activeSeries.reduce((acc, metric) => acc + Number(totals?.[metric.totalKey] || 0), 0);
+      return `<div class="insights-chart-readout" data-chart-readout><strong>Semua statistik · ${number(days)} hari</strong><div class="insights-readout-chips"><span class="insights-readout-chip">Total interaksi <b>${number(sum)}</b></span><span class="insights-readout-hint">Ketuk titik untuk detail harian</span></div></div>`;
+    }
+    const metric = activeSeries[0];
+    const total = Number(totals?.[metric.totalKey] || 0);
+    const peak = rows.reduce((best, row) => Math.max(best, Number(row[metric.key] || 0)), 0);
+    return `<div class="insights-chart-readout" data-chart-readout><strong><i class="insights-readout-dot" style="background:${metric.color}"></i>${escapeHtml(metric.label)} · ${number(days)} hari</strong><div class="insights-readout-chips"><span class="insights-readout-chip">Total <b>${number(total)}</b></span><span class="insights-readout-chip">Puncak harian <b>${number(peak)}</b></span></div></div>`;
+  }
+
+  function trendMarkup(rows, role, activeMetric = "all", totals = {}, days = 30, selectedIndex = -1) {
     const list = Array.isArray(rows) ? rows : [];
-    if (!list.length) return `<div class="insights-empty">Belum ada tren harian pada periode ini.</div>`;
-    const max = Math.max(...list.flatMap((row) => [Number(row.views || 0), Number(row.clicks || 0), Number(row.page_views || 0)]), 1);
-    return `<div class="insights-trend" role="img" aria-label="Tren analytics harian">${list.map((row) => {
-      const date = new Date(`${row.event_day}T00:00:00`);
-      const label = Number.isNaN(date.getTime()) ? row.event_day : new Intl.DateTimeFormat("id-ID", { day:"2-digit", month:"short" }).format(date);
-      const primary = role === "admin" ? Number(row.page_views || 0) : Number(row.views || 0);
-      const clicks = Number(row.clicks || 0);
-      return `<div class="insights-trend-day" title="${escapeHtml(label)} · ${number(primary)} view · ${number(clicks)} klik"><span><i style="--value:${Math.max(4,Math.round(primary/max*100))}%"></i><b style="--value:${Math.max(clicks ? 4 : 0,Math.round(clicks/max*100))}%"></b></span><small>${escapeHtml(label)}</small></div>`;
-    }).join("")}</div><div class="insights-legend"><span><i></i>${role === "admin" ? "Page views" : "Look views"}</span><span><b></b>Product clicks</span></div>`;
+    const allMetrics = metricsForRole(role);
+    const activeSeries = activeMetric === "all"
+      ? allMetrics
+      : allMetrics.filter((metric) => metric.key === activeMetric);
+    const series = activeSeries.length ? activeSeries : allMetrics;
+    const header = readoutMarkup(list, series, selectedIndex, activeMetric, totals, days);
+
+    if (!list.length) {
+      return `${header}<div class="insights-empty">Belum ada data harian pada periode ini.</div>`;
+    }
+
+    const width = 620;
+    const height = 204;
+    const padLeft = 34;
+    const padRight = 14;
+    const padTop = 16;
+    const padBottom = 28;
+    const plotW = width - padLeft - padRight;
+    const plotH = height - padTop - padBottom;
+    const maxRaw = Math.max(...list.flatMap((row) => series.map((metric) => Number(row[metric.key] || 0))), 1);
+    const yMax = maxRaw <= 4 ? 4 : Math.ceil(maxRaw / 4) * 4;
+    const yMid = Math.round(yMax / 2);
+
+    const xFor = (index) => list.length === 1
+      ? padLeft + plotW / 2
+      : padLeft + (index / (list.length - 1)) * plotW;
+    const yFor = (val) => padTop + plotH - (Number(val || 0) / yMax) * plotH;
+
+    const gridLines = [
+      { value: yMax, y: padTop },
+      { value: yMid, y: padTop + plotH / 2 },
+      { value: 0, y: padTop + plotH }
+    ].map((line) => `<g class="insights-svg-grid"><line x1="${padLeft}" y1="${line.y.toFixed(1)}" x2="${width - padRight}" y2="${line.y.toFixed(1)}"/><text x="${padLeft - 7}" y="${(line.y + 3.5).toFixed(1)}" text-anchor="end">${number(line.value)}</text></g>`).join("");
+
+    const labelStep = Math.max(1, Math.ceil(list.length / 6));
+    const xLabels = list.map((row, index) => {
+      const show = index === 0 || index === list.length - 1 || index % labelStep === 0;
+      if (!show) return "";
+      const x = xFor(index);
+      const anchor = index === 0 && list.length > 1 ? "start" : (index === list.length - 1 && list.length > 1 ? "end" : "middle");
+      return `<text class="insights-svg-xlabel" x="${x.toFixed(1)}" y="${height - 7}" text-anchor="${anchor}">${escapeHtml(formatDayLabel(row.event_day))}</text>`;
+    }).join("");
+
+    const paths = series.map((metric, sIdx) => {
+      const points = list.map((row, index) => ({ x: xFor(index), y: yFor(row[metric.key]) }));
+      const polyline = points.map((pt, index) => `${index === 0 ? "M" : "L"}${pt.x.toFixed(1)},${pt.y.toFixed(1)}`).join(" ");
+      const showArea = series.length === 1 || sIdx === 0;
+      const areaPath = showArea && points.length > 1
+        ? `<path class="insights-svg-area" d="${polyline} L${points[points.length - 1].x.toFixed(1)},${(padTop + plotH).toFixed(1)} L${points[0].x.toFixed(1)},${(padTop + plotH).toFixed(1)} Z" fill="${metric.color}" fill-opacity="${series.length === 1 ? "0.14" : "0.06"}"/>`
+        : "";
+      const lineStroke = points.length > 1
+        ? `<path class="insights-svg-line" d="${polyline}" stroke="${metric.color}" stroke-width="${series.length === 1 ? "2.6" : "2.1"}"/>`
+        : "";
+      const dots = points.map((pt, index) => {
+        const isSelected = index === selectedIndex;
+        const showDot = isSelected || list.length <= 14 || series.length === 1;
+        if (!showDot) return "";
+        const r = isSelected ? 4.8 : (series.length === 1 ? 3.2 : 2.6);
+        return `<circle class="insights-svg-dot${isSelected ? " is-active" : ""}" cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${r}" fill="${metric.color}" stroke="#ffffff" stroke-width="1.5"/>`;
+      }).join("");
+      return `<g data-series="${escapeHtml(metric.key)}">${areaPath}${lineStroke}${dots}</g>`;
+    }).join("");
+
+    const guideX = selectedIndex >= 0 && list[selectedIndex] ? xFor(selectedIndex) : null;
+    const guideLine = guideX !== null
+      ? `<line class="insights-svg-cursor" x1="${guideX.toFixed(1)}" y1="${padTop}" x2="${guideX.toFixed(1)}" y2="${(padTop + plotH).toFixed(1)}"/>`
+      : "";
+
+    const sliceWidth = list.length === 1 ? plotW : plotW / Math.max(list.length - 1, 1);
+    const hitTargets = list.map((row, index) => {
+      const cx = xFor(index);
+      const x = Math.max(padLeft, cx - sliceWidth / 2);
+      const w = Math.min(width - padRight - x, sliceWidth);
+      const summary = series.map((m) => `${m.label}: ${number(row[m.key])}`).join(" · ");
+      return `<rect class="insights-svg-hit" data-chart-day-index="${index}" x="${x.toFixed(1)}" y="${padTop}" width="${Math.max(10, w).toFixed(1)}" height="${plotH}" tabindex="0" role="button" aria-label="${escapeHtml(formatDayLabel(row.event_day))} · ${escapeHtml(summary)}"><title>${escapeHtml(formatDayLabel(row.event_day))} · ${escapeHtml(summary)}</title></rect>`;
+    }).join("");
+
+    const legend = `<div class="insights-legend">${series.map((metric) => `<button type="button" class="insights-legend-item${activeMetric === metric.key ? " is-active" : ""}" data-insights-metric="${escapeHtml(metric.key)}"><i style="background:${metric.color}"></i><span>${escapeHtml(metric.label)}</span></button>`).join("")}</div>`;
+
+    return `${header}<div class="insights-chart-stage" data-insights-chart-stage><svg class="insights-svg-chart" viewBox="0 0 ${width} ${height}" role="img" aria-label="Grafik statistik harian">${gridLines}${guideLine}${paths}${xLabels}${hitTargets}</svg></div>${legend}`;
   }
 
   function campaignBuilderMarkup() {
-    return `<section class="insights-card insights-campaign-builder"><div><h4>Buat link campaign</h4><p class="microcopy">Tambahkan penanda traffic untuk Instagram, TikTok, WhatsApp, atau campaign lain. Link hanya dapat diarahkan ke halaman COMOOTD.</p></div><form data-campaign-builder><label>Halaman tujuan<input name="destination" type="url" value="${escapeHtml(`${location.origin}/looks/`)}" required /></label><div class="insights-campaign-fields"><label>Source<input name="source" value="instagram" maxlength="100" required /></label><label>Medium<input name="medium" value="social" maxlength="100" required /></label><label>Campaign<input name="campaign" placeholder="Contoh: clean_august" maxlength="120" required /></label></div><div class="insights-campaign-presets"><button type="button" data-campaign-source="instagram">Instagram</button><button type="button" data-campaign-source="tiktok">TikTok</button><button type="button" data-campaign-source="whatsapp">WhatsApp</button><button type="button" data-campaign-source="newsletter">Newsletter</button></div><div class="insights-campaign-output"><input data-campaign-output readonly aria-label="Link campaign" placeholder="Link tracking akan muncul di sini" /><button class="small-button" type="submit">Buat &amp; salin</button></div><p class="microcopy" data-campaign-status aria-live="polite"></p></form></section>`;
+    return `<section class="insights-campaign-builder-inner"><p class="microcopy">Tambahkan penanda traffic untuk Instagram, TikTok, WhatsApp, atau campaign lain. Link hanya dapat diarahkan ke halaman COMOOTD.</p><form data-campaign-builder><label>Halaman tujuan<input name="destination" type="url" value="${escapeHtml(`${location.origin}/looks/`)}" required /></label><div class="insights-campaign-fields"><label>Source<input name="source" value="instagram" maxlength="100" required /></label><label>Medium<input name="medium" value="social" maxlength="100" required /></label><label>Campaign<input name="campaign" placeholder="Contoh: clean_august" maxlength="120" required /></label></div><div class="insights-campaign-presets"><button type="button" data-campaign-source="instagram">Instagram</button><button type="button" data-campaign-source="tiktok">TikTok</button><button type="button" data-campaign-source="whatsapp">WhatsApp</button><button type="button" data-campaign-source="newsletter">Newsletter</button></div><div class="insights-campaign-output"><input data-campaign-output readonly aria-label="Link campaign" placeholder="Link tracking akan muncul di sini" /><button class="small-button" type="submit">Buat &amp; salin</button></div><p class="microcopy" data-campaign-status aria-live="polite"></p></form></section>`;
   }
 
   function buildCampaignUrl(form) {
@@ -153,6 +269,81 @@
     return `<div class="insights-link-health-summary"><div><strong>${number(counts.active)}</strong><span>Link aktif</span></div><div><strong>${number(counts.reported)}</strong><span>Perlu diperiksa</span></div><div><strong>${number(counts.disabled)}</strong><span>Dinonaktifkan</span></div></div><details class="insights-inventory-panel" data-link-inventory-disclosure${inventoryOpen}><summary><span><strong>Inventaris link</strong><small>${number(total)} hasil · ${number(pageSize)} per halaman</small></span><span aria-hidden="true">+</span></summary><div class="insights-inventory-body"><div class="insights-inventory-toolbar"><label class="is-search"><span>Cari link</span><input type="search" data-link-inventory-query value="${escapeHtml(query)}" placeholder="Nama produk, look, atau URL" /></label><label><span>Status</span><select data-link-inventory-filter="status"><option value="all">Semua status</option><option value="active"${status === "active" ? " selected" : ""}>Aktif</option><option value="reported"${status === "reported" ? " selected" : ""}>Perlu diperiksa</option><option value="disabled"${status === "disabled" ? " selected" : ""}>Dinonaktifkan</option></select></label><label><span>Platform</span><select data-link-inventory-filter="marketplace"><option value="all">Semua platform</option><option value="shopee"${marketplace === "shopee" ? " selected" : ""}>Shopee</option><option value="tiktok_shop"${marketplace === "tiktok_shop" ? " selected" : ""}>TikTok Shop</option><option value="website"${marketplace === "website" ? " selected" : ""}>Website</option></select></label></div>${inventory}<nav class="insights-inventory-pagination" aria-label="Halaman inventaris link"><button type="button" data-link-page="${Math.max(1,page-1)}"${page <= 1 ? " disabled" : ""}>← Sebelumnya</button><span>Halaman ${number(page)} / ${number(totalPages)}</span><button type="button" data-link-page="${Math.min(totalPages,page+1)}"${page >= totalPages ? " disabled" : ""}>Berikutnya →</button></nav></div></details><details class="insights-inventory-panel is-history" data-link-history-disclosure${historyOpen}><summary><span><strong>Riwayat terbaru</strong><small>${number(history.length)} perubahan terakhir</small></span><span aria-hidden="true">+</span></summary><div class="insights-inventory-body">${historyMarkup}</div></details>`;
   }
 
+  function renderChartRegion(root) {
+    const state = root?._insightsState;
+    if (!state) return;
+    const { analytics, role, days, metric, selectedIndex } = state;
+    const chartBox = root.querySelector("[data-insights-chart-box]");
+    if (chartBox) {
+      chartBox.innerHTML = trendMarkup(analytics.daily, role, metric, analytics.totals || {}, days, selectedIndex);
+    }
+    root.querySelectorAll("[data-insights-metric]").forEach((button) => {
+      const isSelected = button.dataset.insightsMetric === metric;
+      button.classList.toggle("is-active", isSelected);
+      button.setAttribute("aria-pressed", String(isSelected));
+    });
+  }
+
+  function renderDashboardView(root) {
+    const state = root?._insightsState;
+    if (!state) return;
+    const { analytics, health, role, days, metric, selectedIndex } = state;
+    const totals = analytics?.totals || {};
+    const metrics = metricsForRole(role);
+    const totalAll = metrics.reduce((sum, item) => sum + Number(totals[item.totalKey] || 0), 0);
+    const primaryRows = role === "admin" ? analytics.topCurators : analytics.topLooks;
+    const primaryLabel = role === "admin" ? "display_name" : "title";
+    const primaryValue = role === "admin" ? "events" : "views";
+    const openReportsCount = (Array.isArray(health?.reports) ? health.reports : []).filter((r) => r.status === "open").length;
+    const linkTotal = Number(health?.inventory?.total ?? linkHealthRows(health).length);
+    const performanceOpen = root.dataset.perfOpen === "true" ? " open" : "";
+    const campaignOpen = root.dataset.campaignOpen === "true" ? " open" : "";
+    const linksOpen = (root.dataset.linksOpen === "true" || root.dataset.linkInventoryOpen === "true" || root.dataset.linkHistoryOpen === "true" || openReportsCount > 0) ? " open" : "";
+
+    const metricPills = [
+      `<button type="button" class="insights-metric-pill is-all${metric === "all" ? " is-active" : ""}" data-insights-metric="all" aria-pressed="${metric === "all"}"><span>Semua</span><strong>${number(totalAll)}</strong></button>`,
+      ...metrics.map((item) => `<button type="button" class="insights-metric-pill${metric === item.key ? " is-active" : ""}" data-insights-metric="${escapeHtml(item.key)}" aria-pressed="${metric === item.key}"><span><i style="background:${item.color}"></i>${escapeHtml(item.label)}</span><strong>${number(totals[item.totalKey])}</strong></button>`)
+    ].join("");
+
+    root.innerHTML = `<div class="insights-dashboard insights-dashboard--compact">
+      <section class="insights-card insights-unified-card">
+        <div class="insights-unified-head">
+          <div class="insights-period-pills" role="group" aria-label="Periode statistik">
+            ${[7, 30, 90].map((d) => `<button type="button" class="insights-period-pill${days === d ? " is-active" : ""}" data-insights-period="${d}">${d}H</button>`).join("")}
+            <select class="insights-days-select-sr" data-insights-days aria-label="Pilih periode"><option value="7"${days===7?" selected":""}>7 hari</option><option value="30"${days===30?" selected":""}>30 hari</option><option value="90"${days===90?" selected":""}>90 hari</option></select>
+          </div>
+          <button class="insights-refresh-btn" type="button" data-refresh-insights aria-label="Muat ulang statistik" title="Muat ulang">↻ Refresh</button>
+        </div>
+        <div class="insights-metric-strip" role="group" aria-label="Pilih metrik grafik">${metricPills}</div>
+        <div class="insights-chart-box" data-insights-chart-box>${trendMarkup(analytics.daily, role, metric, totals, days, selectedIndex)}</div>
+      </section>
+      <details class="insights-disclosure" data-insights-disclosure="perf"${performanceOpen}>
+        <summary><span><strong>${role === "admin" ? "Curator & Sumber Traffic" : "Performa Look & Sumber Traffic"}</strong><small>${number((primaryRows || []).length)} teratas · ${number((analytics.sources || []).length)} sumber</small></span><span class="insights-disclosure-icon" aria-hidden="true">+</span></summary>
+        <div class="insights-disclosure-body">
+          <div class="insights-grid">
+            <div class="insights-subblock"><h5>${role === "admin" ? "Curator teratas" : "Look paling banyak dilihat"}</h5>${barsMarkup(primaryRows,primaryLabel,primaryValue,"clicks","klik produk")}</div>
+            <div class="insights-subblock"><h5>Sumber traffic</h5>${barsMarkup(analytics.sources,"source","events")}</div>
+          </div>
+          <div class="insights-grid">
+            <div class="insights-subblock"><h5>Campaign teratas</h5>${barsMarkup(analytics.campaigns,"campaign","events")}</div>
+            <div class="insights-subblock"><h5>Medium</h5>${barsMarkup(analytics.mediums,"medium","events")}</div>
+          </div>
+        </div>
+      </details>
+      <details class="insights-disclosure" data-insights-disclosure="campaign"${campaignOpen}>
+        <summary><span><strong>Buat link campaign (UTM)</strong><small>Lacak klik dari IG, TikTok, WA</small></span><span class="insights-disclosure-icon" aria-hidden="true">+</span></summary>
+        <div class="insights-disclosure-body">${campaignBuilderMarkup()}</div>
+      </details>
+      <details class="insights-disclosure" data-insights-disclosure="links"${linksOpen}>
+        <summary><span><strong>Kesehatan link &amp; Laporan</strong><small>${number(linkTotal)} link${openReportsCount ? ` · ${number(openReportsCount)} laporan terbuka` : " · semua aman"}</small></span><span class="insights-disclosure-icon" aria-hidden="true">+</span></summary>
+        <div class="insights-disclosure-body">
+          ${linkHealthMarkup(health)}
+          <div class="insights-subblock"><h5>Laporan tautan</h5>${reportsMarkup(health)}</div>
+        </div>
+      </details>
+    </div>`;
+  }
+
   async function hydrateDashboard(root, force = false) {
     if (!root || (root.dataset.loaded === "true" && !force)) return;
     if (root.dataset.loading === "true") {
@@ -167,7 +358,7 @@
       return;
     }
     root.dataset.loading = "true";
-    const days = Number(root.querySelector("[data-insights-days]")?.value || root.dataset.days || 30);
+    const days = Number(root.dataset.days || root.querySelector("[data-insights-days]")?.value || 30);
     const inventoryOptions = {
       page:Number(root.dataset.linkPage || 1), pageSize:25,
       query:String(root.dataset.linkQuery || ""),
@@ -180,14 +371,9 @@
         typeof cloud.loadLinkHealth === "function" ? cloud.loadLinkHealth(inventoryOptions) : cloud.loadLinkReports().then((reports) => ({ reports, curatorLinks:[], productLinks:[], history:[] }))
       ]);
       if (health?.inventory) Object.assign(health.inventory, inventoryOptions, { open:root.dataset.linkInventoryOpen === "true", historyOpen:root.dataset.linkHistoryOpen === "true" });
-      const totals = analytics?.totals || {};
-      const kpis = role === "admin"
-        ? [["Page views",totals.pageViews],["Look views",totals.lookViews],["Product clicks",totals.productClicks],["Shares",totals.shares],["Unique sessions",totals.uniqueSessions]]
-        : [["Look views",totals.lookViews],["Product clicks",totals.productClicks],["Shares",totals.shares],["Profile views",totals.profileViews],["Unique sessions",totals.uniqueSessions]];
-      const primaryRows = role === "admin" ? analytics.topCurators : analytics.topLooks;
-      const primaryLabel = role === "admin" ? "display_name" : "title";
-      const primaryValue = role === "admin" ? "events" : "views";
-      root.innerHTML = `<div class="insights-dashboard"><div class="insights-toolbar"><label>Periode<select data-insights-days><option value="7"${days===7?" selected":""}>7 hari</option><option value="30"${days===30?" selected":""}>30 hari</option><option value="90"${days===90?" selected":""}>90 hari</option></select></label><button class="small-button muted" type="button" data-refresh-insights>Refresh</button></div><div class="insights-kpis">${kpis.map(([label,value]) => `<div class="insights-kpi"><strong>${number(value)}</strong><span>${escapeHtml(label)}</span></div>`).join("")}</div><section class="insights-card"><h4>Tren harian</h4>${trendMarkup(analytics.daily,role)}</section><div class="insights-grid"><section class="insights-card"><h4>${role === "admin" ? "Curator dengan traffic tertinggi" : "Look paling banyak dilihat"}</h4>${barsMarkup(primaryRows,primaryLabel,primaryValue,"clicks","klik produk")}</section><section class="insights-card"><h4>Sumber traffic</h4>${barsMarkup(analytics.sources,"source","events")}</section></div><div class="insights-grid"><section class="insights-card"><h4>Campaign teratas</h4>${barsMarkup(analytics.campaigns,"campaign","events")}</section><section class="insights-card"><h4>Medium</h4>${barsMarkup(analytics.mediums,"medium","events")}</section></div>${campaignBuilderMarkup()}<section class="insights-card"><h4>Kesehatan link tujuan</h4>${linkHealthMarkup(health)}</section><section class="insights-card"><h4>Laporan tautan</h4>${reportsMarkup(health)}</section></div>`;
+      const prevMetric = root._insightsState?.metric || "all";
+      root._insightsState = { analytics: analytics || {}, health: health || {}, role, days, metric: prevMetric, selectedIndex: -1 };
+      renderDashboardView(root);
       root.dataset.loaded = "true";
       root.dataset.days = String(days);
     } catch (error) {
@@ -254,6 +440,37 @@
   }
 
   document.addEventListener("click", async (event) => {
+    const metricBtn = event.target.closest("[data-insights-metric]");
+    if (metricBtn) {
+      const root = metricBtn.closest("[data-insights-dashboard]");
+      if (root?._insightsState) {
+        const nextMetric = metricBtn.dataset.insightsMetric;
+        root._insightsState.metric = root._insightsState.metric === nextMetric && nextMetric !== "all" ? "all" : nextMetric;
+        root._insightsState.selectedIndex = -1;
+        renderChartRegion(root);
+      }
+      return;
+    }
+    const periodBtn = event.target.closest("[data-insights-period]");
+    if (periodBtn) {
+      const root = periodBtn.closest("[data-insights-dashboard]");
+      if (root) {
+        root.dataset.days = periodBtn.dataset.insightsPeriod;
+        root.dataset.loaded = "false";
+        void hydrateDashboard(root, true);
+      }
+      return;
+    }
+    const chartPoint = event.target.closest("[data-chart-day-index]");
+    if (chartPoint) {
+      const root = chartPoint.closest("[data-insights-dashboard]");
+      if (root?._insightsState) {
+        const idx = Number(chartPoint.dataset.chartDayIndex);
+        root._insightsState.selectedIndex = root._insightsState.selectedIndex === idx ? -1 : idx;
+        renderChartRegion(root);
+      }
+      return;
+    }
     const affiliate = event.target.closest("a[data-insight-target][data-insight-id]");
     if (affiliate) {
       const contextLook = affiliate.dataset.insightContextLook;
@@ -298,6 +515,18 @@
     if(sourcePreset){const form=sourcePreset.closest("[data-campaign-builder]");if(form){form.elements.source.value=sourcePreset.dataset.campaignSource;form.elements.medium.value=sourcePreset.dataset.campaignSource==="newsletter"?"email":sourcePreset.dataset.campaignSource==="whatsapp"?"messaging":"social";}}
   }, true);
 
+  document.addEventListener("pointerover", (event) => {
+    if (event.pointerType === "touch") return;
+    const hit = event.target.closest?.("[data-chart-day-index]");
+    if (!hit) return;
+    const root = hit.closest("[data-insights-dashboard]");
+    if (!root?._insightsState) return;
+    const idx = Number(hit.dataset.chartDayIndex);
+    if (root._insightsState.selectedIndex === idx) return;
+    root._insightsState.selectedIndex = idx;
+    renderChartRegion(root);
+  });
+
   document.addEventListener("change", (event) => {
     const range = event.target.closest("[data-insights-days]");
     if (range) {
@@ -334,11 +563,18 @@
   document.addEventListener("toggle", (event) => {
     const inventory=event.target.closest?.("[data-link-inventory-disclosure]");
     const history=event.target.closest?.("[data-link-history-disclosure]");
-    const details=inventory || history;
+    const section=event.target.closest?.("[data-insights-disclosure]");
+    const details=inventory || history || section;
     const root=details?.closest("[data-insights-dashboard]");
     if (!root) return;
     if (inventory) root.dataset.linkInventoryOpen=String(inventory.open);
     if (history) root.dataset.linkHistoryOpen=String(history.open);
+    if (section) {
+      const key = section.dataset.insightsDisclosure;
+      if (key === "perf") root.dataset.perfOpen = String(section.open);
+      if (key === "campaign") root.dataset.campaignOpen = String(section.open);
+      if (key === "links") root.dataset.linksOpen = String(section.open);
+    }
   }, true);
 
   document.addEventListener("submit", async (event) => {

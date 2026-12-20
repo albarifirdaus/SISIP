@@ -80,7 +80,7 @@ for (const asset of [
 ]) check(index.includes(asset), `Referensi aset baru belum terpasang: ${asset}`);
 check(index.includes('class="skip-link"') && index.includes('href="#siteMain"'), "Homepage belum memiliki skip link ke konten utama");
 check(index.includes('id="homeSearchForm"') && index.includes('id="homeSearchScope"') && index.includes('id="homeQuickStyles"'), "Homepage minimalis belum memiliki integrated search bar dan quick style pills");
-check(index.includes('class="home-gender-strip"') && index.includes('id="lookbook"') && index.includes('id="curatorsMount"') && index.includes('id="styles"'), "Struktur homepage minimalis belum lengkap");
+check(!index.includes('class="home-gender-strip"') && index.includes('id="lookbook"') && index.includes('id="curatorsMount"') && index.includes('id="styles"'), "Struktur homepage minimalis belum lengkap");
 const storefrontVisualMigration = read("supabase/migrations/20260901210000_storefront_visual_controls.sql");
 const storefrontUploadMigration = read("supabase/migrations/20260902070000_storefront_custom_uploads.sql");
 const campaignBannerMigration = read("supabase/migrations/20260903070000_homepage_campaign_banner.sql");
