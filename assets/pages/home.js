@@ -173,7 +173,7 @@
           newSeriesCarousel: document.getElementById("newSeriesCarousel"), newSeriesStage: document.getElementById("newSeriesStage"), newSeriesPrev: document.getElementById("newSeriesPrev"), newSeriesNext: document.getElementById("newSeriesNext"), newSeriesDots: document.getElementById("newSeriesDots"),
           lookModal: document.getElementById("lookModal"), lookDetail: document.getElementById("lookDetail"), articleModal: document.getElementById("articleModal"), articleDetail: document.getElementById("articleDetail"), productModal: document.getElementById("productModal"), productDetail: document.getElementById("productDetail"),
           authModal: document.getElementById("authModal"), authForm: document.getElementById("authForm"), authEmail: document.getElementById("authEmail"), authPassword: document.getElementById("authPassword"), authFormError: document.getElementById("authFormError"),
-          accountButton: document.getElementById("accountButton"), mobileAccountButton: document.getElementById("mobileAccountButton"), memberModal: document.getElementById("memberModal"), memberAuthView: document.getElementById("memberAuthView"), memberProfileView: document.getElementById("memberProfileView"), memberAuthTitle: document.getElementById("memberAuthTitle"), memberAuthCopy: document.getElementById("memberAuthCopy"), memberAuthForm: document.getElementById("memberAuthForm"), memberAuthError: document.getElementById("memberAuthError"), memberGoogleAuthButton: document.getElementById("memberGoogleAuthButton"), memberAuthSwitch: document.getElementById("memberAuthSwitch"), memberResendConfirmation: document.getElementById("memberResendConfirmation"), memberAuthSubmit: document.getElementById("memberAuthSubmit"), memberDisplayNameField: document.getElementById("memberDisplayNameField"), memberDisplayNameInput: document.getElementById("memberDisplayNameInput"), memberPasswordInput: document.getElementById("memberPasswordInput"), memberProfileForm: document.getElementById("memberProfileForm"), memberProfileError: document.getElementById("memberProfileError"), memberRetentionPanel: document.getElementById("memberRetentionPanel"), memberPrivacyPanel: document.getElementById("memberPrivacyPanel"), memberRequestList: document.getElementById("memberRequestList"), memberSignOutButton: document.getElementById("memberSignOutButton"),
+          accountButton: document.getElementById("accountButton"), mobileAccountButton: document.getElementById("mobileAccountButton"), headerNotifWrap: document.getElementById("headerNotifWrap"), notificationButton: document.getElementById("notificationButton"), headerNotifBadge: document.getElementById("headerNotifBadge"), notificationPopover: document.getElementById("notificationPopover"), memberModal: document.getElementById("memberModal"), memberAuthView: document.getElementById("memberAuthView"), memberProfileView: document.getElementById("memberProfileView"), memberAuthTitle: document.getElementById("memberAuthTitle"), memberAuthCopy: document.getElementById("memberAuthCopy"), memberAuthForm: document.getElementById("memberAuthForm"), memberAuthError: document.getElementById("memberAuthError"), memberGoogleAuthButton: document.getElementById("memberGoogleAuthButton"), memberAuthSwitch: document.getElementById("memberAuthSwitch"), memberResendConfirmation: document.getElementById("memberResendConfirmation"), memberAuthSubmit: document.getElementById("memberAuthSubmit"), memberDisplayNameField: document.getElementById("memberDisplayNameField"), memberDisplayNameInput: document.getElementById("memberDisplayNameInput"), memberPasswordInput: document.getElementById("memberPasswordInput"), memberProfileForm: document.getElementById("memberProfileForm"), memberProfileError: document.getElementById("memberProfileError"), memberRetentionPanel: document.getElementById("memberRetentionPanel"), memberPrivacyPanel: document.getElementById("memberPrivacyPanel"), memberRequestList: document.getElementById("memberRequestList"), memberSignOutButton: document.getElementById("memberSignOutButton"),
           requestRouteLayer: document.getElementById("requestRouteLayer"), requestForm: document.getElementById("requestForm"), requestStatus: document.getElementById("requestStatus"), requestSubmitButton: document.getElementById("requestSubmitButton"),
           studioDrawer: document.getElementById("studioDrawer"), studioScrim: document.getElementById("studioScrim"), studioModeLabel: document.getElementById("studioModeLabel"), studioModeNote: document.getElementById("studioModeNote"), sampleControls: document.getElementById("sampleControls"), cloudSampleControls: document.getElementById("cloudSampleControls"), importSampleButton: document.getElementById("importSampleButton"), logoutStudioButton: document.getElementById("logoutStudioButton"), lookForm: document.getElementById("lookForm"), lookFormHeading: document.getElementById("lookFormHeading"), lookFormCopy: document.getElementById("lookFormCopy"), lookCoverLabel: document.getElementById("lookCoverLabel"), lookEditActions: document.getElementById("lookEditActions"), cancelLookEditButton: document.getElementById("cancelLookEditButton"), lookSubmitButton: document.getElementById("lookSubmitButton"), lookProduct: document.getElementById("lookProductInput"), lookVariant: document.getElementById("lookVariantInput"), lookDraftItems: document.getElementById("lookDraftItems"), lookFormError: document.getElementById("lookFormError"), productForm: document.getElementById("productForm"), productFormHeading: document.getElementById("productFormHeading"), productFormCopy: document.getElementById("productFormCopy"), productImageLabel: document.getElementById("productImageLabel"), productEditActions: document.getElementById("productEditActions"), cancelProductEditButton: document.getElementById("cancelProductEditButton"), productSubmitButton: document.getElementById("productSubmitButton"), productFormError: document.getElementById("productFormError"), studioLooksSearch: document.getElementById("studioLooksSearch"), studioLooksSearchMeta: document.getElementById("studioLooksSearchMeta"), studioLooksList: document.getElementById("studioLooksList"), loadMoreStudioLooks: document.getElementById("loadMoreStudioLooks"), studioProductsSearch: document.getElementById("studioProductsSearch"), studioProductsSearchMeta: document.getElementById("studioProductsSearchMeta"), studioProductsList: document.getElementById("studioProductsList"), loadMoreStudioProducts: document.getElementById("loadMoreStudioProducts"), studioRequestsList: document.getElementById("studioRequestsList"), journalBlocks: document.getElementById("journalBlocks"), journalLookCtaInput: document.getElementById("journalLookCtaInput"), journalProductCtaInput: document.getElementById("journalProductCtaInput"), addJournalLookCtaButton: document.getElementById("addJournalLookCtaButton"), addJournalProductCtaButton: document.getElementById("addJournalProductCtaButton"), journalLookCtas: document.getElementById("journalLookCtas"), journalProductCtas: document.getElementById("journalProductCtas"), journalForm: document.getElementById("journalForm"), journalFormError: document.getElementById("journalFormError"), studioArticlesList: document.getElementById("studioArticlesList"), newSeriesSlots: document.getElementById("newSeriesSlots"), newSeriesStatus: document.getElementById("newSeriesStatus"), newSeriesError: document.getElementById("newSeriesError"), saveNewSeriesButton: document.getElementById("saveNewSeriesButton"), stylePreviewSlots: document.getElementById("stylePreviewSlots"), stylePreviewStatus: document.getElementById("stylePreviewStatus"), stylePreviewError: document.getElementById("stylePreviewError"), saveStylePreviewsButton: document.getElementById("saveStylePreviewsButton"), bulkProductFile: document.getElementById("bulkProductFile"), downloadBulkTemplateButton: document.getElementById("downloadBulkTemplateButton"), bulkImportButton: document.getElementById("bulkImportButton"), bulkImportStatus: document.getElementById("bulkImportStatus"), bulkImportPreview: document.getElementById("bulkImportPreview"), bulkImportPreviewSummary: document.getElementById("bulkImportPreviewSummary"), bulkImportPreviewList: document.getElementById("bulkImportPreviewList"), bulkImportError: document.getElementById("bulkImportError"), bulkLookFile: document.getElementById("bulkLookFile"), downloadBulkLookTemplateButton: document.getElementById("downloadBulkLookTemplateButton"), bulkLookImportButton: document.getElementById("bulkLookImportButton"), bulkLookImportStatus: document.getElementById("bulkLookImportStatus"), bulkLookImportPreview: document.getElementById("bulkLookImportPreview"), bulkLookImportPreviewSummary: document.getElementById("bulkLookImportPreviewSummary"), bulkLookImportPreviewList: document.getElementById("bulkLookImportPreviewList"), bulkLookImportError: document.getElementById("bulkLookImportError"), toast: document.getElementById("toast")
         };
@@ -581,27 +581,68 @@
         function renderMemberAuth() {
           memberAuthentication.render();
         }
+        function closeNotificationPopover() {
+          if (!els.notificationPopover || !els.notificationButton) return;
+          els.notificationPopover.hidden = true;
+          els.notificationButton.setAttribute("aria-expanded", "false");
+        }
         function renderMemberNotifications() {
           const list=document.getElementById("memberNotificationList");
           const markAll=document.getElementById("markAllNotificationsRead");
-          if(!list || !markAll) return;
+          const badge=els.headerNotifBadge;
           const unread=memberNotifications.filter((item)=>!item.readAt).length;
+          if (badge) {
+            badge.hidden = unread === 0;
+            badge.textContent = unread > 9 ? "9+" : String(unread || "");
+          }
+          if (els.notificationButton) {
+            const label = unread ? `Notifikasi (${unread} belum dibaca)` : "Notifikasi";
+            els.notificationButton.setAttribute("aria-label", label);
+            els.notificationButton.title = label;
+          }
+          if(!list || !markAll) return;
           markAll.hidden=unread===0;
           list.innerHTML=memberNotifications.length?memberNotifications.map((item)=>{
             const created=item.createdAt?new Date(item.createdAt).toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"}):"";
             return `<article class="member-notification${item.readAt?"":" is-unread"}" data-notification-id="${esc(item.id)}"><div><p class="eyebrow">${esc(created)}${item.readAt?"":" · BARU"}</p><h4>${esc(item.title)}</h4><p>${esc(item.message)}</p></div>${item.actionUrl?`<a class="small-button muted" href="${esc(item.actionUrl)}">Buka ↗</a>`:""}</article>`;
-          }).join(""):`<p class="microcopy">Belum ada notifikasi.</p>`;
+          }).join(""):`<p class="microcopy notif-empty">Belum ada notifikasi.</p>`;
+        }
+        function switchProfileTab(tabName = "saved") {
+          const view = els.memberProfileView;
+          if (!view) return;
+          view.querySelectorAll("[data-profile-tab]").forEach((btn) => {
+            const active = btn.dataset.profileTab === tabName;
+            btn.classList.toggle("is-active", active);
+            btn.setAttribute("aria-selected", String(active));
+          });
+          view.querySelectorAll("[data-profile-panel]").forEach((panel) => {
+            const active = panel.dataset.profilePanel === tabName;
+            panel.hidden = !active;
+            panel.classList.toggle("is-active", active);
+          });
         }
         function renderMemberProfile() {
           if (!memberIsSignedIn()) return;
           const profile = memberViewer?.profile || {};
+          const user = memberViewer?.user || {};
           const preference = memberPreference();
           const form = els.memberProfileForm;
-          form.elements.displayName.value = String(profile.displayName ?? profile.display_name ?? "");
-          form.elements.genderTarget.value = preference.genderTarget;
+          const displayName = String(profile.displayName ?? profile.display_name ?? memberDisplayName() ?? "Member COMOOTD").trim() || "Member COMOOTD";
+          const email = String(user.email || "").trim();
+          const nameNode = document.getElementById("profileHubName");
+          const emailNode = document.getElementById("profileHubEmail");
+          const avatarNode = document.getElementById("profileHubAvatar");
+          const roleNode = document.getElementById("profileHubRole");
+          if (nameNode) nameNode.textContent = displayName;
+          if (emailNode) emailNode.textContent = email;
+          if (avatarNode && !avatarNode.querySelector("img")) avatarNode.textContent = curatorInitials(displayName);
+          if (roleNode && !roleNode.dataset.curatorRole) {
+            roleNode.textContent = cloudAdmin ? "Admin" : "Member";
+            roleNode.className = `profile-hub-role${cloudAdmin ? " is-admin" : ""}`;
+          }
+          if (form?.elements?.displayName) form.elements.displayName.value = String(profile.displayName ?? profile.display_name ?? "");
+          if (form?.elements?.genderTarget) form.elements.genderTarget.value = preference.genderTarget;
           setMemberProfileTags("styleTags", preference.styleTags);
-          form.elements.budgetMin.value = preference.budgetMin || "";
-          form.elements.budgetMax.value = preference.budgetMax || "";
           els.memberProfileError.textContent = "";
           renderMemberNotifications();
           memberRetention.renderPanel(els.memberRetentionPanel);
@@ -611,11 +652,14 @@
         function updateMemberUi() {
           const signedIn = memberIsSignedIn();
           const unread=memberNotifications.filter((item)=>!item.readAt).length;
-          const label = signedIn ? `Profil ${memberDisplayName()}${unread?`, ${unread} notifikasi baru`:""}` : "Masuk atau buka profil COMOOTD";
+          if (els.headerNotifWrap) els.headerNotifWrap.hidden = !signedIn;
+          if (!signedIn) closeNotificationPopover();
+          renderMemberNotifications();
+          const label = signedIn ? `Profil ${memberDisplayName()}` : "Masuk atau buka profil COMOOTD";
           els.accountButton.setAttribute("aria-label", label);
           els.accountButton.title = label;
-          els.accountButton.classList.toggle("has-unread",unread>0);
-          els.mobileAccountButton.textContent = signedIn ? `Profil ${memberDisplayName()}${unread?` · ${unread} baru`:""}` : "Masuk / Profil";
+          els.accountButton.classList.remove("has-unread");
+          els.mobileAccountButton.textContent = signedIn ? `Profil ${memberDisplayName()}` : "Masuk / Profil";
           if (els.requestSubmitButton) els.requestSubmitButton.innerHTML = signedIn ? `Kirim request ke Studio <span aria-hidden="true">↗</span>` : `Masuk untuk mengirim <span aria-hidden="true">↗</span>`;
           if (signedIn) prefillRequestForm();
           renderMemberRequests();
@@ -1715,20 +1759,19 @@
           if (navigate) { navigateToContent("look", entry, { returnPath }); renderDirectoryRoute(); }
           else updateClientMetadata({ type:"look", slug:contentEntitySlug(entry,"look") }, entry);
           closeContentDialogs(els.lookModal);
+          const isCuratorLook = entry.items.every((item) => !item?.productId);
           const itemsHtml = entry.items.map((item)=>{
             if (!item?.productId) {
               const categoryLabel = PRODUCT_CATEGORIES[String(item.category||"").toLowerCase()] || item.category || "";
-              const colorText = item.colorLabel || item.variantName || "";
-              const metaParts = [categoryLabel, colorText].filter(Boolean).map((part)=>`<span>${esc(part)}</span>`).join('<span class="look-item-dot" aria-hidden="true">·</span>');
               const itemAction=item.affiliateUrl?marketplaceDestinationsMarkup(item,{contextLook:entry.id,reportType:"curator_link",className:"marketplace-destination"}):`<span class="item-link" aria-disabled="true">Link nonaktif</span>`;
-              return `<li class="look-item look-item--reference"><div class="look-item-copy"><div class="look-item-primary"><p class="look-item-title">${esc(item.name||"Item pilihan")}</p>${metaParts?`<div class="look-item-info">${metaParts}</div>`:""}</div><p class="look-item-price">${Number(item.price)>0?money(item.price):"Cek harga di toko"}</p></div><div class="look-item-actions">${itemAction}</div></li>`;
+              return `<li class="look-item look-item--reference"><div class="look-item-copy"><div class="look-item-primary"><p class="look-item-title">${esc(item.name||"Item pilihan")}</p>${categoryLabel?`<div class="look-item-info"><span>${esc(categoryLabel)}</span></div>`:""}</div></div><div class="look-item-actions">${itemAction}</div></li>`;
             }
             const productItem=getProduct(item.productId); if (!productItem) return "";
             const variant=getVariant(productItem,item.variantName);
             const categoryLabel = PRODUCT_CATEGORIES[String(productItem.category||"").toLowerCase()] || "";
             return `<li class="look-item look-item--library"><button class="look-item-art product-card-open" type="button" data-open-product="${esc(productItem.id)}" aria-label="Buka detail ${esc(productItem.name)}">${productArt(productItem,variant,true)}</button><div class="look-item-copy"><div class="look-item-primary"><button class="look-item-title" type="button" data-open-product="${esc(productItem.id)}">${esc(productItem.name)}</button><div class="look-item-info"><span class="swatch" style="--swatch:${esc(variant?.hex||"#ccc")}"></span><span>${esc(variant?.name||"Warna pilihan")}</span>${categoryLabel?`<span class="look-item-dot" aria-hidden="true">·</span><span>${esc(categoryLabel)}</span>`:""}</div></div><p class="look-item-price">${Number(productItem.price)>0?money(productItem.price):"Cek harga di toko"}</p></div><div class="look-item-actions">${marketplaceDestinationsMarkup(productItem,{contextLook:entry.id,reportType:"product_link",className:"marketplace-destination"})}</div></li>`;
           }).join("");
-          const totalEstimate = entry.items.reduce((sum, item) => {
+          const totalEstimate = isCuratorLook ? 0 : entry.items.reduce((sum, item) => {
             const direct = Number(item?.price || 0);
             if (direct > 0) return sum + direct;
             const linked = item?.productId ? getProduct(item.productId) : null;
@@ -1744,7 +1787,7 @@
             ...entry.styles.map((style)=>`<span class="tag">${esc(style)}</span>`),
             ...metricPills.map((metric)=>`<span class="tag tag--metric">${esc(metric)}</span>`)
           ].join("");
-          els.lookDetail.innerHTML = `<div class="look-detail"><div class="detail-visual">${lookVisual(entry,true)}</div><div class="detail-info"><p class="eyebrow">${esc(attributionText)} · ${esc(entry.gender)}</p><h2>${esc(entry.title)}</h2>${metaTagsHtml ? `<div class="look-card-tags detail-meta-tags">${metaTagsHtml}</div>` : ""}${entry.excerpt ? `<p class="detail-description">${esc(entry.excerpt)}</p>` : ""}</div><div class="detail-actions">${lookLikeButton(entry,true)}${memberRetention.saveButton("look",entry.id)}<button class="button-outline icon-action" type="button" data-share-look="${esc(entry.id)}" aria-label="Bagikan look ${esc(entry.title)}" title="Bagikan look">${SHARE_ICON}</button></div><div class="detail-items-section"><div class="detail-items-head"><span>Item dalam look (${entry.items.length})</span>${totalEstimate > 0 ? `<strong>${esc(money(totalEstimate))}</strong>` : ""}</div><ol class="item-list" style="list-style:none;padding:0;margin:0">${itemsHtml}</ol><p class="price-note">Harga referensi saat kurasi. Warna, stok, dan harga akhir dapat berubah di marketplace.</p></div></div>`;
+          els.lookDetail.innerHTML = `<div class="look-detail"><div class="detail-visual">${lookVisual(entry,true)}</div><div class="detail-info"><p class="eyebrow">${esc(attributionText)} · ${esc(entry.gender)}</p><h2>${esc(entry.title)}</h2>${metaTagsHtml ? `<div class="look-card-tags detail-meta-tags">${metaTagsHtml}</div>` : ""}${!isCuratorLook && entry.excerpt ? `<p class="detail-description">${esc(entry.excerpt)}</p>` : ""}</div><div class="detail-actions">${lookLikeButton(entry,true)}${memberRetention.saveButton("look",entry.id)}<button class="button-outline icon-action" type="button" data-share-look="${esc(entry.id)}" aria-label="Bagikan look ${esc(entry.title)}" title="Bagikan look">${SHARE_ICON}</button></div><div class="detail-items-section"><div class="detail-items-head"><span>Item dalam look (${entry.items.length})</span>${totalEstimate > 0 ? `<strong>${esc(money(totalEstimate))}</strong>` : ""}</div><ol class="item-list" style="list-style:none;padding:0;margin:0">${itemsHtml}</ol>${isCuratorLook ? "" : `<p class="price-note">Harga referensi saat kurasi. Warna, stok, dan harga akhir dapat berubah di marketplace.</p>`}</div></div>`;
           if (!els.lookModal.open) els.lookModal.showModal();
         }
         async function openProduct(id, { navigate = true, variantId = "", replace = false } = {}) {
@@ -2540,15 +2583,12 @@
           if(submit) { submit.disabled=true; submit.textContent="Menyimpan…"; }
           try {
             const data=new FormData(form);
-            const budgetMin=memberIdr(data.get("budgetMin"));
-            const budgetMax=memberIdr(data.get("budgetMax"));
-            if(budgetMin !== null && budgetMax !== null && budgetMax < budgetMin) throw new Error("Budget maksimum tidak boleh lebih kecil dari budget minimum.");
             await cloud.saveMemberProfile({
               displayName:String(data.get("displayName")||"").trim(),
               genderTarget:String(data.get("genderTarget")||"").trim(),
               styleTags:memberProfileTags(data.get("styleTags")),
-              budgetMin,
-              budgetMax,
+              budgetMin:null,
+              budgetMax:null,
               onboardingCompleted:true
             });
             await syncMemberSession({ quiet:false });
@@ -2578,11 +2618,66 @@
           els.memberModal.close();
           openLook(button.dataset.memberOpenLook);
         });
+        function moveLookCarousel(wrap, nextIndex) {
+          if (!wrap) return;
+          const slides = [...wrap.querySelectorAll(".look-carousel-slide")];
+          if (slides.length < 2) return;
+          const idx = ((nextIndex % slides.length) + slides.length) % slides.length;
+          wrap.dataset.carouselIndex = String(idx);
+          slides.forEach((slide, i) => slide.classList.toggle("is-active", i === idx));
+          wrap.querySelectorAll("[data-carousel-dot]").forEach((dot, i) => dot.classList.toggle("is-active", i === idx));
+          const counter = wrap.querySelector("[data-carousel-counter]");
+          if (counter) counter.textContent = `${idx + 1} / ${slides.length}`;
+        }
+        let lookTouchStartX = 0;
+        els.lookModal.addEventListener("touchstart", (event) => {
+          if (event.target.closest("[data-look-carousel]")) lookTouchStartX = event.touches?.[0]?.clientX || 0;
+        }, { passive: true });
+        els.lookModal.addEventListener("touchend", (event) => {
+          const wrap = event.target.closest("[data-look-carousel]");
+          if (!wrap || !lookTouchStartX) return;
+          const delta = (event.changedTouches?.[0]?.clientX || 0) - lookTouchStartX;
+          lookTouchStartX = 0;
+          if (Math.abs(delta) > 36) moveLookCarousel(wrap, Number(wrap.dataset.carouselIndex || 0) + (delta < 0 ? 1 : -1));
+        }, { passive: true });
         els.lookModal.addEventListener("click",(event)=>{
           if(event.target===els.lookModal){closeContentView();return;}
+          const carouselNav = event.target.closest("[data-look-carousel] [data-carousel-move], [data-look-carousel] [data-carousel-dot]");
+          if (carouselNav) {
+            const wrap = carouselNav.closest("[data-look-carousel]");
+            const next = carouselNav.hasAttribute("data-carousel-dot")
+              ? Number(carouselNav.dataset.carouselDot)
+              : Number(wrap?.dataset.carouselIndex || 0) + Number(carouselNav.dataset.carouselMove);
+            moveLookCarousel(wrap, next);
+            return;
+          }
           const like=event.target.closest("[data-toggle-main-like]"); if(like){void toggleMainLookLike(like.dataset.toggleMainLike);return;}
           const share=event.target.closest("[data-share-look]"); if(share){void shareEntity("look",share.dataset.shareLook);return;}
           const product=event.target.closest("[data-open-product]"); if(product) openProduct(product.dataset.openProduct);
+        });
+        els.memberProfileView?.addEventListener("click", (event) => {
+          const tab = event.target.closest("[data-profile-tab]");
+          if (tab) { switchProfileTab(tab.dataset.profileTab); return; }
+          if (event.target.closest("[data-profile-open-admin-studio]")) { els.memberModal.close(); void openStudio(); return; }
+        });
+        els.notificationButton?.addEventListener("click", (event) => {
+          event.stopPropagation();
+          if (!els.notificationPopover) return;
+          const willOpen = els.notificationPopover.hidden;
+          els.notificationPopover.hidden = !willOpen;
+          els.notificationButton.setAttribute("aria-expanded", String(willOpen));
+          if (willOpen) renderMemberNotifications();
+        });
+        document.addEventListener("click", (event) => {
+          if (els.notificationPopover && !els.notificationPopover.hidden && !event.target.closest("#headerNotifWrap")) {
+            closeNotificationPopover();
+          }
+        });
+        document.addEventListener("keydown", (event) => {
+          if (event.key === "Escape" && els.notificationPopover && !els.notificationPopover.hidden) {
+            closeNotificationPopover();
+            els.notificationButton?.focus();
+          }
         });
         els.articleModal.addEventListener("click",(event)=>{
           if(event.target===els.articleModal){closeContentView();return;}

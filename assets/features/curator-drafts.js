@@ -36,14 +36,16 @@
   function status(form, text) { form.querySelector("[data-draft-status]").textContent = text; }
   function snapshot(form) {
     const session = form._draftSession;
-    const photos = [...form.querySelectorAll("[data-curator-gallery-input]")].map((input) => {
-      const raw = input.files?.[0];
-      let file;
-      let ready = true;
-      try { file = session.options.getFile(input); } catch { file = raw; ready = false; }
-      const saved = !raw && input._draftPhoto;
-      return { name:input.name, file:file || saved?.file || null, ready:saved ? saved.ready : ready, aspect:session.options.getAspect(input) };
-    });
+    const photos = Array.isArray(form._curatorPhotos)
+      ? form._curatorPhotos.map((photo, index) => ({ name: `multi-${index}`, file: photo.file || null, path: photo.path || "", ready: true, aspect: photo.aspect || "portrait" }))
+      : [...form.querySelectorAll("[data-curator-gallery-input]")].map((input) => {
+          const raw = input.files?.[0];
+          let file;
+          let ready = true;
+          try { file = session.options.getFile(input); } catch { file = raw; ready = false; }
+          const saved = !raw && input._draftPhoto;
+          return { name:input.name, file:file || saved?.file || null, ready:saved ? saved.ready : ready, aspect:session.options.getAspect(input) };
+        });
     return { key:session.key, owner:session.owner, version:1, base:session.options.base, fields:fields(form), photos,
       rows:form.querySelectorAll("[data-curator-reference-row]").length, step:Number(form.dataset.currentStep || 1), updatedAt:Date.now(), title:form.elements.title.value || "Look tanpa judul" };
   }
@@ -89,27 +91,39 @@
     form.prepend(note);
     if (draft) {
       const list = form.querySelector("[data-curator-reference-list]");
-      list.innerHTML = Array.from({ length:Math.max(2, Math.min(5, draft.rows)) }, (_, index) => options.row({}, index)).join("");
+      list.innerHTML = Array.from({ length:Math.max(1, Math.min(5, draft.rows)) }, (_, index) => options.row({}, index)).join("");
       restoreFields(form, draft.fields);
-      draft.photos.forEach((photo) => {
-        if (!photo.file) return;
-        const input = [...form.querySelectorAll("[data-curator-gallery-input]")].find((entry) => entry.name === photo.name);
-        if (!input) return;
-        input._draftPhoto = photo;
-        input.required = false;
-        const label = document.createElement("p");
-        label.className = "curator-file-note";
-        label.textContent = `${photo.file.name || "Foto"} dipulihkan${photo.ready ? " · siap dipakai" : " · perlu crop"}.`;
-        input.after(label);
-        if (!photo.ready) {
-          const button = document.createElement("button");
-          button.type = "button";
-          button.textContent = "Lanjutkan crop foto";
-          button.className = "curator-small-button";
-          button.onclick = () => { const transfer = new DataTransfer(); transfer.items.add(photo.file); input.files = transfer.files; input.dispatchEvent(new Event("change", { bubbles:true })); button.remove(); };
-          label.after(button);
-        }
-      });
+      if (form.querySelector("[data-curator-gallery-multi]")) {
+        form._curatorPhotos = (draft.photos || []).filter((photo) => photo?.file || photo?.path).slice(0, 3).map((photo) => ({
+          file: photo.file || null,
+          rawFile: photo.file || null,
+          path: photo.path || "",
+          aspect: photo.aspect || "portrait",
+          alt: "",
+          previewUrl: photo.file ? URL.createObjectURL(photo.file) : "",
+          skippedCrop: true
+        }));
+      } else {
+        draft.photos.forEach((photo) => {
+          if (!photo.file) return;
+          const input = [...form.querySelectorAll("[data-curator-gallery-input]")].find((entry) => entry.name === photo.name);
+          if (!input) return;
+          input._draftPhoto = photo;
+          input.required = false;
+          const label = document.createElement("p");
+          label.className = "curator-file-note";
+          label.textContent = `${photo.file.name || "Foto"} dipulihkan${photo.ready ? " · siap dipakai" : " · perlu crop"}.`;
+          input.after(label);
+          if (!photo.ready) {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.textContent = "Lanjutkan crop foto";
+            button.className = "curator-small-button";
+            button.onclick = () => { const transfer = new DataTransfer(); transfer.items.add(photo.file); input.files = transfer.files; input.dispatchEvent(new Event("change", { bubbles:true })); button.remove(); };
+            label.after(button);
+          }
+        });
+      }
       options.restored(form);
       status(form, "Draf dipulihkan. Periksa kembali sebelum terbit.");
     }

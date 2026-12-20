@@ -42,7 +42,7 @@
     <link rel="stylesheet" href="/assets/pages/home.css?v=20260908-3" />
     <link rel="stylesheet" href="/assets/styles/architectural-redesign.css?v=20261220-9" />
     <link rel="stylesheet" href="/assets/pages/home-storefront.css?v=20261220-9" />
-    <link rel="stylesheet" href="/assets/features/curator-studio.css?v=20261220-9" />
+    <link rel="stylesheet" href="/assets/features/curator-studio.css?v=20261220-13" />
     <link rel="stylesheet" href="/assets/features/style-picker.css?v=20261220-9" />
     <link rel="stylesheet" href="/assets/features/directory-pagination.css?v=20261220-9" />
     <link rel="stylesheet" href="/assets/features/platform-insights.css?v=20261220-9" />
@@ -52,7 +52,7 @@
     <link rel="stylesheet" href="/assets/features/privacy-center.css?v=20261220-9" />
     <link rel="stylesheet" href="/assets/components/site-loader.css?v=20260903-3" />
     <link rel="stylesheet" href="/assets/components/image-optimizer.css?v=20260912-1" />
-    <link rel="stylesheet" href="/assets/styles/ui-polish.css?v=20261220-12" />
+    <link rel="stylesheet" href="/assets/styles/ui-polish.css?v=20261220-13" />
   </head>
   <body>
     <div class="site-loader is-hidden" id="siteLoader" role="status" aria-label="Memuat COMOOTD" hidden>
@@ -85,6 +85,19 @@
           <button class="icon-button" id="searchButton" type="button" aria-label="Cari look">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.2 4.2"></path></svg>
           </button>
+          <div class="header-notif-wrap" id="headerNotifWrap" hidden>
+            <button class="icon-button header-notif-button" id="notificationButton" type="button" aria-label="Notifikasi" aria-expanded="false" aria-controls="notificationPopover">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+              <span class="header-notif-badge" id="headerNotifBadge" hidden></span>
+            </button>
+            <div class="notif-popover" id="notificationPopover" role="region" aria-label="Notifikasi akun" hidden>
+              <div class="notif-popover-head">
+                <strong>Notifikasi</strong>
+                <button class="notif-mark-all" id="markAllNotificationsRead" type="button" hidden>Tandai dibaca</button>
+              </div>
+              <div class="member-notification-list" id="memberNotificationList"><p class="microcopy">Belum ada notifikasi.</p></div>
+            </div>
+          </div>
           <button class="icon-button" id="accountButton" type="button" aria-label="Masuk atau buka profil COMOOTD" title="Masuk atau buka profil COMOOTD">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="3.25"></circle><path d="M5.5 20c.8-3.6 3.1-5.5 6.5-5.5s5.7 1.9 6.5 5.5"></path></svg>
           </button>
@@ -281,14 +294,14 @@
     </dialog>
 
     <dialog id="memberModal" aria-label="Akun COMOOTD">
-      <div class="article-shell member-shell">
+      <div class="article-shell member-shell profile-hub-shell">
         <button class="icon-button modal-close" id="closeMemberModal" type="button" aria-label="Tutup akun COMOOTD">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg>
         </button>
         <div id="memberAuthView">
-          <p class="eyebrow" style="color:var(--clay)">COMOOTD / PERSONAL PROFILE</p>
-          <h2 id="memberAuthTitle">Masuk untuk menemukan yang lebih pas.</h2>
-          <p id="memberAuthCopy">Simpan preferensi style, dapatkan urutan look yang lebih relevan, dan kirim request outfit ke COMOOTD Studio.</p>
+          <p class="eyebrow" style="color:var(--clay)">COMOOTD / AKUN</p>
+          <h2 id="memberAuthTitle">Masuk ke COMOOTD.</h2>
+          <p id="memberAuthCopy">Simpan look favorit, ikuti kurator pilihan, dan kelola preferensi gayamu dalam satu tempat.</p>
           <div class="social-auth">
             <button class="social-auth-button" id="memberGoogleAuthButton" type="button">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M21.6 12.23c0-.71-.06-1.4-.18-2.07H12v3.92h5.38a4.6 4.6 0 0 1-2 3.02v2.55h3.24c1.9-1.75 2.98-4.33 2.98-7.42Z"/><path fill="#34A853" d="M12 22c2.7 0 4.97-.9 6.62-2.35l-3.24-2.55c-.9.6-2.05.96-3.38.96-2.61 0-4.82-1.76-5.61-4.13H3.04v2.63A10 10 0 0 0 12 22Z"/><path fill="#FBBC05" d="M6.39 13.93A6.02 6.02 0 0 1 6.08 12c0-.67.11-1.32.31-1.93V7.44H3.04A10 10 0 0 0 2 12c0 1.61.39 3.14 1.04 4.56l3.35-2.63Z"/><path fill="#EA4335" d="M12 5.94c1.47 0 2.79.5 3.82 1.5l2.87-2.87A9.63 9.63 0 0 0 12 2a10 10 0 0 0-8.96 5.44l3.35 2.63C7.18 7.7 9.39 5.94 12 5.94Z"/></svg>
@@ -303,50 +316,55 @@
             <p class="form-error" id="memberAuthError" role="alert"></p>
             <button class="button" id="memberAuthSubmit" type="submit">Masuk <span aria-hidden="true">↗</span></button>
           </form>
-          <p class="member-help">Dengan membuat atau menggunakan akun, kamu menyetujui <a href="/terms">Ketentuan Penggunaan</a> dan dapat meninjau <a href="/privacy">Kebijakan Privasi</a>. Pilihan data opsional tetap dapat diubah kapan saja.</p>
+          <p class="member-help">Dengan membuat atau menggunakan akun, kamu menyetujui <a href="/terms">Ketentuan Penggunaan</a> dan <a href="/privacy">Kebijakan Privasi</a>.</p>
           <button class="member-auth-switch" id="memberAuthSwitch" type="button">Belum punya akun? Daftar dengan email</button>
           <button class="member-auth-switch" id="memberResendConfirmation" type="button" hidden>Kirim ulang email konfirmasi</button>
         </div>
         <div id="memberProfileView" hidden>
-          <div class="member-profile-head">
-            <div><p class="eyebrow" style="color:var(--clay)">COMOOTD / PROFIL GAYA</p><h2>Your Style, Your Picks.</h2></div>
-            <button class="small-button muted" id="memberSignOutButton" type="button">Keluar</button>
+          <div class="profile-hub-hero">
+            <div class="profile-hub-identity">
+              <div class="profile-hub-avatar" id="profileHubAvatar" aria-hidden="true">CO</div>
+              <div class="profile-hub-meta">
+                <div class="profile-hub-name-row">
+                  <h2 id="profileHubName">Member COMOOTD</h2>
+                  <span class="profile-hub-role" id="profileHubRole">Member</span>
+                </div>
+                <p class="profile-hub-email" id="profileHubEmail"></p>
+              </div>
+            </div>
+            <button class="profile-hub-signout" id="memberSignOutButton" type="button">Keluar</button>
           </div>
-          <div class="member-profile-sections">
-          <details class="member-profile-disclosure">
-            <summary><span><b>Profil gaya</b><small>Preferensi untuk personalisasi kurasi</small></span><span aria-hidden="true">+</span></summary>
-            <div class="member-profile-disclosure-body">
-            <p class="member-help">Semua pilihan ini bersifat opsional. Pilih hingga 10 style yang paling mendekati gayamu.</p>
-            <form class="form-stack" id="memberProfileForm">
-            <div class="compact-row">
-              <div class="field"><label for="memberProfileName">Nama panggilan</label><input id="memberProfileName" name="displayName" maxlength="80" autocomplete="name" /></div>
-              <div class="field"><label for="memberProfileGender">Gender preferensi</label><select id="memberProfileGender" name="genderTarget"><option value="">Tidak ingin menyebutkan</option><option value="unisex">Uniseks</option><option value="pria">Pria</option><option value="wanita">Wanita</option></select></div>
-            </div>
-            <div class="field"><label id="memberProfileStylesLabel">Style yang disukai</label><div class="member-tag-picker" aria-labelledby="memberProfileStylesLabel"><div class="member-tag-picker-head"><span>Pilih hingga 10 style</span><span class="member-tag-picker-count" id="memberProfileStylesCount" aria-live="polite">0 / 10</span></div><div class="member-tag-options" id="memberProfileStylesOptions" role="group" aria-labelledby="memberProfileStylesLabel"></div></div><input id="memberProfileStyles" name="styleTags" type="hidden" /></div>
-            <div class="compact-row">
-              <div class="field"><label for="memberProfileBudgetMin">Budget minimum</label><input id="memberProfileBudgetMin" name="budgetMin" inputmode="numeric" placeholder="200000" /></div>
-              <div class="field"><label for="memberProfileBudgetMax">Budget maksimum</label><input id="memberProfileBudgetMax" name="budgetMax" inputmode="numeric" placeholder="750000" /></div>
-            </div>
-            <p class="form-error" id="memberProfileError" role="alert"></p>
-            <button class="button" type="submit">Simpan preferensi <span aria-hidden="true">↗</span></button>
-            </form>
-            </div>
-          </details>
-          <details class="member-profile-disclosure">
-            <summary><span><b>Notifikasi</b><small>Update akun dan status moderasi</small></span><span aria-hidden="true">+</span></summary>
-            <section class="studio-section member-notification-section" id="memberNotificationPanel" aria-label="Notifikasi akun">
-            <div class="member-notification-head"><div><h3>Notifikasi</h3><p>Update pengajuan Curator dan status moderasi muncul di sini.</p></div><button class="small-button muted" id="markAllNotificationsRead" type="button" hidden>Tandai dibaca</button></div>
-            <div class="member-notification-list" id="memberNotificationList"><p class="microcopy">Belum ada notifikasi.</p></div>
+          <div class="profile-hub-shortcuts" id="profileCuratorSlot"></div>
+          <nav class="profile-hub-tabs" role="tablist" aria-label="Menu profil">
+            <button class="profile-hub-tab is-active" type="button" role="tab" aria-selected="true" data-profile-tab="saved">Tersimpan</button>
+            <button class="profile-hub-tab" type="button" role="tab" aria-selected="false" data-profile-tab="preferences">Preferensi</button>
+            <button class="profile-hub-tab" type="button" role="tab" aria-selected="false" data-profile-tab="privacy">Privasi</button>
+          </nav>
+          <div class="profile-hub-panels">
+            <section class="profile-hub-panel is-active" data-profile-panel="saved" role="tabpanel">
+              <div class="member-retention-section" id="memberRetentionPanel" aria-label="Koleksi dan aktivitas akun"></div>
             </section>
-          </details>
-          <details class="member-profile-disclosure">
-            <summary><span><b>Koleksi</b><small>Item tersimpan dan aktivitas personal</small></span><span aria-hidden="true">+</span></summary>
-            <section class="studio-section member-retention-section" id="memberRetentionPanel" aria-label="Koleksi dan aktivitas akun"></section>
-          </details>
-          <details class="member-profile-disclosure">
-            <summary><span><b>Privasi &amp; data</b><small>Persetujuan, ekspor, dan penghapusan akun</small></span><span aria-hidden="true">+</span></summary>
-            <section class="studio-section privacy-center-section" id="memberPrivacyPanel" data-privacy-center aria-label="Pusat privasi akun"></section>
-          </details>
+            <section class="profile-hub-panel" data-profile-panel="preferences" role="tabpanel" hidden>
+              <form class="form-stack profile-pref-form" id="memberProfileForm">
+                <div class="compact-row">
+                  <div class="field"><label for="memberProfileName">Nama panggilan</label><input id="memberProfileName" name="displayName" maxlength="80" autocomplete="name" placeholder="Nama kamu" /></div>
+                  <div class="field"><label for="memberProfileGender">Gender preferensi</label><select id="memberProfileGender" name="genderTarget"><option value="">Semua gender</option><option value="unisex">Uniseks</option><option value="pria">Pria</option><option value="wanita">Wanita</option></select></div>
+                </div>
+                <div class="field">
+                  <label id="memberProfileStylesLabel">Style yang disukai</label>
+                  <div class="member-tag-picker" aria-labelledby="memberProfileStylesLabel">
+                    <div class="member-tag-picker-head"><span>Pilih hingga 10 style</span><span class="member-tag-picker-count" id="memberProfileStylesCount" aria-live="polite">0 / 10</span></div>
+                    <div class="member-tag-options" id="memberProfileStylesOptions" role="group" aria-labelledby="memberProfileStylesLabel"></div>
+                  </div>
+                  <input id="memberProfileStyles" name="styleTags" type="hidden" />
+                </div>
+                <p class="form-error" id="memberProfileError" role="alert"></p>
+                <button class="button" type="submit">Simpan preferensi <span aria-hidden="true">↗</span></button>
+              </form>
+            </section>
+            <section class="profile-hub-panel" data-profile-panel="privacy" role="tabpanel" hidden>
+              <div class="privacy-center-section" id="memberPrivacyPanel" data-privacy-center aria-label="Pusat privasi akun"></div>
+            </section>
           </div>
         </div>
       </div>
@@ -590,7 +608,7 @@
     <script defer src="/assets/vendor/supabase-2.112.4.min.js"></script>
     <script defer src="/assets/components/site-loader.js?v=20261220-9"></script>
     <script defer src="/assets/components/image-optimizer.js?v=20260912-1"></script>
-    <script defer src="/assets/components/image-cropper.js?v=20260912-1"></script>
+    <script defer src="/assets/components/image-cropper.js?v=20261220-13"></script>
     <script defer src="/assets/core/utils.js"></script>
     <script defer src="/assets/components/notification.js"></script>
     <script defer src="/assets/components/navigation.js"></script>
@@ -598,17 +616,17 @@
     <script defer src="/assets/features/directory-pagination.js?v=20260911-1"></script>
     <script defer src="/assets/pages/catalogue-directory.js?v=20261220-9"></script>
     <script defer src="/assets/admin/bulk-import.js?v=20261220-9"></script>
-    <script defer src="/assets/components/catalog-media.js?v=20261220-10"></script>
+    <script defer src="/assets/components/catalog-media.js?v=20261220-13"></script>
     <script defer src="/config.js"></script>
-    <script defer src="/assets/services/supabase.js?v=20261220-1"></script>
-    <script defer src="/assets/features/authentication.js?v=20260910-2"></script>
+    <script defer src="/assets/services/supabase.js?v=20261220-13"></script>
+    <script defer src="/assets/features/authentication.js?v=20261220-14"></script>
     <script defer src="/assets/features/look-likes.js?v=20261220-11"></script>
     <script defer src="/assets/features/privacy-center.js?v=20261220-10"></script>
     <script defer src="/assets/features/platform-insights.js?v=20261220-2"></script>
     <script defer src="/assets/features/member-retention.js?v=20261220-1"></script>
-    <script defer src="/assets/pages/home.js?v=20261220-12"></script>
-    <script defer src="/assets/features/curator-drafts.js?v=20260909-2"></script>
-    <script defer src="/assets/features/curator-studio.js?v=20261220-10"></script>
+    <script defer src="/assets/pages/home.js?v=20261220-13"></script>
+    <script defer src="/assets/features/curator-drafts.js?v=20261220-13"></script>
+    <script defer src="/assets/features/curator-studio.js?v=20261220-13"></script>
     <script defer src="/assets/features/style-picker.js?v=20260910-1"></script>
     <script defer src="/assets/features/social-action-help.js?v=20260909-1"></script>
   </body>

@@ -42,8 +42,8 @@ const homeScript = read("assets/pages/home.js");
 const homeStyle = read("assets/pages/home.css");
 const lookDetailPolish = read("assets/styles/ui-polish.css");
 check((homeScript.match(/class="look-item-actions"/g) || []).length === 2, "Look referensi dan katalog harus memiliki area aksi terpisah");
-check((homeScript.match(/class="look-item-price"/g) || []).length === 2, "Harga item look harus memiliki baris tersendiri");
-check(homeScript.includes('"Cek harga di toko"'), "Harga kosong harus memiliki petunjuk menuju toko");
+check((homeScript.match(/class="look-item-price"/g) || []).length === 1, "Harga item katalog harus memiliki baris tersendiri tanpa harga pada item kurator");
+check(homeScript.includes('"Cek harga di toko"'), "Harga kosong produk katalog harus memiliki petunjuk menuju toko");
 check(lookDetailPolish.includes(".look-detail .look-item-actions") && lookDetailPolish.includes(".look-detail .marketplace-destinations"), "Aksi item dalam detail look belum tersusun ringkas sejajar");
 check(lookDetailPolish.includes(".look-detail .link-report-button") && lookDetailPolish.includes(".look-detail .link-report-button--icon"), "Tautan laporan harus memiliki gaya ikon minimalis dalam detail look");
 const catalogueDirectoryScript = read("assets/pages/catalogue-directory.js");
@@ -106,7 +106,7 @@ check(!index.includes("downloadBulkLookTemplateButton") && !index.includes("down
 check(index.includes("Produk 1–5") && index.includes("Varian Warna"), "Instruksi import belum mengikuti format COMOOTD DATABASE");
 check(!read("assets/features/curator-studio.js").includes("curator-card-number"), "Nomor kartu Curator masih dirender di homepage atau directory");
 check(!worker.includes('request: "request-page"') && !worker.includes('canonicalUrl(env, "/request")'), "Route dan sitemap Request Outfit seharusnya sudah dihapus");
-check(index.includes('class="member-profile-disclosure"'), "Profil member belum memakai bagian buka/tutup yang ringkas");
+check(index.includes('class="profile-hub-tabs"') && index.includes('id="notificationButton"') && !index.includes('id="memberProfileBudgetMin"'), "Profil member harus memakai Profile Hub baru tanpa budget dan notifikasi di header");
 check(about.includes("comootd@gmail.com") && about.includes("instagram.com/comootd.id"), "Kontak resmi belum lengkap");
 check(worker.includes("Strict-Transport-Security"), "Header HSTS belum aktif");
 check(worker.includes("Permissions-Policy"), "Permissions-Policy belum aktif");
@@ -304,7 +304,7 @@ check(!styleNormalizationMigration.includes("E'\\s+'"), "Migration style masih b
 check(styleNormalizationMigration.includes("('Ca ual', 'Casual')") && styleNormalizationMigration.includes("('Japane e', 'Japanese')"), "Data style yang telanjur rusak belum dipulihkan");
 const curatorExperience = read("assets/features/curator-studio.js");
 const curatorStyle = read("assets/features/curator-studio.css");
-check(curatorExperience.includes('dataset.archiveConfirmed') && curatorExperience.includes('textContent = "Mengarsipkan…"'), "Arsip curator belum memakai konfirmasi dan status proses yang terlihat");
+check(curatorExperience.includes('dataset.archiveConfirmed') && curatorExperience.includes('textContent = "Menghapus…"') && curatorExperience.includes('data-curator-gallery-multi') && !curatorExperience.includes('curatorLookExcerpt'), "Editor kurator belum memakai multi-upload tanpa deskripsi atau hapus kurasi dengan konfirmasi");
 const curatorFollowerMigration = read("supabase/migrations/20260901200000_curator_public_follower_counts.sql");
 check(curatorFollowerMigration.includes("follower_count integer not null default 0") && curatorFollowerMigration.includes("comootd_curator_follows_sync_count"), "Penghitung follower publik Curator belum tersedia");
 check(curatorFollowerMigration.includes("security definer") && curatorFollowerMigration.includes("set search_path = ''") && curatorFollowerMigration.includes("revoke all on function private.sync_comootd_curator_follower_count()"), "Sinkronisasi follower Curator belum diisolasi dengan aman");

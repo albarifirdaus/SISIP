@@ -11,8 +11,9 @@
 
   const ROUTE_ROOT = "/curators";
   const DEFAULT_QUOTA = 30;
-  const MIN_REFERENCES = 2;
+  const MIN_REFERENCES = 1;
   const MAX_REFERENCES = 5;
+  const TRASH_ICON = `<svg class="curator-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg>`;
   // The existing database still stores a tone for every Look. New curator
   // submissions keep this as an internal fallback, without making visual tone
   // another decision the curator has to make in the editor.
@@ -921,31 +922,36 @@
   function productReferenceMarkup(item = {}, index = 0) {
     const reference = normaliseReference(item);
     const secondary = reference.marketplaceLinks.find((link) => !link.isPrimary) || reference.marketplaceLinks[1] || null;
-    const selectedColor = COLOR_OPTIONS.some(([name]) => name.toLowerCase() === reference.colorLabel.toLowerCase()) ? reference.colorLabel : "";
     return `<div class="curator-product-reference" data-curator-reference-row>
       <div class="curator-field curator-field-full"><label>Sumber link produk<select name="referenceSource" data-curator-reference-source><option value="own">Link sendiri</option><option value="comootd">Dari COMOOTD</option></select></label><p class="curator-file-note">Pakai link toko atau link afiliasimu, atau pilih produk dari katalog COMOOTD.</p></div>
       <div class="curator-field curator-field-full" data-curator-library-field hidden><label>Produk COMOOTD<select name="referenceLibrary" data-curator-library-product><option value="">Pilih produk COMOOTD</option>${asArray(state.catalogue.products).map((product) => `<option value="${esc(product.id)}">${esc(product.name)}</option>`).join("")}</select></label><p class="curator-file-note">Detail dan link produk akan disalin. Cek kembali sebelum terbit; produk di katalog tidak berubah.</p></div>
       <div class="curator-field"><label>Kategori</label><select name="referenceCategory">${PRODUCT_CATEGORIES.map(([value, label]) => `<option value="${value}"${reference.category === value ? " selected" : ""}>${esc(label)}</option>`).join("")}</select></div>
       <div class="curator-field"><label>Nama produk</label><input name="referenceName" maxlength="160" value="${esc(reference.name)}" placeholder="Contoh: Linen Relaxed Shirt" required /></div>
-      <div class="curator-field"><label>Warna / varian</label><select name="referenceColor"><option value="">Pilih warna</option>${COLOR_OPTIONS.map(([name, hex]) => `<option value="${esc(name)}"${name === selectedColor ? " selected" : ""}>${esc(name)} · ${esc(hex)}</option>`).join("")}</select><span class="curator-color-preview" data-curator-color-preview style="--curator-color:${esc(COLOR_OPTIONS.find(([name]) => name === selectedColor)?.[1] || "transparent")}">${selectedColor ? esc(COLOR_OPTIONS.find(([name]) => name === selectedColor)?.[1]) : "Opsional"}</span></div>
-      <div class="curator-field"><label>Harga saat kurasi (Rp)</label><input name="referencePrice" type="number" min="1" step="1" inputmode="numeric" value="${reference.price || ""}" placeholder="Contoh: 159000" required /></div>
       <div class="curator-field curator-field-full"><label>Link produk utama</label><input name="referenceUrl" type="url" value="${esc(reference.affiliateUrl)}" placeholder="https://shopee.co.id/... atau https://brand.com/product" required /><p class="curator-file-note">Shopee, TikTok Shop, dan website umum dikenali otomatis.</p></div>
       <div class="curator-field curator-field-full curator-secondary-destination"><label>Link alternatif (opsional)</label><input name="referenceSecondaryUrl" type="url" value="${esc(secondary?.affiliateUrl || "")}" placeholder="https://shop.tiktok.com/... atau https://brand.com/product" /><p class="curator-file-note">Marketplace otomatis diprioritaskan jika dipasangkan dengan website umum.</p></div>
-      <button class="curator-remove-reference" type="button" data-remove-curator-reference aria-label="Hapus produk ${index + 1}">×</button>
+      <button class="curator-remove-reference" type="button" data-remove-curator-reference aria-label="Hapus produk ${index + 1}" title="Hapus produk">${TRASH_ICON}<span>Hapus</span></button>
     </div>`;
   }
   function lookEditorMarkup(editing = null) {
     const isExistingLook = Boolean(editing?.id);
-    const references = editing?.items?.length ? editing.items.slice(0, MAX_REFERENCES) : [{}, {}];
-    return `<section class="curator-studio-panel" data-curator-studio-panel="editor"><p class="eyebrow" style="color:var(--clay)">${isExistingLook ? "EDIT LOOK" : "NEW CURATION"}</p><h3>${isExistingLook ? "Refine your\nlook." : "Let’s build\nyour look."}</h3><p class="curator-studio-lede">Upload foto, tambahkan 2–5 produk, lalu cek preview. Saat kamu pilih Terbitkan look, kurasimu langsung tampil di profil publik.</p>
+    const references = editing?.items?.length ? editing.items.slice(0, MAX_REFERENCES) : [{}];
+    return `<section class="curator-studio-panel" data-curator-studio-panel="editor"><p class="eyebrow" style="color:var(--clay)">${isExistingLook ? "EDIT LOOK" : "NEW CURATION"}</p><h3>${isExistingLook ? "Perbarui kurasimu." : "Buat kurasi baru."}</h3><p class="curator-studio-lede">Upload hingga 3 foto sekaligus, tambahkan 1–5 produk, lalu langsung terbitkan ke profil publikmu.</p>
       <form class="curator-form" novalidate data-curator-look-form data-curator-edit-id="${esc(editing?.id || "")}"><div class="curator-form-grid">
         <div class="curator-field curator-field-full"><label for="curatorLookTitle">Judul look</label><input id="curatorLookTitle" name="title" maxlength="160" value="${esc(editing?.title || "")}" placeholder="Contoh: Monday in Olive" required /></div>
-        <div class="curator-field curator-field-full"><label for="curatorLookExcerpt">Deskripsi kurasi (opsional)</label><textarea id="curatorLookExcerpt" name="excerpt" maxlength="240" placeholder="Ceritakan vibe, occasion, atau tips mix & match look ini. Maksimal 240 karakter.">${esc(editing?.excerpt || "")}</textarea><p class="curator-file-note">Kosongkan jika judul dan visual sudah cukup menjelaskan look.</p></div>
         <div class="curator-field"><label for="curatorLookGender">Gender</label><select id="curatorLookGender" name="gender"><option value="Uniseks"${editing?.gender === "Uniseks" ? " selected" : ""}>Uniseks</option><option value="Pria"${editing?.gender === "Pria" ? " selected" : ""}>Pria</option><option value="Wanita"${editing?.gender === "Wanita" ? " selected" : ""}>Wanita</option></select></div>
         ${lookStylePickerMarkup(editing?.styles || [])}
-        <div class="curator-field curator-field-full"><label for="curatorLookCover">Foto 1 · Cover look${isExistingLook ? " (opsional)" : ""}</label><input id="curatorLookCover" name="coverFile" type="file" accept="image/jpeg,image/png,image/webp" data-curator-gallery-input data-curator-gallery-slot="1"${isExistingLook ? "" : " required"} /><p class="curator-file-note">${isExistingLook ? "Pilih foto baru hanya bila ingin mengganti cover. Foto yang tidak diganti tetap disimpan." : "Wajib untuk look baru."} Atur crop lalu pilih Gunakan foto. Unggah hingga 3 foto; foto pertama selalu menjadi cover. JPG, PNG, atau WebP, maksimal 5 MB per foto.</p></div>
-        <div class="curator-field"><label for="curatorLookGallery2">Foto 2 · Detail (opsional)</label><input id="curatorLookGallery2" name="galleryFile2" type="file" accept="image/jpeg,image/png,image/webp" data-curator-gallery-input data-curator-gallery-slot="2" /><p class="curator-file-note">Tambahkan detail pendukung untuk gallery look.</p></div>
-        <div class="curator-field"><label for="curatorLookGallery3">Foto 3 · Detail (opsional)</label><input id="curatorLookGallery3" name="galleryFile3" type="file" accept="image/jpeg,image/png,image/webp" data-curator-gallery-input data-curator-gallery-slot="3" /><p class="curator-file-note">Atur crop foto ini sebelum disimpan.</p></div>
+        <div class="curator-field curator-field-full">
+          <label for="curatorLookPhotos">Foto look (maks. 3 foto)</label>
+          <div class="curator-multi-upload" data-curator-multi-upload>
+            <input id="curatorLookPhotos" class="curator-multi-upload-input" name="lookPhotos" type="file" accept="image/jpeg,image/png,image/webp" multiple data-curator-gallery-multi />
+            <label class="curator-upload-dropzone" for="curatorLookPhotos" data-curator-upload-dropzone>
+              <span class="curator-upload-plus" aria-hidden="true">+</span>
+              <span class="curator-upload-copy"><strong>Pilih 1–3 foto sekaligus</strong><small>Format 3:4 langsung siap tanpa crop · JPG, PNG, WebP (maks. 5 MB)</small></span>
+            </label>
+            <div class="curator-photo-strip" data-curator-photo-strip></div>
+            <p class="curator-photo-status" data-curator-photo-status aria-live="polite"></p>
+          </div>
+        </div>
       </div>
       <div class="curator-reference-head"><h4>Produk dalam look</h4><span class="curator-reference-count" data-curator-reference-count>${references.length} / ${MAX_REFERENCES}</span></div>
       <div class="curator-reference-list" data-curator-reference-list>${references.map(productReferenceMarkup).join("")}</div>
@@ -984,14 +990,15 @@
   function referenceSummary(row) {
     const value = (name) => row.querySelector(`[name="${name}"]`)?.value || "";
     const name = value("referenceName").trim() || "Produk belum diisi";
-    const price = Number(value("referencePrice"));
-    return { name, detail:[value("referenceColor"), price > 0 ? `Rp ${price.toLocaleString("id-ID")}` : "Harga belum diisi", value("referenceSource") === "comootd" ? "Dari COMOOTD" : "Link sendiri"].filter(Boolean).join(" · ") };
+    const category = value("referenceCategory") || "other";
+    const categoryMap = { top:"Atasan", bottom:"Bawahan", outerwear:"Outerwear", dress:"Dress / Set", footwear:"Sepatu", bag:"Tas", accessory:"Aksesori", hijab:"Hijab", jewelry:"Perhiasan", other:"Lainnya" };
+    return { name, detail:[categoryMap[category] || "Produk", value("referenceSource") === "comootd" ? "Dari COMOOTD" : "Link sendiri"].filter(Boolean).join(" · ") };
   }
   function setReferenceExpanded(row, expanded) {
     row.querySelector('[data-reference-editor]').hidden = !expanded;
     const button = row.querySelector('[data-reference-toggle]');
     button.setAttribute('aria-expanded', String(expanded));
-    button.textContent = expanded ? "Tutup detail" : "Edit produk";
+    button.textContent = expanded ? "Tutup" : "Edit";
     const summary = referenceSummary(row);
     row.querySelector('[data-reference-title]').textContent = summary.name;
     row.querySelector('[data-reference-description]').textContent = summary.detail;
@@ -1007,7 +1014,7 @@
     const optional = editor.querySelector('.curator-secondary-destination');
     const details = document.createElement('details');
     details.className = 'curator-reference-extra curator-field-full';
-    details.innerHTML = '<summary>Info tambahan & link alternatif</summary>';
+    details.innerHTML = '<summary>Link alternatif (opsional)</summary>';
     if (optional) details.append(optional);
     editor.querySelectorAll('.curator-file-note').forEach((note) => { if (!details.contains(note)) details.append(note); });
     details.open = Boolean(optional?.querySelector('input')?.value);
@@ -1017,7 +1024,8 @@
     done.textContent = 'Selesai mengisi produk'; editor.append(done);
     const header = document.createElement('div');
     header.className = 'curator-reference-summary';
-    header.innerHTML = `<div><strong data-reference-title></strong><p data-reference-description></p></div><button type="button" class="curator-small-button" data-reference-toggle aria-controls="${editor.id}"></button>`;
+    header.innerHTML = `<div><strong data-reference-title></strong><p data-reference-description></p></div><div class="curator-reference-summary-actions"><button type="button" class="curator-small-button" data-reference-toggle aria-controls="${editor.id}"></button></div>`;
+    if (remove) header.querySelector('.curator-reference-summary-actions').append(remove);
     row.prepend(header, editor);
     setReferenceExpanded(row, ![...editor.querySelectorAll('input,select')].every((control) => control.checkValidity()));
   }
@@ -1037,7 +1045,11 @@
     let payload;
     try { payload = collectLookPayload(form); } catch (error) { showLookStep(form, 1); setFormStatus(form.querySelector("[data-curator-look-status]"), error.message); return false; }
     const message = step === 1
-      ? (!payload.styles.length ? "Pilih minimal satu tag style." : (payload.galleryFiles.some((file) => file.size > 5 * 1024 * 1024) ? "Ukuran setiap foto maksimal 5 MB." : ""))
+      ? (!payload.styles.length
+          ? "Pilih minimal satu tag style."
+          : (!payload.gallery.length
+              ? "Pilih minimal 1 foto untuk kurasi ini."
+              : (payload.galleryFiles.some((file) => file.size > 5 * 1024 * 1024) ? "Ukuran setiap foto maksimal 5 MB." : "")))
       : validateLookPayload(payload, Boolean(form.dataset.curatorEditId));
     if (message) { showLookStep(form, step); setFormStatus(form.querySelector("[data-curator-look-status]"), message); return false; }
     return true;
@@ -1058,16 +1070,101 @@
     if (step > current) for (let index = 1; index < step; index++) if (!validateLookStep(form, index)) return;
     showLookStep(form, step);
   }
+  function renderPhotoStrip(form) {
+    const strip = form?.querySelector("[data-curator-photo-strip]");
+    const dropzone = form?.querySelector("[data-curator-upload-dropzone]");
+    const status = form?.querySelector("[data-curator-photo-status]");
+    if (!strip) return;
+    const photos = asArray(form._curatorPhotos);
+    if (dropzone) dropzone.hidden = photos.length >= 3;
+    if (!photos.length) {
+      strip.innerHTML = "";
+      if (status) status.textContent = "";
+      return;
+    }
+    strip.innerHTML = photos.map((photo, index) => {
+      const src = photo.previewUrl || publicImage(photo.path);
+      return `<div class="curator-photo-tile" data-photo-index="${index}">
+        <div class="curator-photo-thumb">
+          <img src="${esc(src)}" width="180" height="240" alt="Foto ${index + 1}" />
+          ${index === 0 ? `<span class="curator-photo-badge">Cover</span>` : `<button class="curator-photo-cover-btn" type="button" data-curator-photo-cover="${index}">Jadikan cover</button>`}
+          <button class="curator-photo-remove" type="button" data-curator-photo-remove="${index}" aria-label="Hapus foto ${index + 1}">×</button>
+        </div>
+        <div class="curator-photo-tile-bar">
+          <span>${photo.skippedCrop ? "3:4 siap" : `Foto ${index + 1}`}</span>
+          ${photo.rawFile || photo.file ? `<button class="curator-photo-crop-btn" type="button" data-curator-photo-crop="${index}">Crop</button>` : ""}
+        </div>
+      </div>`;
+    }).join("");
+    if (status) status.textContent = `${photos.length} / 3 foto siap${photos.length > 1 ? " · akan tampil sebagai carousel" : ""}.`;
+  }
+  function initMultiPhotoGallery(form, editing = null) {
+    if (!form) return;
+    if (!Array.isArray(form._curatorPhotos)) {
+      form._curatorPhotos = asArray(editing?.gallery).slice(0, 3).map((entry) => {
+        const item = normaliseGalleryEntry(entry, "portrait");
+        return item?.path ? { file: null, rawFile: null, path: item.path, aspect: "portrait", alt: item.alt || "", previewUrl: publicImage(item.path), skippedCrop: true } : null;
+      }).filter(Boolean);
+    }
+    renderPhotoStrip(form);
+  }
+  async function handleMultiPhotoFiles(form, fileList) {
+    const files = [...(fileList || [])].filter(Boolean);
+    if (!form || !files.length) return;
+    if (!Array.isArray(form._curatorPhotos)) form._curatorPhotos = [];
+    const remaining = Math.max(0, 3 - form._curatorPhotos.length);
+    if (!remaining) { showToast("Maksimal 3 foto per look."); return; }
+    const queue = files.slice(0, remaining);
+    if (files.length > remaining) showToast(`Hanya ${remaining} foto tambahan yang diproses (maks. 3 foto).`);
+    const status = form.querySelector("[data-curator-photo-status]");
+    const dialog = document.getElementById("curatorStudioDialog");
+    for (let i = 0; i < queue.length; i += 1) {
+      const file = queue[i];
+      if (status) status.textContent = `Memproses foto ${form._curatorPhotos.length + 1}…`;
+      try {
+        const prepared = window.COMOOTDImageCropper?.prepareFile
+          ? await window.COMOOTDImageCropper.prepareFile(file, { aspect: "portrait", autoSkipIfMatched: true, host: dialog, label: `foto ${form._curatorPhotos.length + 1}` })
+          : { file, rawFile: file, aspect: "portrait", skippedCrop: true };
+        if (!prepared) continue;
+        const previewUrl = URL.createObjectURL(prepared.file);
+        form._curatorPhotos.push({
+          file: prepared.file,
+          rawFile: prepared.rawFile || file,
+          path: "",
+          aspect: "portrait",
+          alt: "",
+          previewUrl,
+          skippedCrop: Boolean(prepared.skippedCrop)
+        });
+        renderPhotoStrip(form);
+        window.COMOOTDLookDrafts?.mark?.(form);
+      } catch (error) {
+        showToast(error?.message || "Foto belum dapat diproses.");
+      }
+    }
+    renderPhotoStrip(form);
+  }
   function renderLookReview(form) {
     const payload = collectLookPayload(form);
     const review = form.querySelector('[data-look-step="3"]');
-    review.innerHTML = `<p class="curator-file-note">Pratinjau belum dipublikasikan. Periksa foto, harga, varian, dan tujuan tautan. Isian belum tersimpan jika editor ditutup.</p><div class="curator-review-gallery"></div><h4>${esc(payload.title)}</h4><p>${esc(payload.gender)} · ${esc(payload.styles.join(" · "))}</p>${payload.excerpt ? `<p>${esc(payload.excerpt)}</p>` : ""}<ol>${payload.items.map((item) => `<li><strong>${esc(item.name)}</strong><p>${esc(item.colorLabel || "Tanpa varian")} · Rp ${Number(item.price).toLocaleString("id-ID")}</p>${item.marketplaceLinks.map((link) => `<p class="curator-review-url">${esc(link.label)}: ${esc(link.affiliateUrl)}</p>`).join("")}</li>`).join("")}</ol><p class="curator-file-note">Tautan ditampilkan sebagai teks agar pemeriksaan tidak meninggalkan editor.</p>`;
-    const gallery = review.querySelector(".curator-review-gallery");
-    review.firstElementChild.textContent = "Pratinjau belum dipublikasikan. Periksa foto, harga, varian, dan tautan. Pastikan status draf tersimpan sebelum menutup editor.";
-    payload.gallery.forEach((entry) => {
+    const total = payload.gallery.length;
+    const isCarousel = total > 1;
+    review.innerHTML = `<p class="curator-file-note">Pratinjau sebelum terbit. Periksa foto, produk, dan tujuan tautan.</p>
+      <div class="curator-review-carousel${isCarousel ? " is-carousel" : ""}" data-review-carousel data-carousel-index="0">
+        <div class="curator-review-stage" data-review-stage></div>
+        ${isCarousel ? `<button class="look-carousel-nav look-carousel-prev" type="button" data-carousel-move="-1" aria-label="Foto sebelumnya">‹</button><button class="look-carousel-nav look-carousel-next" type="button" data-carousel-move="1" aria-label="Foto berikutnya">›</button><span class="look-carousel-counter" data-carousel-counter>1 / ${total}</span><div class="look-carousel-dots" data-carousel-dots>${payload.gallery.map((_, idx) => `<button type="button" class="look-carousel-dot${idx === 0 ? " is-active" : ""}" data-carousel-dot="${idx}" aria-label="Foto ${idx + 1}"></button>`).join("")}</div>` : ""}
+      </div>
+      <h4>${esc(payload.title)}</h4>
+      <p class="curator-review-meta">${esc(payload.gender)} · ${esc(payload.styles.join(" · "))}</p>
+      <ol class="curator-review-items">${payload.items.map((item) => `<li><strong>${esc(item.name)}</strong><p>${esc(categoryLabel(item.category))}</p>${item.marketplaceLinks.map((link) => `<p class="curator-review-url">${esc(link.label)}: ${esc(link.affiliateUrl)}</p>`).join("")}</li>`).join("")}</ol>`;
+    const stage = review.querySelector("[data-review-stage]");
+    payload.gallery.forEach((entry, idx) => {
+      const slide = document.createElement("div");
+      slide.className = "look-carousel-slide" + (idx === 0 ? " is-active" : "");
       const img = document.createElement("img");
       img.alt = `Foto ${entry.sortOrder} — ${payload.title}`;
-      gallery.append(img);
+      slide.append(img);
+      stage.append(slide);
       if (entry.file) {
         const reader = new FileReader();
         reader.onload = () => { if (img.isConnected) img.src = reader.result; };
@@ -1079,8 +1176,8 @@
     const looks = ownCuratorLooks().sort((a, b) => String(b.publishedAt).localeCompare(String(a.publishedAt)));
     const quota = state.curator?.maxPublishedLooks || DEFAULT_QUOTA;
     const publishDisabled = publishedOwnLookCount() >= quota;
-    return `<section class="curator-studio-panel" data-curator-studio-panel="looks"><p class="eyebrow" style="color:var(--clay)">YOUR LOOK LIBRARY</p><h3>Your Look<br />Library.</h3><p class="curator-studio-lede">Setiap look yang kamu publish akan langsung tampil di profil dan dapat dibagikan ke halaman detailnya.</p><p><button class="button" type="button" data-curator-new-look${publishDisabled ? " disabled title=\"Batas look aktif sudah tercapai\"" : ""}>+ Buat look baru</button></p>
-      ${looks.length ? `<div class="curator-studio-library">${looks.map((look) => `<article class="curator-studio-look-row"><div>${publicImage(look.coverImage) ? `<img class="curator-studio-thumb" src="${esc(publicImage(look.coverImage))}" alt="" />` : `<div class="curator-studio-thumb"></div>`}</div><div><h4>${esc(look.title)}</h4><p>${esc(look.status)} · ${esc(humanDate(look.publishedAt))} · ${look.items.length} items</p></div><div class="curator-studio-row-actions"><a class="curator-small-button" href="/looks/${encodeURIComponent(look.slug)}">Lihat ↗</a><button class="curator-small-button" type="button" data-edit-curator-look="${esc(look.id)}">Edit</button><button class="curator-small-button danger" type="button" data-delete-curator-look="${esc(look.id)}">Arsipkan</button></div></article>`).join("")}</div>` : `<div class="curator-studio-placeholder">Your first look starts here. Bagikan satu kombinasi outfit yang paling kamu suka.</div>`}
+    return `<section class="curator-studio-panel" data-curator-studio-panel="looks"><p class="eyebrow" style="color:var(--clay)">YOUR LOOK LIBRARY</p><h3>Kelola kurasi kamu.</h3><p class="curator-studio-lede">Buat, edit, atau hapus look. Look yang diterbitkan langsung tampil di profil publikmu.</p><p><button class="button" type="button" data-curator-new-look${publishDisabled ? " disabled title=\"Batas look aktif sudah tercapai\"" : ""}>+ Buat look baru</button></p>
+      ${looks.length ? `<div class="curator-studio-library">${looks.map((look) => `<article class="curator-studio-look-row"><div>${publicImage(look.coverImage) ? `<img class="curator-studio-thumb" src="${esc(publicImage(look.coverImage))}" alt="" />` : `<div class="curator-studio-thumb"></div>`}</div><div><h4>${esc(look.title)}</h4><p>${esc(humanDate(look.publishedAt))} · ${look.items.length} produk</p></div><div class="curator-studio-row-actions"><a class="curator-small-button" href="/looks/${encodeURIComponent(look.slug)}">Lihat ↗</a><button class="curator-small-button" type="button" data-edit-curator-look="${esc(look.id)}">Edit</button><button class="curator-small-button danger" type="button" data-delete-curator-look="${esc(look.id)}">Hapus</button></div></article>`).join("")}</div>` : `<div class="curator-studio-placeholder">Belum ada kurasi. Buat look pertamamu sekarang.</div>`}
     </section>`;
   }
   function studioInsightsMarkup() {
@@ -1099,19 +1196,18 @@
       const library = dialog.querySelector('[data-curator-studio-panel="looks"]');
       if (library) {
         library.querySelector("h3").textContent = "Kelola kurasi kamu.";
-        library.querySelector(".curator-studio-lede").textContent = "Buat, edit, atau arsipkan look. Look yang diterbitkan langsung tersedia di profil publik.";
+        library.querySelector(".curator-studio-lede").textContent = "Buat, edit, atau hapus look. Look yang diterbitkan langsung tersedia di profil publik.";
         renderCuratorChecklist(library);
       }
-      initializeLookSteps(dialog.querySelector("[data-curator-look-form]"));
+      const form = dialog.querySelector("[data-curator-look-form]");
+      initializeLookSteps(form);
+      initMultiPhotoGallery(form, state.editingLook);
       const avatarInput = dialog.querySelector("#curatorAvatarInput");
       bindImageCropper(avatarInput, { defaultAspect:"square", lockedAspect:"square", label:"foto profil" });
-      [...dialog.querySelectorAll("[data-curator-gallery-input]")].forEach((input, index) => {
-        bindImageCropper(input, { defaultAspect:"portrait", allowedAspects:["portrait"], label:index === 0 ? "foto cover look" : `foto look ${index + 1}` });
-      });
-      const form = dialog.querySelector("[data-curator-look-form]");
       if (form) {
         const { _draft, ...base } = state.editingLook || {};
         window.COMOOTDLookDrafts.attach(form, { owner:state.user.id, base, draft:_draft, getFile:preparedImageFile, getAspect:selectedImageAspect, row:productReferenceMarkup, restored:(restoredForm) => {
+          renderPhotoStrip(restoredForm);
           updateReferenceControls(restoredForm);
           restoredForm.querySelectorAll('[data-curator-reference-row]').forEach(syncReferenceSource);
           restoredForm.querySelectorAll("[data-curator-choice-picker]").forEach(refreshChoicePicker);
@@ -1203,32 +1299,21 @@
     picker.querySelectorAll(".curator-choice").forEach((choice) => choice.classList.toggle("is-selected", Boolean(choice.querySelector("input")?.checked)));
   }
   function collectGalleryPayload(form) {
-    const existingGallery = asArray(state.editingLook?.gallery).slice(0, 3);
-    const slots = [...form.querySelectorAll("[data-curator-gallery-input]")]
-      .sort((left, right) => Number(left.dataset.curatorGallerySlot || 0) - Number(right.dataset.curatorGallerySlot || 0))
-      .map((input, index) => {
-        const slot = Number(input.dataset.curatorGallerySlot || index + 1);
-        const current = normaliseGalleryEntry(existingGallery[slot - 1], "portrait");
-        const file = preparedImageFile(input);
-        return {
-          sortOrder: slot,
-          role: slot === 1 ? "cover" : "gallery",
-          file,
-          aspect: selectedImageAspect(input, current?.aspect || "portrait"),
-          currentPath: current?.path || "",
-          path: current?.path || "",
-          alt: current?.alt || ""
-        };
-      });
-    const cover = slots.find((entry) => entry.sortOrder === 1) || null;
-    const gallery = slots.filter((entry) => entry.file || entry.path);
+    const photos = asArray(form?._curatorPhotos).slice(0, 3);
+    const gallery = photos.map((entry, index) => ({
+      sortOrder: index + 1,
+      role: index === 0 ? "cover" : "gallery",
+      file: entry.file || null,
+      aspect: "portrait",
+      currentPath: entry.path || "",
+      path: entry.path || "",
+      alt: entry.alt || ""
+    })).filter((entry) => entry.file || entry.path);
+    const cover = gallery[0] || null;
     return {
-      // Existing adapter versions still use these two cover fields.
       coverFile: cover?.file || null,
-      coverAspect: cover?.aspect || "portrait",
-      // New adapter versions can retain the slot order and replace only the
-      // files that are present, while preserving `currentPath` for the rest.
-      galleryFiles: slots.map((entry) => entry.file).filter(Boolean),
+      coverAspect: "portrait",
+      galleryFiles: gallery.map((entry) => entry.file).filter(Boolean),
       gallery
     };
   }
@@ -1248,8 +1333,8 @@
       return {
         category: compact(row.querySelector("[name=referenceCategory]")?.value || "other"),
         name: compact(row.querySelector("[name=referenceName]")?.value),
-        colorLabel: compact(row.querySelector("[name=referenceColor]")?.value),
-        price: Number(String(row.querySelector("[name=referencePrice]")?.value || "").replace(/[^0-9]/g, "")),
+        colorLabel: "",
+        price: null,
         affiliatePlatform:primary.marketplace,
         affiliateUrl:primary.affiliateUrl,
         marketplaceLinks
@@ -1258,7 +1343,7 @@
     const galleryPayload = collectGalleryPayload(form);
     return {
       title: compact(form.elements.title?.value),
-      excerpt: compact(form.elements.excerpt?.value).slice(0, 240),
+      excerpt: "",
       gender: compact(form.elements.gender?.value || "Uniseks"),
       tone: DEFAULT_LOOK_TONE,
       styles: normaliseLookStyleTags([...form.querySelectorAll('input[name="styles"]:checked')].map((input) => input.value), 3),
@@ -1269,10 +1354,10 @@
   function validateLookPayload(payload, editing) {
     if (!payload.title) return "Nama look wajib diisi.";
     if (!payload.styles.length) return "Pilih minimal satu tag style.";
-    if (!editing && !payload.coverFile) return "Tambahkan foto cover untuk look baru.";
+    if (!payload.gallery.length && !editing) return "Tambahkan minimal 1 foto untuk look baru.";
     if ((payload.galleryFiles || []).some((file) => file.size > 5 * 1024 * 1024)) return "Ukuran setiap foto look maksimal 5 MB.";
     if (payload.items.length < MIN_REFERENCES || payload.items.length > MAX_REFERENCES) return `Tambahkan ${MIN_REFERENCES}–${MAX_REFERENCES} produk ke dalam look.`;
-    if (payload.items.some((item) => !item.name || !item.affiliateUrl || !Number.isSafeInteger(item.price) || item.price <= 0)) return "Setiap produk membutuhkan nama, harga, dan link affiliate.";
+    if (payload.items.some((item) => !item.name || !item.affiliateUrl)) return "Setiap produk membutuhkan nama dan link produk.";
     if (payload.items.some((item) => !item.affiliatePlatform || marketplaceFromUrl(item.affiliateUrl) !== item.affiliatePlatform)) return "Pastikan setiap link tujuan memakai alamat HTTPS publik.";
     if (payload.items.some((item) => item.marketplaceLinks.length > 1 && item.marketplaceLinks[0].marketplace === item.marketplaceLinks[1].marketplace)) return "Link alternatif harus memakai jenis platform yang berbeda.";
     if (payload.items.some((item) => item.marketplaceLinks.some((link) => !link.marketplace || marketplaceFromUrl(link.affiliateUrl) !== link.marketplace))) return "Pastikan setiap link tujuan memakai alamat HTTPS publik.";
@@ -1349,17 +1434,36 @@
     }
   }
   function ensureMemberPrompt() {
-    const profile = document.getElementById("memberProfileView");
-    if (!profile) return;
-    const existing = document.getElementById("curatorMemberPrompt");
-    if (!state.user || state.curator?.isActive) { existing?.remove(); return; }
-    if (existing) return;
-    const prompt = document.createElement("details");
-    prompt.id = "curatorMemberPrompt";
-    prompt.className = "curator-callout";
+    const slot = document.getElementById("profileCuratorSlot");
+    if (!slot) return;
+    const roleNode = document.getElementById("profileHubRole");
+    const avatarNode = document.getElementById("profileHubAvatar");
+    const key = [state.user?.id || "", state.user?.isAdmin ? "1" : "0", state.curator?.isActive ? "1" : "0", state.curator?.handle || "", state.curator?.trustLevel || "", state.curator?.avatarPath || "", state.application?.status || ""].join("|");
+    if (slot.dataset.renderedKey === key) return;
+    slot.dataset.renderedKey = key;
+    if (!state.user) {
+      slot.innerHTML = "";
+      if (roleNode) delete roleNode.dataset.curatorRole;
+      return;
+    }
+    if (state.curator?.isActive && state.curator?.handle) {
+      if (roleNode) {
+        roleNode.dataset.curatorRole = "true";
+        roleNode.textContent = state.curator.trustLevel === "editorial" ? "Editorial" : state.curator.trustLevel === "verified" ? "Verified Curator" : "Curator";
+        roleNode.className = "profile-hub-role is-curator";
+      }
+      if (avatarNode && state.curator.avatarPath) {
+        const src = publicImage(state.curator.avatarPath);
+        if (src) avatarNode.innerHTML = `<img src="${esc(src)}" width="48" height="48" alt="" />`;
+      }
+      slot.innerHTML = `<button class="profile-shortcut-primary" type="button" data-open-curator-studio>Buka Curator Studio ↗</button><a class="profile-shortcut-secondary" href="/curators/${encodeURIComponent(state.curator.handle)}" data-curator-route="${esc(state.curator.handle)}">Lihat profil publik</a>`;
+      return;
+    }
+    if (roleNode) delete roleNode.dataset.curatorRole;
     const pending = state.application?.status === "submitted";
-    prompt.innerHTML = `<summary><span><strong>${pending ? "Pengajuan Curator sedang ditinjau" : "Punya sudut pandang fashion sendiri?"}</strong><small>${pending ? "Pantau proses pengajuanmu" : "Buka ruang untuk berkarya di COMOOTD"}</small></span><span aria-hidden="true">+</span></summary><div class="curator-callout-body"><p>${pending ? "Kami akan mengirim update ke notifikasi akunmu setelah tim mengambil keputusan." : "Ajukan profil Curator untuk membagikan look dan tautan marketplace setelah disetujui tim COMOOTD."}</p><button class="button-outline" type="button" data-open-curator-onboard>${pending ? "Lihat pengajuan" : "Ajukan jadi Curator"} ↗</button></div>`;
-    profile.prepend(prompt);
+    const adminBtn = state.user.isAdmin ? `<button class="profile-shortcut-primary" type="button" data-profile-open-admin-studio>Buka Admin Studio ↗</button>` : "";
+    const curatorBtn = `<button class="${adminBtn ? "profile-shortcut-secondary" : "profile-shortcut-primary"}" type="button" data-open-curator-onboard>${pending ? "Status pengajuan Curator ↗" : "Gabung jadi Curator ↗"}</button>`;
+    slot.innerHTML = `${adminBtn}${curatorBtn}`;
   }
   function updateLookPopularity(id, amount) {
     if (!amount) return;
@@ -1571,31 +1675,31 @@
     if (!look || !api || typeof api.deleteCuratorLook !== "function") return;
     if (trigger?.dataset.archiveConfirmed !== "true") {
       trigger.dataset.archiveConfirmed = "true";
-      trigger.textContent = "Konfirmasi arsip";
+      trigger.textContent = "Konfirmasi hapus?";
       trigger.classList.add("is-confirming");
-      showToast(`Klik sekali lagi untuk mengarsipkan “${look.title}”.`);
+      showToast(`Klik sekali lagi untuk menghapus permanen “${look.title}”.`);
       window.setTimeout(() => {
         if (!trigger?.isConnected || trigger.dataset.archiveConfirmed !== "true") return;
         delete trigger.dataset.archiveConfirmed;
-        trigger.textContent = "Arsipkan";
+        trigger.textContent = "Hapus";
         trigger.classList.remove("is-confirming");
       }, 6000);
       return;
     }
     trigger.disabled = true;
-    trigger.textContent = "Mengarsipkan…";
+    trigger.textContent = "Menghapus…";
     try {
       await api.deleteCuratorLook(look.id);
       state.catalogue.looks = asArray(state.catalogue.looks).filter((entry) => String(entry?.id) !== look.id);
       await refresh({ quiet: false });
       renderStudio("looks");
-      showToast("Look diarsipkan.");
+      showToast("Kurasi dihapus permanen.");
     } catch (error) {
       trigger.disabled = false;
       delete trigger.dataset.archiveConfirmed;
-      trigger.textContent = "Arsipkan";
+      trigger.textContent = "Hapus";
       trigger.classList.remove("is-confirming");
-      showToast(error?.message || "Look belum dapat diarsipkan.");
+      showToast(error?.message || "Kurasi belum dapat dihapus.");
     }
   }
 
@@ -1626,12 +1730,12 @@
       queueMicrotask(() => window.COMOOTDLookDrafts.mark(activeForm));
     }
     const routeLink = event.target.closest("[data-curator-route]");
-    if (routeLink) { event.preventDefault(); goToCurator(routeLink.dataset.curatorRoute); return; }
+    if (routeLink) { event.preventDefault(); document.getElementById("memberModal")?.close?.(); goToCurator(routeLink.dataset.curatorRoute); return; }
     if (event.target.closest("[data-curator-directory]")) { event.preventDefault(); goToDirectory(); return; }
     if (event.target.closest("[data-close-curator-route]")) { closeRoute({ navigate: true }); return; }
-    if (event.target.closest("[data-open-curator-onboard]")) { openOnboarding(); return; }
+    if (event.target.closest("[data-open-curator-onboard]")) { document.getElementById("memberModal")?.close?.(); openOnboarding(); return; }
     if (event.target.closest("[data-open-curator-account]")) { openAccount(); return; }
-    if (event.target.closest("[data-open-curator-studio]")) { openStudio(); return; }
+    if (event.target.closest("[data-open-curator-studio]")) { document.getElementById("memberModal")?.close?.(); openStudio(); return; }
     if (event.target.closest("[data-close-curator-onboard]")) { document.getElementById("curatorOnboardDialog")?.close(); return; }
     const withdraw = event.target.closest("[data-withdraw-curator-application]");
     if (withdraw) { withdrawApplication(withdraw); return; }
@@ -1644,8 +1748,70 @@
       goLookStep(form, next);
       return;
     }
+    const photoRemove = event.target.closest("[data-curator-photo-remove]");
+    if (photoRemove) {
+      const form = photoRemove.closest("form");
+      const idx = Number(photoRemove.dataset.curatorPhotoRemove);
+      if (form && Array.isArray(form._curatorPhotos) && idx >= 0 && idx < form._curatorPhotos.length) {
+        const [removed] = form._curatorPhotos.splice(idx, 1);
+        if (removed?.previewUrl?.startsWith("blob:")) URL.revokeObjectURL(removed.previewUrl);
+        renderPhotoStrip(form);
+        window.COMOOTDLookDrafts?.mark?.(form);
+      }
+      return;
+    }
+    const photoCover = event.target.closest("[data-curator-photo-cover]");
+    if (photoCover) {
+      const form = photoCover.closest("form");
+      const idx = Number(photoCover.dataset.curatorPhotoCover);
+      if (form && Array.isArray(form._curatorPhotos) && idx > 0 && idx < form._curatorPhotos.length) {
+        const [picked] = form._curatorPhotos.splice(idx, 1);
+        form._curatorPhotos.unshift(picked);
+        renderPhotoStrip(form);
+        window.COMOOTDLookDrafts?.mark?.(form);
+      }
+      return;
+    }
+    const photoCrop = event.target.closest("[data-curator-photo-crop]");
+    if (photoCrop) {
+      const form = photoCrop.closest("form");
+      const idx = Number(photoCrop.dataset.curatorPhotoCrop);
+      const entry = form?._curatorPhotos?.[idx];
+      if (entry && (entry.rawFile || entry.file) && window.COMOOTDImageCropper?.prepareFile) {
+        const dialog = document.getElementById("curatorStudioDialog");
+        try {
+          const result = await window.COMOOTDImageCropper.prepareFile(entry.rawFile || entry.file, { aspect: "portrait", autoSkipIfMatched: false, host: dialog, label: `foto ${idx + 1}` });
+          if (result) {
+            if (entry.previewUrl?.startsWith("blob:")) URL.revokeObjectURL(entry.previewUrl);
+            entry.file = result.file;
+            entry.previewUrl = URL.createObjectURL(result.file);
+            entry.skippedCrop = false;
+            renderPhotoStrip(form);
+            window.COMOOTDLookDrafts?.mark?.(form);
+          }
+        } catch (error) { showToast(error?.message || "Foto belum dapat di-crop."); }
+      }
+      return;
+    }
+    const reviewCarouselMove = event.target.closest("[data-review-carousel] [data-carousel-move], [data-review-carousel] [data-carousel-dot]");
+    if (reviewCarouselMove) {
+      const wrap = reviewCarouselMove.closest("[data-review-carousel]");
+      const slides = [...(wrap?.querySelectorAll(".look-carousel-slide") || [])];
+      if (slides.length > 1) {
+        const current = Number(wrap.dataset.carouselIndex || 0);
+        const next = reviewCarouselMove.hasAttribute("data-carousel-dot")
+          ? Number(reviewCarouselMove.dataset.carouselDot)
+          : (current + Number(reviewCarouselMove.dataset.carouselMove) + slides.length) % slides.length;
+        wrap.dataset.carouselIndex = String(next);
+        slides.forEach((s, i) => s.classList.toggle("is-active", i === next));
+        wrap.querySelectorAll("[data-carousel-dot]").forEach((d, i) => d.classList.toggle("is-active", i === next));
+        const counter = wrap.querySelector("[data-carousel-counter]");
+        if (counter) counter.textContent = `${next + 1} / ${slides.length}`;
+      }
+      return;
+    }
     if (studioTab) { state.editingLook = null; renderStudio(studioTab.dataset.curatorStudioTab); return; }
-    if (event.target.closest("[data-curator-new-look]")) { state.editingLook = { items: [{}, {}] }; renderStudio("looks"); return; }
+    if (event.target.closest("[data-curator-new-look]")) { state.editingLook = { items: [{}] }; renderStudio("looks"); return; }
     if (event.target.closest("[data-cancel-curator-edit]")) { state.editingLook = null; renderStudio("looks"); return; }
     const edit = event.target.closest("[data-edit-curator-look]");
     if (edit) { state.editingLook = ownCuratorLooks().find((look) => look.id === String(edit.dataset.editCuratorLook)) || null; if (state.editingLook) renderStudio("looks"); return; }
@@ -1727,25 +1893,16 @@
       if (!product) return;
       const row = librarySelect.closest("[data-curator-reference-row]");
       const reference = normaliseReference(product);
-      const values = { referenceName:reference.name, referenceCategory:reference.category, referencePrice:reference.price || "", referenceUrl:reference.affiliateUrl, referenceSecondaryUrl:reference.marketplaceLinks.find((link) => !link.isPrimary)?.affiliateUrl || "" };
-      Object.entries(values).forEach(([name,value]) => { const control = row.querySelector(`[name="${name}"]`); control.value = value; if (name === "referenceCategory" && !control.value) control.value = "other"; });
-      row.querySelector("[data-library-variant-field]")?.remove();
-      const variants = asArray(product.variants);
-      const field = document.createElement("div");
-      field.className = "curator-field curator-field-full";
-      field.dataset.libraryVariantField = "";
-      field.innerHTML = `<label>Varian dari library<select data-library-variant><option value="">Pilih varian</option>${variants.map((variant) => `<option value="${esc(variant.name)}">${esc(variant.name)}</option>`).join("")}</select></label>`;
-      if (variants.length) row.querySelector('[data-curator-library-field]').after(field);
-      row.querySelector('[name="referenceColor"]').value = "";
-      row.querySelector('[name="referenceColor"]').dispatchEvent(new Event("change", { bubbles:true }));
+      const values = { referenceName:reference.name, referenceCategory:reference.category, referenceUrl:reference.affiliateUrl, referenceSecondaryUrl:reference.marketplaceLinks.find((link) => !link.isPrimary)?.affiliateUrl || "" };
+      Object.entries(values).forEach(([name,value]) => { const control = row.querySelector(`[name="${name}"]`); if (control) { control.value = value; if (name === "referenceCategory" && !control.value) control.value = "other"; } });
       return;
     }
-    const variantSelect = event.target.closest("[data-library-variant]");
-    if (variantSelect) {
-      const color = variantSelect.closest("[data-curator-reference-row]").querySelector('[name="referenceColor"]');
-      if (variantSelect.value && ![...color.options].some((option) => option.value === variantSelect.value)) color.add(new Option(variantSelect.value, variantSelect.value));
-      color.value = variantSelect.value;
-      color.dispatchEvent(new Event("change", { bubbles:true }));
+    const multiPhotoInput = event.target.closest("[data-curator-gallery-multi]");
+    if (multiPhotoInput) {
+      const form = multiPhotoInput.closest("form");
+      const files = [...(multiPhotoInput.files || [])];
+      multiPhotoInput.value = "";
+      void handleMultiPhotoFiles(form, files);
       return;
     }
     const directoryFilter = event.target.closest("[data-curator-directory-filter]");
@@ -1753,16 +1910,6 @@
       curatorFilters[directoryFilter.dataset.curatorDirectoryFilter] = directoryFilter.value;
       pagination.writeFilters(curatorFilters,curatorFilterDefaults);
       renderRoute();
-      return;
-    }
-    const colorSelect = event.target.closest('select[name="referenceColor"]');
-    if (colorSelect) {
-      const selected = COLOR_OPTIONS.find(([name]) => name === colorSelect.value);
-      const preview = colorSelect.parentElement?.querySelector("[data-curator-color-preview]");
-      if (preview) {
-        preview.style.setProperty("--curator-color", selected?.[1] || "transparent");
-        preview.textContent = selected?.[1] || "Opsional";
-      }
       return;
     }
     const metricsVisibility = event.target.closest("[data-curator-metrics-visibility] input[type=checkbox]");
