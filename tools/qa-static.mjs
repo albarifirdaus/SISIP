@@ -79,12 +79,11 @@ for (const asset of [
   "/assets/styles/architectural-redesign.css"
 ]) check(index.includes(asset), `Referensi aset baru belum terpasang: ${asset}`);
 check(index.includes('class="skip-link"') && index.includes('href="#siteMain"'), "Homepage belum memiliki skip link ke konten utama");
-check(index.includes('class="storefront-grid"'), "Editorial storefront Fase 3 belum tersedia");
-check(index.includes('storefront-card--dark storefront-card--wide') && read("assets/pages/home-storefront.css").includes(".storefront-card--wide { grid-column:1 / -1;"), "Kartu Journal desktop belum menutup ruang kosong storefront");
+check(index.includes('id="homeSearchForm"') && index.includes('id="homeSearchScope"') && index.includes('id="homeQuickStyles"'), "Homepage minimalis belum memiliki integrated search bar dan quick style pills");
+check(index.includes('class="home-gender-strip"') && index.includes('id="lookbook"') && index.includes('id="curatorsMount"') && index.includes('id="styles"'), "Struktur homepage minimalis belum lengkap");
 const storefrontVisualMigration = read("supabase/migrations/20260901210000_storefront_visual_controls.sql");
 const storefrontUploadMigration = read("supabase/migrations/20260902070000_storefront_custom_uploads.sql");
 const campaignBannerMigration = read("supabase/migrations/20260903070000_homepage_campaign_banner.sql");
-check(["looks","products","curators","journal"].every((key) => index.includes(`data-storefront-visual="${key}"`)), "Empat kartu storefront belum mendukung visual terkelola");
 check(storefrontVisualMigration.includes("enable row level security") && storefrontVisualMigration.includes('Public reads COMOOTD storefront visuals') && storefrontVisualMigration.includes('COMOOTD admin updates storefront visuals'), "Pengaturan visual storefront belum dilindungi RLS");
 check(storefrontVisualMigration.includes("revoke all on table public.comootd_storefront_visuals") && storefrontVisualMigration.includes("grant update (look_id, product_id, curator_id, article_id, focal_position)"), "Privilege visual storefront belum least-privilege");
 check(appSource.includes("renderStorefrontVisuals") && appSource.includes("saveStorefrontVisuals") && read("assets/services/supabase.js").includes('from("comootd_storefront_visuals")'), "Visual storefront belum terhubung dari katalog ke Studio admin");
@@ -95,19 +94,18 @@ check(read("assets/services/supabase.js").includes("storefront/${entry.cardKey}/
 check(index.includes('id="campaignBannerForm"') && homeScript.includes("getHeroSlides") && homeScript.includes("saveCampaignBanner"), "Banner campaign belum terhubung dari Studio ke carousel utama");
 check(campaignBannerMigration.includes("'campaign'") && campaignBannerMigration.includes("campaign_enabled") && campaignBannerMigration.includes("private.is_sisip_admin()"), "Banner campaign belum memiliki konfigurasi dan policy Storage admin");
 check(read("assets/services/supabase.js").includes("storefront/campaign/") && read("assets/services/supabase.js").includes("5 * 1024 * 1024") && read("assets/services/supabase.js").includes("setCampaignBanner"), "Upload banner campaign belum dibatasi atau belum terhubung ke cloud");
-for (const path of ["/looks", "/products", "/curators", "/journal"]) {
-  check(index.includes(`class="storefront-card`) && index.includes(`href="${path}"`), `Editorial storefront belum menautkan ${path}`);
+for (const path of ["/looks", "/products", "/curators", "/journal", "/about"]) {
+  check(index.includes(`href="${path}"`), `Navigasi utama belum menautkan ${path}`);
 }
 check(index.includes('class="mobile-nav-primary"') && index.includes('class="mobile-nav-secondary"'), "Navigasi mobile belum memakai hierarki Fase 3");
-check(index.indexOf('id="lookbook"') < index.indexOf('id="popularTitle"'), "Highlight Looks harus muncul sebelum highlight Products");
-check(index.indexOf('id="journal"') < index.indexOf('id="forYou"'), "Rekomendasi personal harus muncul setelah editorial Journal");
+check(index.indexOf('id="lookbook"') < index.indexOf('id="curatorsMount"') && index.indexOf('id="curatorsMount"') < index.indexOf('id="styles"'), "Urutan homepage harus Community Favorites -> Community Curators -> Match Your Vibe");
+check(!index.includes('id="forYou"') && !index.includes('id="requestRouteLayer"') && !index.includes('href="/request"'), "Fitur Personal Edit dan Request Outfit harus sudah dihapus dari UI publik");
 check(index.includes('href="/privacy"') && index.includes('href="/terms"'), "Footer belum menautkan halaman legal");
-check(index.includes('id="requestRouteLayer"') && index.includes('href="/request"'), "Halaman Request Outfit belum dipisahkan dari beranda");
 check(!index.includes('class="request-route-bar"'), "Halaman Request Outfit masih memiliki header duplikat");
 check(!index.includes("downloadBulkLookTemplateButton") && !index.includes("downloadBulkTemplateButton") && !index.includes("Excel + dropdown"), "Tombol unduh template import lama masih tampil");
 check(index.includes("Produk 1–5") && index.includes("Varian Warna"), "Instruksi import belum mengikuti format COMOOTD DATABASE");
 check(!read("assets/features/curator-studio.js").includes("curator-card-number"), "Nomor kartu Curator masih dirender di homepage atau directory");
-check(worker.includes('request: "request-page"') && worker.includes('canonicalUrl(env, "/request")'), "Route dan sitemap Request Outfit belum tersedia");
+check(!worker.includes('request: "request-page"') && !worker.includes('canonicalUrl(env, "/request")'), "Route dan sitemap Request Outfit seharusnya sudah dihapus");
 check(index.includes('class="member-profile-disclosure"'), "Profil member belum memakai bagian buka/tutup yang ringkas");
 check(about.includes("comootd@gmail.com") && about.includes("instagram.com/comootd.id"), "Kontak resmi belum lengkap");
 check(worker.includes("Strict-Transport-Security"), "Header HSTS belum aktif");
@@ -115,7 +113,7 @@ check(worker.includes("Permissions-Policy"), "Permissions-Policy belum aktif");
 check(worker.includes("APP_ENV") && worker.includes("Disallow: /"), "Proteksi indexing staging belum aktif");
 check(functionRoutes.version === 1 && functionRoutes.include.includes("/*") && functionRoutes.exclude.includes("/assets/*"), "Aset statis belum dikecualikan dari invocation Pages Function");
 check(/^\/assets\/\*$/m.test(staticHeaders) && /Cache-Control:\s*public, max-age=300, must-revalidate/i.test(staticHeaders) && /X-Content-Type-Options:\s*nosniff/i.test(staticHeaders), "Header cache atau keamanan aset statis belum lengkap");
-for (const path of ["/request", "/about", "/privacy", "/terms", "/curator-policy", "/community-guidelines", "/affiliate-info"]) {
+for (const path of ["/about", "/privacy", "/terms", "/curator-policy", "/community-guidelines", "/affiliate-info"]) {
   check(worker.includes(`"${path}"`), `${path} belum masuk sitemap`);
 }
 
@@ -311,7 +309,9 @@ const curatorFollowerMigration = read("supabase/migrations/20260901200000_curato
 check(curatorFollowerMigration.includes("follower_count integer not null default 0") && curatorFollowerMigration.includes("comootd_curator_follows_sync_count"), "Penghitung follower publik Curator belum tersedia");
 check(curatorFollowerMigration.includes("security definer") && curatorFollowerMigration.includes("set search_path = ''") && curatorFollowerMigration.includes("revoke all on function private.sync_comootd_curator_follower_count()"), "Sinkronisasi follower Curator belum diisolasi dengan aman");
 check(curatorExperience.includes("curator-card-stats") && curatorExperience.includes("curator-profile-intro") && curatorExperience.includes("curator-icon-button") && curatorExperience.includes("followedCuratorIds"), "Penyegaran kartu, profil, dan follower Curator Tahap 5 belum lengkap");
-check(index.includes('data-discovery-carousel="looks"') && index.includes('data-discovery-carousel="products"') && index.includes('data-discovery-carousel="journal"') && curatorExperience.includes('data-discovery-carousel="curators"'), "Rail eksplorasi Looks, Products, Curators, dan Journal belum lengkap");
+check(index.includes('data-discovery-carousel="looks"') && curatorExperience.includes('data-discovery-carousel="curators"'), "Rail eksplorasi Community Favorites dan Community Curators belum lengkap");
+check(catalogueDirectoryScript.includes("data-toggle-directory-filters") && curatorExperience.includes("data-toggle-curator-filters"), "Filter direktori belum memakai tombol toggle collapsible yang ringkas");
+check(homeScript.includes("look-card--clean") && catalogueDirectoryScript.includes("look-card--clean") && catalogueDirectoryScript.includes("product-card--clean"), "Kartu look dan produk belum memakai desain minimalis terpadu");
 check(homeScript.includes("syncDiscoveryRails") && homeScript.includes("moveDiscoveryRail") && /event\.key\s*===\s*"ArrowLeft"/.test(homeScript) && /event\.key\s*!==\s*"ArrowRight"/.test(homeScript), "Rail eksplorasi belum mendukung sinkronisasi tombol dan keyboard");
 const uiPolish = read("assets/styles/ui-polish.css");
 check(/scroll-snap-type:\s*x mandatory/.test(uiPolish), "Rail eksplorasi belum memiliki scroll snap");

@@ -4,6 +4,7 @@
         const { slugify, clone, esc, safeImage, imageAspect, imageFrameClass, money, uid } = window.COMOOTDCore;
         const STORAGE_KEY = "sisip-prototype-v1";
         const SHARE_ICON = `<svg class="social-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m21 3-7.7 18-3.15-7.15L3 10.7 21 3Z"/><path d="m10.15 13.85 4.35-4.35"/></svg>`;
+        const HEART_MINI_ICON = `<svg class="look-mini-heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg>`;
         const TONES = {
           carbon: { bg: "#393430", accent: "#a9553c", garment: "#171614", bottom: "#292522", figure: "#d7c6b7", skin: "#9a6a52", skinDark: "#825542", hair: "#1b1816", label: "#f7f3ed", light: false },
           clay: { bg: "#b9674e", accent: "#e5d3c0", garment: "#3a2924", bottom: "#28211e", figure: "#ead8c7", skin: "#a66e50", skinDark: "#8a543e", hair: "#37221b", label: "#fff9f0", light: false },
@@ -167,6 +168,7 @@
 
         const els = {
           moodList: document.getElementById("moodList"), popularGrid: document.getElementById("popularGrid"), personalGrid: document.getElementById("personalGrid"), lookGrid: document.getElementById("lookGrid"),
+          homeSearchForm: document.getElementById("homeSearchForm"), homeSearchScope: document.getElementById("homeSearchScope"), homeSearchInput: document.getElementById("homeSearchInput"), heroCuratorStack: document.getElementById("heroCuratorStack"), homeQuickStyles: document.getElementById("homeQuickStyles"),
           search: document.getElementById("searchInput"), gender: document.getElementById("genderFilter"), style: document.getElementById("styleFilter"), sort: document.getElementById("sortFilter"), styleChips: document.getElementById("styleChips"), resultCount: document.getElementById("resultCount"), heroCount: document.getElementById("heroLookCount"),
           newSeriesCarousel: document.getElementById("newSeriesCarousel"), newSeriesStage: document.getElementById("newSeriesStage"), newSeriesPrev: document.getElementById("newSeriesPrev"), newSeriesNext: document.getElementById("newSeriesNext"), newSeriesDots: document.getElementById("newSeriesDots"),
           lookModal: document.getElementById("lookModal"), lookDetail: document.getElementById("lookDetail"), articleModal: document.getElementById("articleModal"), articleDetail: document.getElementById("articleDetail"), productModal: document.getElementById("productModal"), productDetail: document.getElementById("productDetail"),
@@ -208,11 +210,15 @@
           menuButton:document.getElementById("menuButton"),
           mobileNav:document.getElementById("mobileNav")
         });
-        window.COMOOTDNavigation.bindSearchShortcut({
-          button:document.getElementById("searchButton"),
-          target:document.getElementById("lookbook"),
-          input:els.search
-        });
+        const searchTrigger = document.getElementById("searchButton");
+        const searchFallbackInput = els.homeSearchInput || els.search;
+        if (searchTrigger && searchFallbackInput) {
+          window.COMOOTDNavigation.bindSearchShortcut({
+            button: searchTrigger,
+            target: document.getElementById("home") || document.getElementById("lookbook"),
+            input: searchFallbackInput
+          });
+        }
         const memberAuthentication = window.COMOOTDAuthentication.create({
           elements:{
             title:els.memberAuthTitle, copy:els.memberAuthCopy, displayNameField:els.memberDisplayNameField,
@@ -284,7 +290,29 @@
         function getProduct(id) { return state.products.find((item) => item.id === id); }
         function getLook(id) { return state.looks.find((item) => item.id === id); }
         function getVariant(productItem, name) { return productItem?.variants?.find((variant) => variant.name === name) || productItem?.variants?.[0]; }
-        function getLookTotal(lookItem) { return lookItem.items.reduce((sum, item) => sum + Number(getProduct(item.productId)?.price || 0), 0); }
+        function getLookTotal(lookItem) {
+          return (lookItem?.items || []).reduce((sum, item) => {
+            const direct = Number(item?.price || 0);
+            if (direct > 0) return sum + direct;
+            return sum + Number(getProduct(item?.productId)?.price || 0);
+          }, 0);
+        }
+        function compactCount(value) {
+          const numeric = Math.max(0, Number(value) || 0);
+          if (numeric >= 1000000) return `${(numeric / 1000000).toFixed(numeric >= 10000000 ? 0 : 1).replace(/\.0$/, "")}m`;
+          if (numeric >= 1000) return `${(numeric / 1000).toFixed(numeric >= 10000 ? 0 : 1).replace(/\.0$/, "")}k`;
+          return String(numeric);
+        }
+        function lookOwnerShort(entry) {
+          const handle = String(entry?.curator?.handle || "").trim();
+          if (handle) return `@${handle}`;
+          if (entry?.publisherType === "curator") return "Curator";
+          return "COMOOTD";
+        }
+        function curatorInitials(name) {
+          const chars = String(name || "").trim().split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join("");
+          return chars.toUpperCase() || "CO";
+        }
         function normaliseStyleTag(value) {
           return String(value || "").trim().replace(/\s+/g, " ").slice(0,48);
         }
@@ -588,7 +616,7 @@
           els.accountButton.title = label;
           els.accountButton.classList.toggle("has-unread",unread>0);
           els.mobileAccountButton.textContent = signedIn ? `Profil ${memberDisplayName()}${unread?` · ${unread} baru`:""}` : "Masuk / Profil";
-          els.requestSubmitButton.innerHTML = signedIn ? `Kirim request ke Studio <span aria-hidden="true">↗</span>` : `Masuk untuk mengirim <span aria-hidden="true">↗</span>`;
+          if (els.requestSubmitButton) els.requestSubmitButton.innerHTML = signedIn ? `Kirim request ke Studio <span aria-hidden="true">↗</span>` : `Masuk untuk mengirim <span aria-hidden="true">↗</span>`;
           if (signedIn) prefillRequestForm();
           renderMemberRequests();
           renderPersonalized();
@@ -634,10 +662,10 @@
           return `${entry.title} ${entry.gender} ${entry.styles.join(" ")} ${itemText} ${curatorText}`.toLowerCase();
         }
         function filteredLooks() {
-          const search = els.search.value.trim().toLowerCase();
-          const gender = els.gender.value;
-          const style = activeStyle !== "all" ? activeStyle : els.style.value;
-          const sort = els.sort.value;
+          const search = String(els.search?.value || "").trim().toLowerCase();
+          const gender = els.gender?.value || "all";
+          const style = activeStyle !== "all" ? activeStyle : (els.style?.value || "all");
+          const sort = els.sort?.value || "popular";
           const items = state.looks.filter((entry) => {
             const bySearch = !search || lookSearchText(entry).includes(search);
             const byGender = gender === "all" || entry.gender === gender || entry.gender === "Uniseks";
@@ -800,6 +828,7 @@
         }
         window.COMOOTDSyncDiscoveryRails = () => requestAnimationFrame(syncDiscoveryRails);
         function renderPopular() {
+          if (!els.popularGrid) return;
           const counts = new Map();
           state.looks.forEach((entry) => entry.items.forEach((item) => {
             if (item.productId) counts.set(item.productId, (counts.get(item.productId)||0)+1);
@@ -811,8 +840,47 @@
           }).join("") || `<div class="empty-state"><h3>Belum ada produk</h3><p>Tambahkan dari COMOOTD Studio.</p></div>`;
           window.COMOOTDSyncDiscoveryRails();
         }
+        function renderHeroCuratorStack() {
+          if (!els.heroCuratorStack) return;
+          const curators = (state.curators || []).filter((entry) => entry?.isActive !== false && (entry?.handle || entry?.displayName));
+          if (!curators.length) {
+            els.heroCuratorStack.innerHTML = `<span class="hero-avatar-chip">CO</span>`;
+            return;
+          }
+          const shown = curators.slice(0, 4).map((curator) => {
+            const avatar = safeImage(curator.avatar || curator.avatarUrl || curator.avatarPath || "");
+            const name = curator.displayName || curator.name || curator.handle || "Curator";
+            return avatar
+              ? `<span class="hero-avatar-chip" title="${esc(name)}"><img src="${esc(avatar)}" alt="" loading="lazy" /></span>`
+              : `<span class="hero-avatar-chip" title="${esc(name)}">${esc(curatorInitials(name))}</span>`;
+          }).join("");
+          const extra = curators.length > 4 ? `<span class="hero-avatar-chip hero-avatar-chip--more">+${curators.length - 4}</span>` : "";
+          els.heroCuratorStack.innerHTML = shown + extra;
+        }
+        function renderHomeQuickStyles() {
+          if (!els.homeQuickStyles) return;
+          const lookStyleCounts = new Map();
+          (state.looks || []).forEach((entry) => {
+            (entry.styles || []).forEach((style) => {
+              const key = String(style || "").trim();
+              if (key) lookStyleCounts.set(key, (lookStyleCounts.get(key) || 0) + 1);
+            });
+          });
+          const allStyles = getAllStyles();
+          const ordered = [...allStyles].sort((a, b) => (lookStyleCounts.get(b) || 0) - (lookStyleCounts.get(a) || 0)).slice(0, 10);
+          els.homeQuickStyles.innerHTML = [
+            `<button class="home-style-pill${activeStyle === "all" ? " is-active" : ""}" type="button" data-home-style="all" aria-pressed="${activeStyle === "all"}">Semua</button>`,
+            ...ordered.map((style) => {
+              const selected = activeStyle.toLowerCase() === style.toLowerCase();
+              return `<button class="home-style-pill${selected ? " is-active" : ""}" type="button" data-home-style="${esc(style)}" aria-pressed="${selected}">${esc(style)}</button>`;
+            })
+          ].join("");
+        }
         function renderStyleControls() {
-          window.COMOOTDFilters.renderStyleControls({ styles:getAllStyles(), select:els.style, chips:els.styleChips, activeStyle, escapeHtml:esc });
+          if (els.style && els.styleChips) {
+            window.COMOOTDFilters.renderStyleControls({ styles:getAllStyles(), select:els.style, chips:els.styleChips, activeStyle, escapeHtml:esc });
+          }
+          renderHomeQuickStyles();
         }
         function lookAttribution(entry) {
           const curator = entry?.curator;
@@ -834,15 +902,27 @@
           await lookLikes.toggle(lookId);
         }
         function renderLooks() {
-          const entries = [...state.looks].sort((a,b)=>Number(b.popularity||0)-Number(a.popularity||0)||Number(b.createdOrder||0)-Number(a.createdOrder||0)).slice(0,12);
-          els.heroCount.textContent = state.publicLookCount ?? state.looks.length;
-          els.resultCount.textContent = `${state.publicLookCount ?? state.looks.length} look tersedia`;
+          const source = activeStyle !== "all"
+            ? state.looks.filter((entry) => (entry.styles || []).some((style) => String(style).toLowerCase() === activeStyle.toLowerCase()))
+            : state.looks;
+          const entries = [...source].sort((a,b)=>Number(b.popularity||0)-Number(a.popularity||0)||Number(b.createdOrder||0)-Number(a.createdOrder||0)).slice(0,12);
+          if (els.heroCount) els.heroCount.textContent = state.publicLookCount ?? state.looks.length;
+          if (els.resultCount) els.resultCount.textContent = `${state.publicLookCount ?? state.looks.length} look tersedia`;
+          if (!els.lookGrid) return;
           if (!entries.length) {
-            els.lookGrid.innerHTML = `<div class="empty-state"><h3>Kurasi sedang disiapkan.</h3><p>Look pilihan COMOOTD akan segera tampil di sini.</p></div>`;
+            els.lookGrid.innerHTML = activeStyle !== "all"
+              ? `<div class="empty-state"><h3>Belum ada look untuk style “${esc(activeStyle)}”.</h3><p>Pilih style lain atau lihat semua koleksi.</p></div>`
+              : `<div class="empty-state"><h3>Kurasi sedang disiapkan.</h3><p>Look pilihan COMOOTD akan segera tampil di sini.</p></div>`;
             window.COMOOTDSyncDiscoveryRails();
             return;
           }
-          els.lookGrid.innerHTML = entries.map((entry) => `<article class="look-card"><button class="look-card-image" type="button" data-open-look="${esc(entry.id)}" aria-label="Buka detail ${esc(entry.title)}">${lookVisual(entry)}</button><div class="look-card-body"><div class="look-card-meta"><span class="eyebrow">${esc(lookAttribution(entry))}</span><span class="meta">${esc(entry.gender)}</span></div><h3 class="look-card-title">${esc(entry.title)}</h3>${curatorMetricsMarkup(entry,true)}<div class="look-card-footer"><div class="look-card-tags">${entry.styles.slice(0,3).map((style)=>`<span class="tag">${esc(style)}</span>`).join("")}<span class="tag">${entry.items.length} items</span></div><div class="catalogue-card-actions">${lookLikeButton(entry,true)}${memberRetention.saveButton("look",entry.id,true)}</div></div></div></article>`).join("");
+          els.lookGrid.innerHTML = entries.map((entry) => {
+            const totalPrice = getLookTotal(entry);
+            const priceLabel = totalPrice > 0 ? money(totalPrice) : "";
+            const primaryStyle = entry.styles?.[0] || entry.gender || "";
+            const itemCount = (entry.items || []).length;
+            return `<article class="look-card look-card--clean"><div class="look-card-media-wrap"><button class="look-card-image" type="button" data-open-look="${esc(entry.id)}" aria-label="Buka detail ${esc(entry.title)}">${lookVisual(entry)}</button><div class="look-card-float">${lookLikeButton(entry,true)}${memberRetention.saveButton("look",entry.id,true)}</div></div><div class="look-card-body"><div class="look-card-row-top"><h3 class="look-card-title"><button class="look-card-title-btn" type="button" data-open-look="${esc(entry.id)}">${esc(entry.title)}</button></h3><span class="look-card-likes" aria-label="${entry.popularity || 0} likes">${HEART_MINI_ICON}<span>${compactCount(entry.popularity || 0)}</span></span></div><p class="look-card-sub">${esc(lookOwnerShort(entry))}${primaryStyle ? ` · ${esc(primaryStyle)}` : ""}</p><div class="look-card-price-row">${priceLabel ? `<strong class="look-card-price">${esc(priceLabel)}</strong>` : ""}<span class="look-card-count">${itemCount} item</span></div></div></article>`;
+          }).join("");
           window.COMOOTDSyncDiscoveryRails();
         }
         function articleCategoryLabel(category) { return ARTICLE_CATEGORIES[category] || ARTICLE_CATEGORIES.editorial; }
@@ -919,7 +999,9 @@
         }
         function renderJournalStudio() { renderJournalBlockEditor(); renderJournalCuration(); }
         function renderJournal() {
-          document.getElementById("journalGrid").innerHTML = state.articles.length ? state.articles.slice(0,12).map((article) => {
+          const grid = document.getElementById("journalGrid");
+          if (!grid) return;
+          grid.innerHTML = state.articles.length ? state.articles.slice(0,12).map((article) => {
             const cover = safeImage(article.coverImage);
             return `<article class="journal-card">${cover ? `<div class="journal-card-cover ${imageFrameClass(article.coverAspect || article.coverImage, "portrait")}" aria-hidden="true"><img ${window.COMOOTDImageOptimizer?.attributes(cover)||''} src="${esc(cover)}" alt="" /></div>` : ""}<span class="article-number eyebrow">${esc(articleCategoryLabel(article.category))} / ${esc(article.number)}</span><h3>${esc(article.title)}</h3>${article.excerpt ? `<p class="journal-card-excerpt">${esc(article.excerpt)}</p>` : ""}<button class="text-link" type="button" data-open-article="${esc(article.id)}">Baca artikel ↗</button></article>`;
           }).join("") : `<div class="empty-state"><h3>Journal segera hadir.</h3><p>Catatan fashion berikutnya sedang disiapkan.</p></div>`;
@@ -1415,7 +1497,7 @@
           const removed=[...usedNames].filter((name)=>!nextNames.has(name));
           if(removed.length) throw new Error("Warna yang sudah dipakai look tidak dapat dihapus atau diganti namanya. Edit look terkait terlebih dahulu.");
         }
-        function renderAll() { renderMoodList(); renderPopular(); renderStyleControls(); renderLooks(); renderNewSeries(); renderJournal(); renderStorefrontVisuals(); renderStudio(); renderPersonalized(); }
+        function renderAll() { renderHeroCuratorStack(); renderMoodList(); renderPopular(); renderStyleControls(); renderLooks(); renderNewSeries(); renderJournal(); renderStorefrontVisuals(); renderStudio(); renderPersonalized(); }
 
         function marketplaceFromUrl(value) {
           let parsed;
@@ -1477,7 +1559,7 @@
         const directoryPage = window.COMOOTDCatalogueDirectory.create({
           loadPage:cloudEnabled() ? (kind,page,filters)=>cloud.loadDirectoryPage(kind,page,filters) : null,
           onPage:mergePublicCatalogue,
-          getState:()=>state, esc, slugify, money, safeImage,
+          getState:()=>state, esc, slugify, money, safeImage, getLookTotal,
           marketplaces:MARKETPLACES, productCategories:PRODUCT_CATEGORIES,
           marketplaceOf, marketplaceLabel, lookVisual, productArt, lookAttribution,
           curatorMetricsMarkup, lookLikeButton, saveButton:(type,id,compact)=>memberRetention.saveButton(type,id,compact), articleCategoryLabel
@@ -1487,24 +1569,9 @@
         function renderDirectoryRoute() { return directoryPage.render(); }
         function renderRequestRoute() {
           const active = window.location.pathname.replace(/\/+$/, "") === "/request";
-          if (els.requestRouteLayer) {
-            els.requestRouteLayer.hidden = !active;
-            els.requestRouteLayer.classList.toggle("is-open", active);
-          }
-          document.body.classList.toggle("request-route-open", active);
           if (!active) return false;
-          renderDirectoryRoute();
-          const title = "Request Outfit — COMOOTD";
-          const description = "Ada plans, belum ada outfit? Share acara, budget, dan style yang kamu mau untuk request rekomendasi dari COMOOTD.";
-          const canonical = new URL("/request", window.location.origin).href;
-          document.title = title;
-          document.getElementById("pageTitle")?.replaceChildren(title);
-          document.getElementById("canonicalUrl")?.setAttribute("href", canonical);
-          setMetaContent("pageDescription", description); setMetaContent("openGraphType", "website"); setMetaContent("openGraphTitle", title);
-          setMetaContent("openGraphDescription", description); setMetaContent("openGraphUrl", canonical); setMetaContent("twitterCard", "summary");
-          setMetaContent("twitterTitle", title); setMetaContent("twitterDescription", description);
-          setOptionalMeta("openGraphImage", "property", "og:image", ""); setOptionalMeta("twitterImage", "name", "twitter:image", "");
-          return true;
+          window.history.replaceState({}, "", "/");
+          return false;
         }
         function contentEntryForRoute(route) {
           const source = route?.type === "look" ? state.looks : route?.type === "product" ? state.products : state.articles;
@@ -2243,17 +2310,34 @@
           void openLook(id, { navigate: true, returnPath });
         });
 
-        els.search.addEventListener("input",()=>{ activeStyle="all"; renderStyleControls(); renderLooks(); });
-        els.gender.addEventListener("change",renderLooks);
-        els.style.addEventListener("change",()=>{ activeStyle="all"; renderStyleControls(); renderLooks(); });
-        els.sort.addEventListener("change",renderLooks);
+        els.search?.addEventListener("input",()=>{ activeStyle="all"; renderStyleControls(); renderLooks(); });
+        els.gender?.addEventListener("change",renderLooks);
+        els.style?.addEventListener("change",()=>{ activeStyle="all"; renderStyleControls(); renderLooks(); });
+        els.sort?.addEventListener("change",renderLooks);
+        els.homeSearchForm?.addEventListener("submit",(event)=>{
+          event.preventDefault();
+          const scope = els.homeSearchScope?.value === "products" ? "products" : "looks";
+          const query = String(els.homeSearchInput?.value || "").trim();
+          const target = `/${scope}${query ? `?q=${encodeURIComponent(query)}` : ""}`;
+          history.pushState({}, "", target);
+          applyContentRoute({ notify: true });
+          ensureCatalogueRouteLayer().scrollTo({ top: 0, behavior: "auto" });
+        });
+        els.homeQuickStyles?.addEventListener("click",(event)=>{
+          const pill = event.target.closest("[data-home-style]");
+          if (!pill) return;
+          activeStyle = String(pill.dataset.homeStyle || "all");
+          renderHomeQuickStyles();
+          renderLooks();
+          if (els.lookGrid) els.lookGrid.scrollTo({ left: 0, behavior: "smooth" });
+        });
         els.newSeriesStage.addEventListener("click",(event)=>{ const button=event.target.closest("[data-open-look]"); if(button) openLook(button.dataset.openLook); });
         els.newSeriesPrev.addEventListener("click",()=>moveNewSeries(-1));
         els.newSeriesNext.addEventListener("click",()=>moveNewSeries(1));
         els.newSeriesDots.addEventListener("click",(event)=>{ const button=event.target.closest("[data-new-series-index]"); if(!button)return; newSeriesIndex=Number(button.dataset.newSeriesIndex)||0; renderNewSeries(); });
         els.newSeriesCarousel.addEventListener("pointerenter",stopNewSeriesAutoplay);
         els.newSeriesCarousel.addEventListener("pointerleave",startNewSeriesAutoplay);
-        els.lookGrid.addEventListener("click",(event)=>{ const like=event.target.closest("[data-toggle-main-like]"); if(like){event.preventDefault();void toggleMainLookLike(like.dataset.toggleMainLike);return;} const button=event.target.closest("[data-open-look]"); if(button) openLook(button.dataset.openLook); const clear=event.target.closest("#clearFilterButton"); if(clear){ els.search.value="";els.gender.value="all";els.style.value="all";activeStyle="all";renderStyleControls();renderLooks(); } });
+        els.lookGrid?.addEventListener("click",(event)=>{ const like=event.target.closest("[data-toggle-main-like]"); if(like){event.preventDefault();void toggleMainLookLike(like.dataset.toggleMainLike);return;} const button=event.target.closest("[data-open-look]"); if(button) openLook(button.dataset.openLook); const clear=event.target.closest("#clearFilterButton"); if(clear){ if(els.search)els.search.value="";if(els.gender)els.gender.value="all";if(els.style)els.style.value="all";activeStyle="all";renderStyleControls();renderLooks(); } });
         document.addEventListener("click",(event)=>{
           const withinDirectory=event.target.closest("#catalogueRouteLayer"); if(!withinDirectory) return;
           const like=event.target.closest("[data-toggle-main-like]"); if(like){event.preventDefault();void toggleMainLookLike(like.dataset.toggleMainLike);return;}
@@ -2265,7 +2349,7 @@
           const url=new URL(link.href,window.location.origin); if(url.origin!==window.location.origin) return;
           event.preventDefault(); history.pushState({},"",`${url.pathname}${url.search}`); applyContentRoute({notify:true}); ensureCatalogueRouteLayer().scrollTo({top:0,behavior:"auto"});
         });
-        els.styleChips.addEventListener("click",(event)=>{ const button=event.target.closest("[data-style]"); if(!button)return; activeStyle=button.dataset.style; els.style.value="all"; renderStyleControls();renderLooks(); });
+        els.styleChips?.addEventListener("click",(event)=>{ const button=event.target.closest("[data-style]"); if(!button)return; activeStyle=button.dataset.style; if(els.style) els.style.value="all"; renderStyleControls();renderLooks(); });
         els.moodList.addEventListener("click",(event)=>{
           const like=event.target.closest("[data-toggle-main-like]"); if(like){event.preventDefault();void toggleMainLookLike(like.dataset.toggleMainLike);return;}
           const look=event.target.closest("[data-open-look]"); if(look){openLook(look.dataset.openLook);return;}
@@ -2289,13 +2373,13 @@
           headerNavigation.close();
           openMemberAccount();
         }));
-        els.personalGrid.addEventListener("click",(event)=>{
+        els.personalGrid?.addEventListener("click",(event)=>{
           const button=event.target.closest("[data-open-member]"); if(button) openMemberAccount();
           const like=event.target.closest("[data-toggle-main-like]"); if(like){event.preventDefault();void toggleMainLookLike(like.dataset.toggleMainLike);return;}
           const look=event.target.closest("[data-open-look]"); if(look) openLook(look.dataset.openLook);
           const product=event.target.closest("[data-open-product]"); if(product) openProduct(product.dataset.openProduct);
         });
-        els.popularGrid.addEventListener("click",(event)=>{ const product=event.target.closest("[data-open-product]"); if(product) openProduct(product.dataset.openProduct); });
+        els.popularGrid?.addEventListener("click",(event)=>{ const product=event.target.closest("[data-open-product]"); if(product) openProduct(product.dataset.openProduct); });
         document.getElementById("closeStudioButton").addEventListener("click",closeStudio); els.studioScrim.addEventListener("click",closeStudio);
         document.getElementById("closeLookModal").addEventListener("click",closeContentView);
         document.getElementById("closeArticleModal").addEventListener("click",closeContentView);
@@ -2447,7 +2531,7 @@
             showToast("Kamu sudah keluar dari profil COMOOTD.");
           } catch(error) { showToast("Sesi belum dapat diakhiri. Coba lagi."); }
         });
-        els.memberRequestList.addEventListener("click",(event)=>{
+        els.memberRequestList?.addEventListener("click",(event)=>{
           const button=event.target.closest("[data-member-open-look]");
           if(!button) return;
           els.memberModal.close();
@@ -2473,7 +2557,7 @@
           const variant=event.target.closest("[data-select-product-variant]");
           if(variant){const route=readContentRoute(); const product=route?.type==="product"?contentEntryForRoute(route):null; if(product) openProduct(product.id,{variantId:variant.dataset.selectProductVariant,replace:true});}
         });
-        document.getElementById("journalGrid").addEventListener("click",(event)=>{ const button=event.target.closest("[data-open-article]"); if(button)openArticle(button.dataset.openArticle); });
+        document.getElementById("journalGrid")?.addEventListener("click",(event)=>{ const button=event.target.closest("[data-open-article]"); if(button)openArticle(button.dataset.openArticle); });
         [els.lookModal,els.articleModal,els.productModal].forEach((dialog)=>dialog.addEventListener("close",()=>{ if(!contentRouteSyncing&&readContentRoute()){const returnPath=contentReturnPath();window.history.replaceState({},"",returnPath);applyContentRoute();window.dispatchEvent(new CustomEvent("comootd:route-return",{detail:{path:returnPath}}));} }));
         window.addEventListener("popstate",()=>applyContentRoute({notify:true}));
         window.addEventListener("comootd:like-change",(event)=>{
@@ -2946,7 +3030,7 @@
             state.looks.push(created);saveState();resetLookEditor();renderAll();switchStudioTab("looks");showToast("Look baru dipublikasikan di prototype.");
           } catch(error){els.lookFormError.textContent=error.message||"Look belum dapat disimpan.";}
         });
-        els.requestForm.addEventListener("submit",async(event)=>{
+        els.requestForm?.addEventListener("submit",async(event)=>{
           event.preventDefault();
           els.requestStatus.textContent="";
           if(!cloudEnabled()) { els.requestStatus.textContent="Request outfit aktif setelah katalog cloud COMOOTD terhubung."; return; }

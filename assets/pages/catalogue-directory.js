@@ -3,21 +3,46 @@
 
   function create(options = {}) {
     const {
-      getState, esc, slugify, money, safeImage, marketplaces, productCategories,
+      getState, esc, slugify, money, safeImage, getLookTotal, marketplaces, productCategories,
       marketplaceOf, marketplaceLabel, lookVisual, productArt, lookAttribution,
       curatorMetricsMarkup, lookLikeButton, saveButton, articleCategoryLabel
     } = options;
     if (typeof getState !== "function") throw new Error("Catalogue state provider is required.");
     const doc = options.document || window.document;
     const browserWindow = options.window || window;
+    const HEART_MINI_ICON = `<svg class="look-mini-heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg>`;
+    const SEARCH_ICON = `<svg class="dir-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>`;
+    const FILTER_ICON = `<svg class="dir-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>`;
     const defaults = { q:"", gender:"all", style:"all", sort:"popular", category:"all", price:"all", marketplace:"all" };
     const filters = { ...defaults };
     const views = new Map();
     const pager = window.COMOOTDPagination.create(browserWindow);
     const pages = new Map();
-    let pageError = "", loadingKey = "";
+    let pageError = "", loadingKey = "", filtersOpen = false;
     let filterPath = "", renderedPath = "", suspendedPath = "";
     const path = () => browserWindow.location.pathname.replace(/\/+$/, "") || "/";
+    const compactCount = (value) => {
+      const n = Math.max(0, Number(value) || 0);
+      if (n >= 1000000) return `${(n / 1000000).toFixed(n >= 10000000 ? 0 : 1).replace(/\.0$/, "")}m`;
+      if (n >= 1000) return `${(n / 1000).toFixed(n >= 10000 ? 0 : 1).replace(/\.0$/, "")}k`;
+      return String(n);
+    };
+    const lookOwnerShort = (entry) => {
+      const handle = String(entry?.curator?.handle || "").trim();
+      if (handle) return `@${handle}`;
+      if (entry?.publisherType === "curator") return "Curator";
+      return "COMOOTD";
+    };
+    const computeLookTotal = (entry) => {
+      if (typeof getLookTotal === "function") return Number(getLookTotal(entry) || 0);
+      return (entry?.items || []).reduce((sum, item) => sum + Number(item?.price || 0), 0);
+    };
+    const activeAdvancedCount = (route) => {
+      const keys = route.key === "products"
+        ? ["gender", "category", "marketplace", "price"]
+        : ["gender", "style", "sort"];
+      return keys.filter((key) => filters[key] !== defaults[key]).length;
+    };
     function syncFilters() {
       const next = path() + browserWindow.location.search;
       if (next === filterPath) return;
@@ -55,6 +80,45 @@
         layer = doc.createElement("div");
         layer.id = "catalogueRouteLayer";
         layer.className = "catalogue-route-layer";
+        layer.addEventListener("click", (event) => {
+          const toggle = event.target.closest("[data-toggle-directory-filters]");
+          if (toggle) {
+            filtersOpen = !filtersOpen;
+            const panel = layer.querySelector("[data-directory-filters]");
+            if (panel) panel.hidden = !filtersOpen;
+            toggle.setAttribute("aria-expanded", String(filtersOpen));
+            toggle.classList.toggle("is-active", filtersOpen || activeAdvancedCount(readRoute() || { key:"looks" }) > 0);
+            return;
+          }
+          const quick = event.target.closest("[data-quick-filter-key]");
+          if (quick) {
+            const key = String(quick.dataset.quickFilterKey || "");
+            const val = String(quick.dataset.quickFilterValue || "all");
+            if (key === "all") {
+              filters.gender = "all";
+              filters.style = "all";
+              filters.category = "all";
+            } else if (key === "gender") {
+              filters.gender = filters.gender === val ? "all" : val;
+            } else if (key === "style") {
+              filters.style = filters.style === val ? "all" : val;
+            } else if (key === "category") {
+              filters.category = filters.category === val ? "all" : val;
+            }
+            pager.writeFilters(filters, defaults);
+            loadingKey = "";
+            render();
+            return;
+          }
+          const reset = event.target.closest("[data-reset-directory-filters]");
+          if (reset) {
+            Object.assign(filters, defaults);
+            pager.writeFilters(filters, defaults);
+            loadingKey = "";
+            render();
+            layer.querySelector('[data-directory-filter="q"]')?.focus();
+          }
+        });
         doc.body.append(layer);
       }
       return layer;
@@ -65,23 +129,46 @@
     }
 
     function lookCard(entry) {
-      return `<article class="catalogue-look-card"><button class="catalogue-look-image" type="button" data-open-look="${esc(entry.id)}" aria-label="Buka ${esc(entry.title)}">${lookVisual(entry)}</button><div class="catalogue-look-copy"><p class="catalogue-look-attribution">${esc(lookAttribution(entry))} / ${esc(entry.gender)}</p><h2 class="catalogue-look-title">${esc(entry.title)}</h2>${curatorMetricsMarkup(entry,true)}<div>${entry.styles.slice(0,3).map((style) => `<span class="tag">${esc(style)}</span>`).join("")}<span class="tag">${entry.items.length} items</span></div><div class="catalogue-card-actions">${lookLikeButton(entry)}${saveButton?.("look",entry.id,true) || ""}</div></div></article>`;
+      const totalPrice = computeLookTotal(entry);
+      const priceLabel = totalPrice > 0 ? money(totalPrice) : "";
+      const primaryStyle = entry.styles?.[0] || entry.gender || "";
+      const itemCount = (entry.items || []).length;
+      return `<article class="catalogue-look-card look-card--clean"><div class="look-card-media-wrap"><button class="catalogue-look-image" type="button" data-open-look="${esc(entry.id)}" aria-label="Buka ${esc(entry.title)}">${lookVisual(entry)}</button><div class="look-card-float">${lookLikeButton(entry,true)}${saveButton?.("look",entry.id,true) || ""}</div></div><div class="catalogue-look-copy"><div class="look-card-row-top"><h2 class="catalogue-look-title"><button type="button" class="look-card-title-btn" data-open-look="${esc(entry.id)}">${esc(entry.title)}</button></h2><span class="look-card-likes" aria-label="${entry.popularity || 0} likes">${HEART_MINI_ICON}<span>${compactCount(entry.popularity || 0)}</span></span></div><p class="look-card-sub">${esc(lookOwnerShort(entry))}${primaryStyle ? ` · ${esc(primaryStyle)}` : ""}</p><div class="look-card-price-row">${priceLabel ? `<strong class="look-card-price">${esc(priceLabel)}</strong>` : ""}<span class="look-card-count">${itemCount} item</span></div></div></article>`;
     }
 
     function productCard(entry) {
-      return `<article class="catalogue-product-card"><button type="button" data-open-product="${esc(entry.id)}">${productArt(entry,entry.variants?.[0])}</button><div><p>${esc(entry.badge || "COMOOTD EDIT")} · ${esc(marketplaceLabel(entry))}</p><h2>${esc(entry.name)}</h2><span>${money(entry.price)}</span>${saveButton?.("product",entry.id) || ""}</div></article>`;
+      const catLabel = productCategories?.[entry.category] || entry.badge || "Produk";
+      return `<article class="catalogue-product-card product-card--clean"><div class="product-card-media-wrap"><button class="catalogue-product-image" type="button" data-open-product="${esc(entry.id)}" aria-label="Buka ${esc(entry.name)}">${productArt(entry,entry.variants?.[0])}</button><div class="look-card-float">${saveButton?.("product",entry.id,true) || ""}</div></div><div class="catalogue-product-copy"><div class="product-card-row-top"><h2><button type="button" class="look-card-title-btn" data-open-product="${esc(entry.id)}">${esc(entry.name)}</button></h2><strong class="product-card-price">${money(entry.price)}</strong></div><p class="look-card-sub">${esc(catLabel)} · ${esc(marketplaceLabel(entry))}</p></div></article>`;
     }
 
     function journalCard(entry) {
       return `<article class="catalogue-journal-card"><button type="button" data-open-article="${esc(entry.id)}">${entry.coverImage ? `<img ${window.COMOOTDImageOptimizer?.attributes(safeImage(entry.coverImage))||''} src="${esc(safeImage(entry.coverImage))}" alt="${esc(entry.coverAlt || entry.title)}" />` : ""}<span>${esc(articleCategoryLabel(entry.category))}</span><h2>${esc(entry.title)}</h2><p>${esc(entry.excerpt || "Catatan style dari COMOOTD.")}</p></button></article>`;
     }
 
+    function quickPillsMarkup(route, styles) {
+      if (route.key === "journal") return "";
+      if (route.key === "products") {
+        const cats = Object.entries(productCategories || {});
+        return `<div class="catalogue-quick-pills" role="group" aria-label="Filter kategori cepat"><button class="dir-quick-pill${filters.category === "all" ? " is-active" : ""}" type="button" data-quick-filter-key="all" data-quick-filter-value="all">Semua</button>${cats.map(([value, label]) => `<button class="dir-quick-pill${filters.category === value ? " is-active" : ""}" type="button" data-quick-filter-key="category" data-quick-filter-value="${esc(value)}">${esc(label)}</button>`).join("")}</div>`;
+      }
+      const isAll = filters.gender === "all" && filters.style === "all";
+      const genderPills = ["Pria", "Wanita", "Uniseks"].map((g) => `<button class="dir-quick-pill${filters.gender === g ? " is-active" : ""}" type="button" data-quick-filter-key="gender" data-quick-filter-value="${g}">${g}</button>`).join("");
+      const stylePills = route.key === "style" ? "" : styles.slice(0, 7).map((s) => `<button class="dir-quick-pill${filters.style === s ? " is-active" : ""}" type="button" data-quick-filter-key="style" data-quick-filter-value="${esc(s)}">${esc(s)}</button>`).join("");
+      return `<div class="catalogue-quick-pills" role="group" aria-label="Filter cepat"><button class="dir-quick-pill${isAll ? " is-active" : ""}" type="button" data-quick-filter-key="all" data-quick-filter-value="all">Semua</button>${genderPills}${stylePills}</div>`;
+    }
+
     function filterMarkup(route) {
       const state = getState();
       if (route.key === "journal") return "";
-      if (route.key === "products") return `<div class="catalogue-filter" data-directory-filters><label><span>Search</span><input type="search" data-directory-filter="q" value="${esc(filters.q)}" placeholder="Cari nama, warna, atau kategori" /></label><label><span>Gender</span><select data-directory-filter="gender"><option value="all">Semua gender</option><option value="Pria"${filters.gender === "Pria" ? " selected" : ""}>Pria</option><option value="Wanita"${filters.gender === "Wanita" ? " selected" : ""}>Wanita</option><option value="Uniseks"${filters.gender === "Uniseks" ? " selected" : ""}>Uniseks</option></select></label><label><span>Kategori</span><select data-directory-filter="category"><option value="all">Semua kategori</option>${Object.entries(productCategories).map(([value,label]) => `<option value="${value}"${filters.category === value ? " selected" : ""}>${label}</option>`).join("")}</select></label><label><span>Marketplace</span><select data-directory-filter="marketplace"><option value="all">Semua marketplace</option>${Object.entries(marketplaces).map(([value,item]) => `<option value="${value}"${filters.marketplace === value ? " selected" : ""}>${esc(item.label)}</option>`).join("")}</select></label><label><span>Harga</span><select data-directory-filter="price"><option value="all">Semua harga</option><option value="under100"${filters.price === "under100" ? " selected" : ""}>Di bawah Rp100 ribu</option><option value="100to250"${filters.price === "100to250" ? " selected" : ""}>Rp100–250 ribu</option><option value="250to500"${filters.price === "250to500" ? " selected" : ""}>Rp250–500 ribu</option><option value="over500"${filters.price === "over500" ? " selected" : ""}>Di atas Rp500 ribu</option></select></label></div>`;
+      const advCount = activeAdvancedCount(route);
+      const anyActive = Object.keys(defaults).some((key) => filters[key] !== defaults[key]);
+      const placeholder = route.key === "products" ? "Cari produk, warna, atau kategori…" : "Cari look, style, warna, atau kurator…";
       const styles = [...new Set([...(state.styleTags || []).map(item => typeof item === "string" ? item : item.name), ...state.looks.flatMap(item => item.styles || [])])].filter(Boolean).sort();
-      return `<div class="catalogue-filter" data-directory-filters><label><span>Search</span><input type="search" data-directory-filter="q" value="${esc(filters.q)}" placeholder="Cari nama, style, warna, atau kurator" /></label><label><span>Gender</span><select data-directory-filter="gender"><option value="all">Semua gender</option><option value="Pria"${filters.gender === "Pria" ? " selected" : ""}>Pria</option><option value="Wanita"${filters.gender === "Wanita" ? " selected" : ""}>Wanita</option><option value="Uniseks"${filters.gender === "Uniseks" ? " selected" : ""}>Uniseks</option></select></label><label><span>Style</span><select data-directory-filter="style"><option value="all">Semua style</option>${styles.map((style) => `<option value="${esc(style)}"${filters.style === style ? " selected" : ""}>${esc(style)}</option>`).join("")}</select></label><label><span>Urutkan</span><select data-directory-filter="sort"><option value="popular"${filters.sort === "popular" ? " selected" : ""}>Paling populer</option><option value="newest"${filters.sort === "newest" ? " selected" : ""}>Terbaru</option><option value="az"${filters.sort === "az" ? " selected" : ""}>A–Z</option></select></label></div>`;
+      const searchBar = `<div class="catalogue-toolbar"><div class="catalogue-search-box">${SEARCH_ICON}<input type="search" data-directory-filter="q" value="${esc(filters.q)}" placeholder="${placeholder}" aria-label="Cari katalog" /></div><button class="catalogue-filter-toggle${filtersOpen || advCount > 0 ? " is-active" : ""}" type="button" data-toggle-directory-filters aria-expanded="${String(filtersOpen)}">${FILTER_ICON}<span>Filter</span>${advCount > 0 ? `<b class="filter-badge">${advCount}</b>` : ""}</button>${anyActive ? `<button class="catalogue-reset-chip" type="button" data-reset-directory-filters aria-label="Reset semua filter">Reset</button>` : ""}</div>`;
+      const panelInner = route.key === "products"
+        ? `<label><span>Gender</span><select data-directory-filter="gender"><option value="all">Semua gender</option><option value="Pria"${filters.gender === "Pria" ? " selected" : ""}>Pria</option><option value="Wanita"${filters.gender === "Wanita" ? " selected" : ""}>Wanita</option><option value="Uniseks"${filters.gender === "Uniseks" ? " selected" : ""}>Uniseks</option></select></label><label><span>Kategori</span><select data-directory-filter="category"><option value="all">Semua kategori</option>${Object.entries(productCategories).map(([value,label]) => `<option value="${value}"${filters.category === value ? " selected" : ""}>${label}</option>`).join("")}</select></label><label><span>Marketplace</span><select data-directory-filter="marketplace"><option value="all">Semua marketplace</option>${Object.entries(marketplaces).map(([value,item]) => `<option value="${value}"${filters.marketplace === value ? " selected" : ""}>${esc(item.label)}</option>`).join("")}</select></label><label><span>Harga</span><select data-directory-filter="price"><option value="all">Semua harga</option><option value="under100"${filters.price === "under100" ? " selected" : ""}>Di bawah Rp100 ribu</option><option value="100to250"${filters.price === "100to250" ? " selected" : ""}>Rp100–250 ribu</option><option value="250to500"${filters.price === "250to500" ? " selected" : ""}>Rp250–500 ribu</option><option value="over500"${filters.price === "over500" ? " selected" : ""}>Di atas Rp500 ribu</option></select></label>`
+        : `<label><span>Gender</span><select data-directory-filter="gender"><option value="all">Semua gender</option><option value="Pria"${filters.gender === "Pria" ? " selected" : ""}>Pria</option><option value="Wanita"${filters.gender === "Wanita" ? " selected" : ""}>Wanita</option><option value="Uniseks"${filters.gender === "Uniseks" ? " selected" : ""}>Uniseks</option></select></label><label><span>Gaya</span><select data-directory-filter="style"><option value="all">Semua style</option>${styles.map((style) => `<option value="${esc(style)}"${filters.style === style ? " selected" : ""}>${esc(style)}</option>`).join("")}</select></label><label><span>Urutkan</span><select data-directory-filter="sort"><option value="popular"${filters.sort === "popular" ? " selected" : ""}>Paling populer</option><option value="newest"${filters.sort === "newest" ? " selected" : ""}>Terbaru</option><option value="az"${filters.sort === "az" ? " selected" : ""}>A–Z</option></select></label>`;
+      return `${searchBar}${quickPillsMarkup(route, styles)}<div class="catalogue-filter" data-directory-filters${filtersOpen ? "" : " hidden"}>${panelInner}</div>`;
     }
 
     function filteredEntries(route) {
@@ -156,13 +243,16 @@
       const source = paginated ? options.loadPage ? result.entries : all.slice((result.page-1)*24,result.page*24) : all;
       const content = route.key === "products" ? source.map(productCard).join("") : route.key === "journal" ? source.map(journalCard).join("") : source.map(lookCard).join("");
       const className = route.key === "products" ? "catalogue-product-grid" : route.key === "journal" ? "catalogue-journal-grid" : "catalogue-look-grid";
-      const tabs = route.key === "products" ? `<span class="is-active">Products</span>` : route.key === "journal" ? `<span class="is-active">Journal</span>` : `<a href="/looks" class="${route.key === "looks" ? "is-active" : ""}">All Looks</a><a href="/looks/comootd" class="${route.key === "comootd" ? "is-active" : ""}">By COMOOTD</a><a href="/looks/curators" class="${route.key === "curators" ? "is-active" : ""}">By Curators</a>${route.key === "style" ? `<span class="is-active">${esc(route.styleName)}</span>` : ""}`;
-      layer.innerHTML = `<div class="catalogue-route-shell">${routeBar()}<main class="catalogue-route-body"><div class="catalogue-route-heading"><p>COMOOTD / DIRECTORY</p><h1>${esc(route.title)}</h1><p>${esc(route.deck)}</p></div><nav class="catalogue-route-tabs" aria-label="Pilihan katalog">${tabs}</nav>${filterMarkup(route)}${route.key !== "journal" ? `<p class="catalogue-result-count">${source.length} hasil</p>` : ""}<section class="${className}">${content || `<p class="catalogue-empty">Belum ada konten yang cocok dengan filter ini.</p>`}</section></main></div>`;
+      const tabs = (route.key === "products" || route.key === "journal")
+        ? ""
+        : `<nav class="catalogue-route-tabs" aria-label="Pilihan katalog"><a href="/looks" class="${route.key === "looks" ? "is-active" : ""}">All Looks</a><a href="/looks/comootd" class="${route.key === "comootd" ? "is-active" : ""}">By COMOOTD</a><a href="/looks/curators" class="${route.key === "curators" ? "is-active" : ""}">By Curators</a>${route.key === "style" ? `<span class="is-active">${esc(route.styleName)}</span>` : ""}</nav>`;
+      const headingExtra = route.key === "journal" ? `<p class="catalogue-route-deck">${esc(route.deck)}</p>` : "";
+      layer.innerHTML = `<div class="catalogue-route-shell">${routeBar()}<main class="catalogue-route-body"><div class="catalogue-route-heading catalogue-route-heading--compact"><div class="catalogue-route-title-row"><h1>${esc(route.title)}</h1>${route.key !== "journal" ? `<span class="catalogue-result-count">${source.length} hasil</span>` : ""}</div>${headingExtra}</div>${tabs}${filterMarkup(route)}<section class="${className}">${content || `<p class="catalogue-empty">Belum ada konten yang cocok dengan filter ini.</p>`}</section></main></div>`;
       layer.classList.add("is-open"); doc.body.classList.add("catalogue-route-open"); updateMetadata(route);
       layer.querySelectorAll(`.${className} img`).forEach((img,index)=>{img.loading=index<4?"eager":"lazy";img.decoding="async";});
       if (paginated) {
         const count = layer.querySelector(".catalogue-result-count");
-        if (count) count.textContent = result.total ? `${(result.page-1)*result.pageSize+1}–${Math.min(result.page*result.pageSize,result.total)} dari ${result.total} hasil` : "0 hasil";
+        if (count) count.textContent = result.total ? `${result.total} hasil` : "0 hasil";
         layer.querySelector("main")?.insertAdjacentHTML("beforeend",pager.markup(result.page,result.total,result.pageSize));
         if (options.loadPage && !pages.has(requestKey)) {
           const grid = layer.querySelector(`.${className}`);
@@ -173,18 +263,10 @@
       }
       renderedPath = nextPath;
       suspendedPath = "";
-      layer.querySelectorAll("[data-directory-filters] label > span").forEach((label) => { if (label.textContent === "Search") label.textContent = "Cari"; if (label.textContent === "Style") label.textContent = "Gaya"; });
       const empty = layer.querySelector(".catalogue-empty");
       if (empty) {
         const activeFilters = Object.keys(defaults).some((key) => filters[key] !== defaults[key]);
         empty.textContent = activeFilters ? "Tidak ada hasil yang cocok. Coba kata lain atau reset filter." : "Konten sedang disiapkan. Kamu bisa memeriksa kembali nanti.";
-      }
-      if (route.key !== "journal") {
-        const reset = doc.createElement("button");
-        reset.type = "button"; reset.className = "button-outline catalogue-reset"; reset.textContent = "Reset filter";
-        reset.disabled = !Object.keys(defaults).some((key) => filters[key] !== defaults[key]);
-        reset.onclick = () => { Object.assign(filters, defaults); pager.writeFilters(filters,defaults); loadingKey=""; render(); layer.querySelector('[data-directory-filter="q"]')?.focus(); };
-        layer.querySelector("[data-directory-filters]")?.after(reset);
       }
       if (focusedFilter) {
         const control = layer.querySelector(`[data-directory-filter="${focusedFilter}"]`);

@@ -22,6 +22,8 @@
   const SHARE_ICON = `<svg class="curator-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m21 3-7.7 18-3.15-7.15L3 10.7 21 3Z"/><path d="m10.15 13.85 4.35-4.35"/></svg>`;
   const ARROW_ICON = `<svg class="curator-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`;
   const BACK_ICON = `<svg class="curator-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>`;
+  const SEARCH_ICON = `<svg class="dir-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>`;
+  const FILTER_ICON = `<svg class="dir-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>`;
   const SOCIAL_LABELS = {
     instagram: "Instagram",
     tiktok: "TikTok",
@@ -90,6 +92,7 @@
   };
   const curatorFilters = { q:"", tag:"all", sort:"popular" };
   const curatorFilterDefaults = { ...curatorFilters };
+  let curatorFiltersOpen = false;
   const profileFilters = { style:"all" };
   const profileFilterDefaults = { ...profileFilters };
   const directoryPages = new Map(), directoryPending = new Set(), routeScroll = new Map(), curatorStyleCache = new Map();
@@ -491,22 +494,46 @@
   function curatorCardMarkup(curator, index = 0, directory = false) {
     const cover = cardImageForCurator(curator);
     const looks = curatorLooks(curator);
+    const lookCount = curator.lookCount ?? looks.length;
     const totalLikes = curator.totalLikes ?? looks.reduce((total, look) => total + look.popularity, 0);
-    const media = cover ? `<div class="curator-card-media"><img ${window.COMOOTDImageOptimizer?.attributes(publicImage(cover))||''} src="${esc(publicImage(cover))}" alt="" loading="lazy" /></div>` : "";
-    const cardClass = directory ? "curator-directory-card" : "curator-card";
     const cardBadge = trustBadgeMarkup(curator, true);
-    const cardTop = cardBadge ? `<div class="curator-card-top curator-card-top--verified">${cardBadge}</div>` : "";
-    return `<article class="${cardClass}">
-      ${media}
-      ${cardTop}
-      <div class="curator-card-content">
-        <div class="curator-card-person">
+    if (!directory) {
+      return `<article class="curator-card curator-card--compact">
+        <div class="curator-compact-top">
           ${imageMarkup(curator.avatarPath, "", "curator-avatar", curator.displayName)}
-          <div><h3 class="curator-card-name">${esc(curator.displayName)}</h3><p class="curator-card-handle">@${esc(curator.handle)}</p></div>
+          <div class="curator-compact-id">
+            <div class="curator-compact-name-row">
+              <h3 class="curator-card-name">${esc(curator.displayName)}</h3>
+              ${cardBadge}
+            </div>
+            <p class="curator-card-handle">@${esc(curator.handle)}</p>
+          </div>
         </div>
-        <p class="curator-card-bio">${esc(curator.bio || "A personal edit of pieces worth repeating.")}</p>
+        ${curator.bio ? `<p class="curator-compact-bio">${esc(curator.bio)}</p>` : ""}
+        <div class="curator-card-stats curator-compact-stats" aria-label="Statistik ${esc(curator.displayName)}"><span><strong>${compactCount(lookCount)}</strong><small>Looks</small></span><span><strong>${compactCount(totalLikes)}</strong><small>Likes</small></span><span><strong>${compactCount(curator.followerCount)}</strong><small>Followers</small></span></div>
+        <a href="${ROUTE_ROOT}/${encodeURIComponent(curator.handle)}" data-curator-route="${esc(curator.handle)}" aria-label="Lihat kurasi ${esc(curator.displayName)}" class="curator-card-link"></a>
+      </article>`;
+    }
+    const coverSrc = publicImage(cover);
+    const banner = coverSrc
+      ? `<div class="curator-dir-banner"><img ${window.COMOOTDImageOptimizer?.attributes(coverSrc)||''} src="${esc(coverSrc)}" alt="" loading="lazy" /></div>`
+      : `<div class="curator-dir-banner curator-dir-banner--empty" aria-hidden="true"></div>`;
+    return `<article class="curator-directory-card curator-directory-card--light">
+      ${banner}
+      <div class="curator-dir-body">
+        <div class="curator-dir-head">
+          ${imageMarkup(curator.avatarPath, "", "curator-avatar curator-dir-avatar", curator.displayName)}
+          <div class="curator-dir-id">
+            <div class="curator-compact-name-row">
+              <h3 class="curator-card-name">${esc(curator.displayName)}</h3>
+              ${cardBadge}
+            </div>
+            <p class="curator-card-handle">@${esc(curator.handle)}</p>
+          </div>
+        </div>
+        <p class="curator-card-bio">${esc(curator.bio || "Personal edits, styled with intention.")}</p>
         ${curator.jobTags.length ? `<div class="curator-card-tags">${curator.jobTags.slice(0, 3).map((tag) => `<span>${esc(tag)}</span>`).join("")}</div>` : ""}
-        <div class="curator-card-stats" aria-label="Statistik ${esc(curator.displayName)}"><span><strong>${curator.lookCount ?? looks.length}</strong><small>Looks</small></span><span><strong>${totalLikes}</strong><small>Likes</small></span><span><strong>${curator.followerCount}</strong><small>Followers</small></span></div>
+        <div class="curator-card-stats" aria-label="Statistik ${esc(curator.displayName)}"><span><strong>${compactCount(lookCount)}</strong><small>Looks</small></span><span><strong>${compactCount(totalLikes)}</strong><small>Likes</small></span><span><strong>${compactCount(curator.followerCount)}</strong><small>Followers</small></span></div>
       </div>
       <a href="${ROUTE_ROOT}/${encodeURIComponent(curator.handle)}" data-curator-route="${esc(curator.handle)}" aria-label="Lihat kurasi ${esc(curator.displayName)}" class="curator-card-link"></a>
     </article>`;
@@ -519,21 +546,18 @@
     const pending = state.application?.status === "submitted";
     const leadAction = state.user
       ? (hasCurator
-        ? `<button class="button-outline" type="button" data-open-curator-studio>Open Curator Studio ↗</button>`
-        : `<button class="button-outline" type="button" data-open-curator-onboard>${pending ? "Lihat pengajuan" : "Ajukan jadi Curator"} ↗</button>`)
-      : `<button class="button-outline" type="button" data-open-curator-account>Masuk untuk berkarya ↗</button>`;
-    mount.innerHTML = `<section class="section curator-section" id="curators" aria-labelledby="curatorsTitle">
-      <div class="section-heading">
+        ? `<button class="button-outline curator-compact-cta" type="button" data-open-curator-studio>Curator Studio ↗</button>`
+        : `<button class="button-outline curator-compact-cta" type="button" data-open-curator-onboard>${pending ? "Cek pengajuan" : "Jadi Curator"} ↗</button>`)
+      : `<button class="button-outline curator-compact-cta" type="button" data-open-curator-account>Jadi Curator ↗</button>`;
+    mount.innerHTML = `<section class="section curator-section curator-section--compact" id="curators" aria-labelledby="curatorsTitle">
+      <div class="section-heading section-heading--compact">
         <div>
-          <p class="section-number eyebrow">COMOOTD / COMMUNITY CURATION</p>
-          <h2 class="section-title" id="curatorsTitle">Different Curators.<br /><em>Different Takes.</em></h2>
+          <p class="section-number eyebrow">COMMUNITY</p>
+          <h2 class="section-title" id="curatorsTitle">Community <em>Curators</em></h2>
         </div>
-        <div class="section-lead">
-          <p class="section-description">Different styles, real points of view. Explore look para kurator dan temukan yang sefrekuensi denganmu.</p>
-          <div class="curator-heading-actions"><a class="text-link" href="${ROUTE_ROOT}" data-curator-directory>Meet all curators <span aria-hidden="true">↗</span></a>${leadAction}</div>
-        </div>
+        <div class="curator-heading-actions"><a class="text-link" href="${ROUTE_ROOT}" data-curator-directory>Lihat semua <span aria-hidden="true">↗</span></a>${leadAction}</div>
       </div>
-      ${curators.length ? `<div class="discovery-rail-shell" data-discovery-carousel="curators"><div class="discovery-rail-controls" aria-label="Navigasi Curator"><span class="eyebrow" data-discovery-status aria-live="polite">01 / 01</span><button type="button" data-discovery-move="-1" aria-label="Curator sebelumnya">←</button><button type="button" data-discovery-move="1" aria-label="Curator berikutnya">→</button></div><div class="curator-home-grid discovery-rail" tabindex="0" role="region" aria-label="Curator yang dapat digeser">${curators.slice(0, 12).map((curator, index) => curatorCardMarkup(curator, index)).join("")}</div></div>` : `<div class="curator-home-empty">Belum ada kurasi komunitas yang diterbitkan. Jadilah yang pertama membagikan sudut pandangmu.</div>`}
+      ${curators.length ? `<div class="discovery-rail-shell" data-discovery-carousel="curators"><div class="discovery-rail-controls" aria-label="Navigasi Curator"><span class="eyebrow" data-discovery-status aria-live="polite">01 / 01</span><button type="button" data-discovery-move="-1" aria-label="Curator sebelumnya">←</button><button type="button" data-discovery-move="1" aria-label="Curator berikutnya">→</button></div><div class="curator-home-grid curator-home-grid--compact discovery-rail" tabindex="0" role="region" aria-label="Curator yang dapat digeser">${curators.slice(0, 12).map((curator, index) => curatorCardMarkup(curator, index)).join("")}</div></div>` : `<div class="curator-home-empty">Belum ada kurasi komunitas yang diterbitkan. Jadilah yang pertama membagikan sudut pandangmu.</div>`}
     </section>`;
     window.COMOOTDSyncDiscoveryRails?.();
   }
@@ -623,12 +647,23 @@
     const current=directoryResult?.page ?? Math.min(pagination.page(),Math.max(1,Math.ceil(total/12)));
     curators=directoryResult ? directoryResult.entries.map(normaliseCurator) : curators.slice((current-1)*12,current*12);
     const tags=[...new Set([...activeStyleOptions(),...allCurators().flatMap((curator)=>curator.jobTags)])].sort();
-    return `<div class="curator-route-shell">${routeBarMarkup()}<main class="curator-route-body">
-      <section class="curator-directory-head" aria-labelledby="curatorDirectoryTitle">
-        <div><p class="eyebrow" style="color:var(--clay)">COMOOTD / CURATOR DIRECTORY</p><h1 id="curatorDirectoryTitle">Meet the<br /><span>Curators.</span></h1></div>
-        <p class="curator-directory-copy">Different styles, different perspectives. Temukan kurator yang sefrekuensi, explore look mereka, dan follow untuk kembali ke profil favoritmu.</p>
-      </section>
-      <div class="curator-directory-filters"><label><span>Search curator</span><input type="search" data-curator-directory-filter="q" value="${esc(curatorFilters.q)}" placeholder="Nama, @handle, bio, atau tag" /></label><label><span>Style / profile</span><select data-curator-directory-filter="tag"><option value="all">Semua tag</option>${tags.map((tag)=>`<option value="${esc(tag)}"${curatorFilters.tag===tag?" selected":""}>${esc(tag)}</option>`).join("")}</select></label><label><span>Urutkan</span><select data-curator-directory-filter="sort"><option value="popular"${curatorFilters.sort==="popular"?" selected":""}>Paling populer</option><option value="newest"${curatorFilters.sort==="newest"?" selected":""}>Terbaru</option><option value="az"${curatorFilters.sort==="az"?" selected":""}>A–Z</option></select></label></div><p class="curator-directory-result">${curators.length} kurator ditemukan</p>
+    const advCount = (curatorFilters.tag !== "all" ? 1 : 0) + (curatorFilters.sort !== "popular" ? 1 : 0);
+    const anyActive = Boolean(q || advCount > 0);
+    const quickTagPills = `<div class="catalogue-quick-pills" role="group" aria-label="Filter tag kurator"><button class="dir-quick-pill${curatorFilters.tag === "all" ? " is-active" : ""}" type="button" data-curator-quick-tag="all">Semua</button>${tags.slice(0, 9).map((tag) => `<button class="dir-quick-pill${curatorFilters.tag === tag ? " is-active" : ""}" type="button" data-curator-quick-tag="${esc(tag)}">${esc(tag)}</button>`).join("")}</div>`;
+    return `<div class="curator-route-shell"><main class="curator-route-body">
+      <div class="catalogue-route-heading catalogue-route-heading--compact">
+        <div class="catalogue-route-title-row">
+          <h1 id="curatorDirectoryTitle">Curators</h1>
+          <span class="curator-directory-result">${total} kurator</span>
+        </div>
+      </div>
+      <div class="catalogue-toolbar">
+        <div class="catalogue-search-box">${SEARCH_ICON}<input type="search" data-curator-directory-filter="q" value="${esc(curatorFilters.q)}" placeholder="Cari nama, @handle, atau style…" aria-label="Cari kurator" /></div>
+        <button class="catalogue-filter-toggle${curatorFiltersOpen || advCount > 0 ? " is-active" : ""}" type="button" data-toggle-curator-filters aria-expanded="${String(curatorFiltersOpen)}">${FILTER_ICON}<span>Filter</span>${advCount > 0 ? `<b class="filter-badge">${advCount}</b>` : ""}</button>
+        ${anyActive ? `<button class="catalogue-reset-chip" type="button" data-reset-curator-filters aria-label="Reset filter kurator">Reset</button>` : ""}
+      </div>
+      ${quickTagPills}
+      <div class="curator-directory-filters" data-curator-filters-panel${curatorFiltersOpen ? "" : " hidden"}><label><span>Style / profile</span><select data-curator-directory-filter="tag"><option value="all">Semua tag</option>${tags.map((tag)=>`<option value="${esc(tag)}"${curatorFilters.tag===tag?" selected":""}>${esc(tag)}</option>`).join("")}</select></label><label><span>Urutkan</span><select data-curator-directory-filter="sort"><option value="popular"${curatorFilters.sort==="popular"?" selected":""}>Paling populer</option><option value="newest"${curatorFilters.sort==="newest"?" selected":""}>Terbaru</option><option value="az"${curatorFilters.sort==="az"?" selected":""}>A–Z</option></select></label></div>
       <section class="curator-directory-grid" aria-label="Daftar Curator">${curators.length ? curators.map((curator, index) => curatorCardMarkup(curator, index, true)).join("") : `<div class="curator-empty">${q || curatorFilters.tag !== "all" ? "Tidak ada kurator yang cocok. Coba nama lain atau pilih Semua tag." : "Belum ada kurator aktif. Profil kurator akan tampil di sini setelah disetujui."}</div>`}</section>
       ${pagination.markup(current,total,12)}
     </main></div>`;
@@ -790,7 +825,13 @@
     document.body.classList.add("curator-route-open");
     if (route.type === "directory") {
       layer.innerHTML = directoryMarkup();
-      if(directoryResult) layer.querySelector(".curator-directory-result").textContent=`${directoryResult.total} kurator ditemukan · Halaman ${directoryResult.page}`;
+      if (directoryResult) {
+        const resEl = layer.querySelector(".curator-directory-result");
+        if (resEl) resEl.textContent = `${directoryResult.total} kurator`;
+      }
+      layer.querySelectorAll(".curator-dir-banner img").forEach((img) => {
+        img.addEventListener("error", () => { img.remove(); }, { once: true });
+      });
       syncRouteMetadata(route);
     } else {
       const curator = allCurators().find((entry) => entry.handle === route.handle);
@@ -1614,6 +1655,33 @@
     if (remove) { void deleteLook(remove.dataset.deleteCuratorLook, remove); return; }
     const like = event.target.closest("[data-toggle-curator-like]");
     if (like) { event.preventDefault(); event.stopPropagation(); toggleLike(like.dataset.toggleCuratorLike, like); return; }
+    const toggleCuratorFilters = event.target.closest("[data-toggle-curator-filters]");
+    if (toggleCuratorFilters) {
+      curatorFiltersOpen = !curatorFiltersOpen;
+      const panel = document.querySelector("#curatorRouteLayer [data-curator-filters-panel]");
+      if (panel) panel.hidden = !curatorFiltersOpen;
+      const advCount = (curatorFilters.tag !== "all" ? 1 : 0) + (curatorFilters.sort !== "popular" ? 1 : 0);
+      toggleCuratorFilters.setAttribute("aria-expanded", String(curatorFiltersOpen));
+      toggleCuratorFilters.classList.toggle("is-active", curatorFiltersOpen || advCount > 0);
+      return;
+    }
+    const quickTag = event.target.closest("[data-curator-quick-tag]");
+    if (quickTag) {
+      event.preventDefault();
+      const val = quickTag.dataset.curatorQuickTag || "all";
+      curatorFilters.tag = (val !== "all" && curatorFilters.tag === val) ? "all" : val;
+      pagination.writeFilters(curatorFilters, curatorFilterDefaults);
+      renderRoute();
+      return;
+    }
+    const resetCuratorFilters = event.target.closest("[data-reset-curator-filters]");
+    if (resetCuratorFilters) {
+      Object.assign(curatorFilters, curatorFilterDefaults);
+      pagination.writeFilters(curatorFilters, curatorFilterDefaults);
+      renderRoute();
+      document.querySelector('#curatorRouteLayer [data-curator-directory-filter="q"]')?.focus();
+      return;
+    }
     const stylePill = event.target.closest("[data-curator-profile-style]");
     if (stylePill) {
       event.preventDefault();
