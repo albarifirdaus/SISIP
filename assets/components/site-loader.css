@@ -18,7 +18,7 @@
   display: grid;
   place-items: center;
   overflow: hidden;
-  background: #e8e8e8;
+  background: #f1ebdd;
   opacity: 1;
   visibility: visible;
   transition: opacity 320ms cubic-bezier(.4, 0, .2, 1), visibility 0s linear 320ms;

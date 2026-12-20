@@ -1,36 +1,36 @@
-.curator-application-status,.curator-review-note{display:grid;gap:.4rem;margin:1rem 0;padding:1rem 1.1rem;border:1px solid rgba(17,17,17,.085);border-radius:14px;background:#fafaf9}
+.curator-application-status,.curator-review-note{display:grid;gap:.4rem;margin:1rem 0;padding:1rem 1.1rem;border:1px solid rgba(21, 21, 21,.085);border-radius:14px;background:#f1ebdd}
 .curator-application-status strong{font-size:.98rem;font-weight:650}
-.curator-application-status span{font:550 .74rem/1.3 var(--sans,"Inter",sans-serif);color:#71717a}
-.curator-application-status p,.curator-review-note p{margin:0;font-size:.84rem;line-height:1.55;color:#3f3f46}
-.curator-review-note{border-color:#fde68a;background:#fffbeb}
+.curator-application-status span{font:550 .74rem/1.3 var(--sans,"Inter",sans-serif);color:#8b8d8f}
+.curator-application-status p,.curator-review-note p{margin:0;font-size:.84rem;line-height:1.55;color:#3f4143}
+.curator-review-note{border-color:#cbb89d;background:#f1ebdd}
 .curator-onboard-copy a,.curator-file-note a{color:inherit;text-decoration:underline;text-underline-offset:3px}
-.curator-trust-badge{display:inline-flex;width:max-content;margin-top:.25rem;padding:.24rem .62rem;border:1px solid #fde68a;border-radius:999px;color:#92600a;background:#fffbeb;font:600 .68rem/1 var(--sans,"Inter",sans-serif)}
-.curator-trust-badge.is-editorial{color:#ffffff;border-color:#141414;background:#141414}
+.curator-trust-badge{display:inline-flex;width:max-content;margin-top:.25rem;padding:.24rem .62rem;border:1px solid #cbb89d;border-radius:999px;color:#704b38;background:#f1ebdd;font:600 .68rem/1 var(--sans,"Inter",sans-serif)}
+.curator-trust-badge.is-editorial{color:#f7f7f2;border-color:#1d2942;background:#1d2942}
 .member-notification-section{margin-top:1rem}
 .member-notification-head{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem}
 .member-notification-head h3{margin:0 0 .2rem;font-size:1rem;font-weight:650}
-.member-notification-head p{margin:0;color:#71717a;font-size:.82rem}
+.member-notification-head p{margin:0;color:#8b8d8f;font-size:.82rem}
 .member-notification-list{display:grid;gap:.55rem;margin-top:.9rem}
-.member-notification{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.9rem 1rem;border:1px solid rgba(17,17,17,.085);border-radius:14px;background:#ffffff}
-.member-notification.is-unread{border-color:rgba(17,17,17,.18);box-shadow:inset 3px 0 0 #fbbf24}
+.member-notification{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.9rem 1rem;border:1px solid rgba(21, 21, 21,.085);border-radius:14px;background:#f7f7f2}
+.member-notification.is-unread{border-color:rgba(21, 21, 21,.18);box-shadow:inset 3px 0 0 #b89a52}
 .member-notification h4{margin:.15rem 0 .25rem;font-size:.9rem;font-weight:650}
-.member-notification p{margin:0;font-size:.82rem;line-height:1.5;color:#52525b}
-.curator-application-card{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(260px,.7fr);gap:1rem;padding:1.1rem;border:1px solid rgba(17,17,17,.085);border-radius:16px;background:#ffffff}
+.member-notification p{margin:0;font-size:.82rem;line-height:1.5;color:#3f4143}
+.curator-application-card{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(260px,.7fr);gap:1rem;padding:1.1rem;border:1px solid rgba(21, 21, 21,.085);border-radius:16px;background:#f7f7f2}
 .curator-application-summary h4{margin:.15rem 0 .5rem;font-size:1.15rem;font-weight:650}
-.curator-application-summary p{font-size:.86rem;line-height:1.55;color:#3f3f46}
-.curator-application-summary blockquote{margin:.85rem 0 0;padding:.8rem 1rem;border-left:3px solid #141414;border-radius:0 10px 10px 0;background:#fafaf9;font-size:.86rem;line-height:1.55}
+.curator-application-summary p{font-size:.86rem;line-height:1.55;color:#3f4143}
+.curator-application-summary blockquote{margin:.85rem 0 0;padding:.8rem 1rem;border-left:3px solid #1d2942;border-radius:0 10px 10px 0;background:#f1ebdd;font-size:.86rem;line-height:1.55}
 .curator-application-tags{display:flex;flex-wrap:wrap;gap:.35rem}
-.curator-application-tags span{padding:.26rem .65rem;border:1px solid #e4e4e7;border-radius:999px;background:#fafafa;color:#3f3f46;font:550 .72rem/1 var(--sans,"Inter",sans-serif)}
-.curator-application-links a{color:#111111;text-underline-offset:3px}
+.curator-application-tags span{padding:.26rem .65rem;border:1px solid #cbb89d;border-radius:999px;background:#f1ebdd;color:#3f4143;font:550 .72rem/1 var(--sans,"Inter",sans-serif)}
+.curator-application-links a{color:#151515;text-underline-offset:3px}
 .curator-application-review{display:grid;align-content:start;gap:.7rem}
-.curator-application-review label{display:grid;gap:.3rem;font:600 .74rem/1.2 var(--sans,"Inter",sans-serif);color:#3f3f46}
-.curator-application-review input,.curator-application-review select,.curator-application-review textarea,.curator-admin-actions select{width:100%;min-height:42px;padding:.55rem .8rem;border:1px solid #e4e4e7;border-radius:10px;background:#fafafa;color:#111111;font:inherit;font-size:.84rem}
+.curator-application-review label{display:grid;gap:.3rem;font:600 .74rem/1.2 var(--sans,"Inter",sans-serif);color:#3f4143}
+.curator-application-review input,.curator-application-review select,.curator-application-review textarea,.curator-admin-actions select{width:100%;min-height:42px;padding:.55rem .8rem;border:1px solid #cbb89d;border-radius:10px;background:#f1ebdd;color:#151515;font:inherit;font-size:.84rem}
 .curator-application-review textarea{min-height:88px;resize:vertical}
 .curator-admin-actions{flex-wrap:wrap}
 .curator-admin-actions label{display:grid;gap:.25rem}
 .curator-admin-actions select{min-width:118px}
 .icon-button.has-unread{position:relative}
-.icon-button.has-unread::after{position:absolute;top:5px;right:5px;width:7px;height:7px;border:1.5px solid #ffffff;border-radius:50%;background:#fbbf24;content:""}
+.icon-button.has-unread::after{position:absolute;top:5px;right:5px;width:7px;height:7px;border:1.5px solid #f7f7f2;border-radius:50%;background:#b89a52;content:""}
 @media(max-width:720px){
   .curator-application-card{grid-template-columns:1fr}
   .member-notification,.member-notification-head{align-items:flex-start;flex-direction:column}
