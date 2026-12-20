@@ -1616,15 +1616,34 @@
           closeContentDialogs(els.lookModal);
           const itemsHtml = entry.items.map((item)=>{
             if (!item?.productId) {
+              const categoryLabel = PRODUCT_CATEGORIES[String(item.category||"").toLowerCase()] || item.category || "";
+              const colorText = item.colorLabel || item.variantName || "";
+              const metaParts = [categoryLabel, colorText].filter(Boolean).map((part)=>`<span>${esc(part)}</span>`).join('<span class="look-item-dot" aria-hidden="true">·</span>');
               const itemAction=item.affiliateUrl?marketplaceDestinationsMarkup(item,{contextLook:entry.id,reportType:"curator_link",className:"marketplace-destination"}):`<span class="item-link" aria-disabled="true">Link nonaktif</span>`;
-              return `<li class="look-item"><div class="look-item-art look-item-placeholder" aria-hidden="true"><span>${esc(item.category||"Item")}</span></div><div class="look-item-copy"><p class="look-item-title">${esc(item.name||"Item pilihan")}</p><div class="look-item-info"><span>${esc(item.colorLabel||item.variantName||"Warna pilihan")}</span></div><p class="look-item-price">${Number(item.price)>0?money(item.price):"Cek harga di toko"}</p></div><div class="look-item-actions">${itemAction}</div></li>`;
+              return `<li class="look-item look-item--reference"><div class="look-item-copy"><div class="look-item-primary"><p class="look-item-title">${esc(item.name||"Item pilihan")}</p>${metaParts?`<div class="look-item-info">${metaParts}</div>`:""}</div><p class="look-item-price">${Number(item.price)>0?money(item.price):"Cek harga di toko"}</p></div><div class="look-item-actions">${itemAction}</div></li>`;
             }
             const productItem=getProduct(item.productId); if (!productItem) return "";
             const variant=getVariant(productItem,item.variantName);
-            return `<li class="look-item"><button class="look-item-art product-card-open" type="button" data-open-product="${esc(productItem.id)}" aria-label="Buka detail ${esc(productItem.name)}">${productArt(productItem,variant,true)}</button><div class="look-item-copy"><button class="look-item-title" type="button" data-open-product="${esc(productItem.id)}">${esc(productItem.name)}</button><div class="look-item-info"><span class="swatch" style="--swatch:${esc(variant?.hex||"#ccc")}"></span><span>${esc(variant?.name||"Warna pilihan")}</span></div><p class="look-item-price">${Number(productItem.price)>0?money(productItem.price):"Cek harga di toko"}</p></div><div class="look-item-actions">${marketplaceDestinationsMarkup(productItem,{contextLook:entry.id,reportType:"product_link",className:"marketplace-destination"})}</div></li>`;
+            const categoryLabel = PRODUCT_CATEGORIES[String(productItem.category||"").toLowerCase()] || "";
+            return `<li class="look-item look-item--library"><button class="look-item-art product-card-open" type="button" data-open-product="${esc(productItem.id)}" aria-label="Buka detail ${esc(productItem.name)}">${productArt(productItem,variant,true)}</button><div class="look-item-copy"><div class="look-item-primary"><button class="look-item-title" type="button" data-open-product="${esc(productItem.id)}">${esc(productItem.name)}</button><div class="look-item-info"><span class="swatch" style="--swatch:${esc(variant?.hex||"#ccc")}"></span><span>${esc(variant?.name||"Warna pilihan")}</span>${categoryLabel?`<span class="look-item-dot" aria-hidden="true">·</span><span>${esc(categoryLabel)}</span>`:""}</div></div><p class="look-item-price">${Number(productItem.price)>0?money(productItem.price):"Cek harga di toko"}</p></div><div class="look-item-actions">${marketplaceDestinationsMarkup(productItem,{contextLook:entry.id,reportType:"product_link",className:"marketplace-destination"})}</div></li>`;
           }).join("");
-          const curatorLine = ""; // Attribution is already shown above the title.
-          els.lookDetail.innerHTML = `<div class="look-detail"><div class="detail-visual">${lookVisual(entry,true)}</div><div class="detail-content"><div class="detail-heading"><p class="eyebrow" style="color:var(--clay)">${esc(lookAttribution(entry))} / ${esc(entry.gender)}</p><h2>${esc(entry.title)}</h2>${curatorLine}${curatorMetricsMarkup(entry)}<div class="look-card-tags">${entry.styles.map((style)=>`<span class="tag">${esc(style)}</span>`).join("")}<span class="tag">${entry.items.length} item</span></div>${entry.excerpt ? `<p class="detail-description">${esc(entry.excerpt)}</p>` : ""}</div><div class="detail-actions">${lookLikeButton(entry)}${memberRetention.saveButton("look",entry.id)}<button class="button-outline icon-action" type="button" data-share-look="${esc(entry.id)}" aria-label="Bagikan look ${esc(entry.title)}" title="Bagikan look">${SHARE_ICON}</button></div><ol class="item-list" style="list-style:none;padding:0;margin:0">${itemsHtml}</ol><p class="price-note">Harga referensi saat kurasi. Warna, stok, dan harga akhir dapat berubah di marketplace.</p></div></div>`;
+          const totalEstimate = entry.items.reduce((sum, item) => {
+            const direct = Number(item?.price || 0);
+            if (direct > 0) return sum + direct;
+            const linked = item?.productId ? getProduct(item.productId) : null;
+            return sum + (Number(linked?.price || 0) > 0 ? Number(linked.price) : 0);
+          }, 0);
+          const attributionText = lookAttribution(entry).replace(/^CURATED BY\s+/i, "").replace(/^BY\s+/i, "");
+          const metricPills = [];
+          if (entry?.publisherType === "curator" || entry?.curator?.handle) {
+            if (entry.curator?.heightCm !== null && entry.curator?.heightCm !== undefined) metricPills.push(`${entry.curator.heightCm} cm`);
+            if (entry.curator?.weightKg !== null && entry.curator?.weightKg !== undefined) metricPills.push(`${entry.curator.weightKg} kg`);
+          }
+          const metaTagsHtml = [
+            ...entry.styles.map((style)=>`<span class="tag">${esc(style)}</span>`),
+            ...metricPills.map((metric)=>`<span class="tag tag--metric">${esc(metric)}</span>`)
+          ].join("");
+          els.lookDetail.innerHTML = `<div class="look-detail"><div class="detail-visual">${lookVisual(entry,true)}</div><div class="detail-content"><div class="detail-heading"><div class="detail-head-top"><div class="detail-title-group"><p class="eyebrow">${esc(attributionText)} · ${esc(entry.gender)}</p><h2>${esc(entry.title)}</h2></div><div class="detail-actions">${lookLikeButton(entry,true)}${memberRetention.saveButton("look",entry.id)}<button class="button-outline icon-action" type="button" data-share-look="${esc(entry.id)}" aria-label="Bagikan look ${esc(entry.title)}" title="Bagikan look">${SHARE_ICON}</button></div></div>${metaTagsHtml ? `<div class="look-card-tags detail-meta-tags">${metaTagsHtml}</div>` : ""}${entry.excerpt ? `<p class="detail-description">${esc(entry.excerpt)}</p>` : ""}</div><div class="detail-items-head"><span>Item dalam look (${entry.items.length})</span>${totalEstimate > 0 ? `<strong>${esc(money(totalEstimate))}</strong>` : ""}</div><ol class="item-list" style="list-style:none;padding:0;margin:0">${itemsHtml}</ol><p class="price-note">Harga referensi saat kurasi. Warna, stok, dan harga akhir dapat berubah di marketplace.</p></div></div>`;
           if (!els.lookModal.open) els.lookModal.showModal();
         }
         async function openProduct(id, { navigate = true, variantId = "", replace = false } = {}) {
