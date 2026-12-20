@@ -618,17 +618,16 @@
     return `<article class="curator-look-card image-frame--${aspect}">
       <div class="curator-look-media">
         ${cover ? `<img ${window.COMOOTDImageOptimizer?.attributes(cover)||''} src="${esc(cover)}" alt="${esc(look.coverAlt || look.title)}" loading="lazy" />` : `<div class="curator-look-media-fallback" aria-hidden="true">${esc(initials(look.title))}</div>`}
-        <button class="curator-icon-button curator-look-like-fab" type="button" data-toggle-curator-like="${esc(look.id)}" aria-pressed="${liked ? "true" : "false"}" aria-label="${liked ? "Batalkan suka" : "Sukai"} ${esc(look.title)}" title="${liked ? "Disukai" : "Sukai look"}">${HEART_ICON}</button>
       </div>
       <div class="curator-look-body">
-        <div class="curator-look-row-top">
-          <h3 class="curator-look-card-title">${esc(look.title)}</h3>
-          <span class="curator-look-likes" aria-label="${look.popularity} likes" title="${look.popularity} likes">${HEART_MINI_ICON}<span data-curator-look-like-count="${esc(look.id)}">${compactCount(look.popularity)}</span></span>
-        </div>
+        <h3 class="curator-look-card-title">${esc(look.title)}</h3>
         <p class="curator-look-card-meta">${esc(subtitle)}</p>
         <div class="curator-look-price-row">
-          ${priceLabel ? `<strong class="curator-look-price">${esc(priceLabel)}</strong>` : ""}
-          <span class="curator-look-item-count">${itemCount ? `${itemCount} item` : esc(look.gender)}</span>
+          <div class="curator-look-price-meta">
+            ${priceLabel ? `<strong class="curator-look-price">${esc(priceLabel)}</strong>` : ""}
+            <span class="curator-look-item-count">${itemCount ? `${itemCount} item` : esc(look.gender)}</span>
+          </div>
+          <button class="curator-icon-button curator-look-like-inline" type="button" data-toggle-curator-like="${esc(look.id)}" aria-pressed="${liked ? "true" : "false"}" aria-label="${liked ? "Batalkan suka" : "Sukai"} ${esc(look.title)}" title="${liked ? "Disukai" : "Sukai look"}">${HEART_ICON}<span data-curator-look-like-count="${esc(look.id)}">${compactCount(look.popularity)}</span></button>
         </div>
       </div>
       <a class="curator-look-open" href="/looks/${encodeURIComponent(look.slug)}" data-curator-open-look="${esc(look.id)}" aria-label="Buka ${esc(look.title)}"><span>Lihat look</span></a>
