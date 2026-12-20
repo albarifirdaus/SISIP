@@ -647,7 +647,7 @@
   background: #d8dadd;
 }
 .curator-look-card.image-frame--square .curator-look-media {
-  aspect-ratio: 1 / 1;
+  aspect-ratio: 3 / 4;
 }
 .curator-look-media img {
   display: block;

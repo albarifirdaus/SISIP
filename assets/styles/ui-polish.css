@@ -58,44 +58,69 @@ dialog[open] :is(.modal-shell,.detail-content,.curator-studio-main) { overscroll
   box-shadow: 0 2px 10px rgba(17, 17, 17, .12);
 }
 .look-detail {
-  grid-template-columns: minmax(0, .96fr) minmax(380px, 1.04fr);
+  display: grid;
+  grid-template-columns: minmax(320px, .9fr) minmax(380px, 1.1fr);
+  grid-template-rows: auto auto minmax(0, 1fr);
+  grid-template-areas:
+    "visual info"
+    "visual actions"
+    "visual items";
+  height: 100%;
+  background: #ffffff;
 }
 .look-detail .detail-visual {
+  grid-area: visual;
   width: 100%;
   height: 100%;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   aspect-ratio: auto;
   align-self: stretch;
   border-radius: 0;
-  background: #d8dadd;
+  background: #e8e8e8;
 }
-.look-detail .detail-visual .look-uploaded-image,
-.look-detail .detail-visual .look-media-collage__primary,
-.look-detail .detail-visual .look-media-collage__support img {
-  object-fit: cover;
-  object-position: center 8%;
-  background: #d8dadd;
-}
-.look-detail .detail-content {
+.look-detail .detail-visual .look-media-collage {
+  width: 100%;
+  height: 100%;
   display: flex;
   flex-direction: column;
-  padding: 1.45rem 1.75rem 1.5rem;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: transparent;
 }
-.look-detail .detail-heading {
-  padding-right: 0;
+.look-detail .detail-visual .look-uploaded-image,
+.look-detail .detail-visual .look-media-collage__primary {
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  object-position: center;
+  border-radius: 12px;
+  background: transparent;
 }
-.look-detail .detail-head-top {
+.look-detail .detail-visual .look-media-collage__support {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: .75rem;
-  padding-right: 42px;
+  gap: 6px;
+  width: 100%;
+  justify-content: center;
 }
-.look-detail .detail-title-group {
+.look-detail .detail-visual .look-media-collage__support img {
+  width: 72px;
+  height: 96px;
+  object-fit: contain;
+  border-radius: 8px;
+  background: #ffffff;
+}
+.look-detail .detail-info {
+  grid-area: info;
   min-width: 0;
-  flex: 1 1 auto;
+  padding: 1.5rem 3.5rem 0 1.75rem;
 }
-.look-detail .detail-heading .eyebrow {
-  margin: 0 0 .2rem;
+.look-detail .detail-info .eyebrow {
+  margin: 0 0 .25rem;
   color: #6b7280 !important;
   font-family: var(--sans, 'Inter', sans-serif);
   font-size: 12px;
@@ -105,7 +130,7 @@ dialog[open] :is(.modal-shell,.detail-content,.curator-studio-main) { overscroll
   text-transform: none;
   overflow-wrap: anywhere;
 }
-.look-detail .detail-heading h2 {
+.look-detail .detail-info h2 {
   margin: 0;
   font-family: var(--sans, 'Inter', sans-serif);
   font-size: clamp(1.22rem, 2vw, 1.55rem);
@@ -117,12 +142,21 @@ dialog[open] :is(.modal-shell,.detail-content,.curator-studio-main) { overscroll
   overflow-wrap: anywhere;
 }
 .look-detail .detail-actions {
-  display: inline-flex;
+  grid-area: actions;
+  display: flex;
   align-items: center;
+  justify-content: flex-start;
   flex-wrap: nowrap;
-  flex: 0 0 auto;
   gap: 6px;
   margin: 0;
+  padding: .75rem 1.75rem 0;
+}
+.look-detail .detail-items-section {
+  grid-area: items;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  padding: .25rem 1.75rem 1.5rem;
 }
 .look-detail .detail-actions > button {
   position: static;
@@ -391,23 +425,56 @@ dialog[open] :is(.modal-shell,.detail-content,.curator-studio-main) { overscroll
     overflow: auto;
   }
   .look-detail {
-    grid-template-columns: 1fr;
+    height: auto;
+    grid-template-columns: minmax(138px, 44%) minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    grid-template-areas:
+      "visual info"
+      "actions actions"
+      "items items";
+    column-gap: 14px;
+    row-gap: 12px;
+    padding: 16px 14px 28px;
   }
   .look-detail .detail-visual {
-    height: clamp(250px, 42dvh, 380px);
-    aspect-ratio: auto;
+    height: auto;
+    padding: 0;
+    border-radius: 14px;
+    background: #e8e8e8;
+    align-self: start;
+    overflow: hidden;
   }
   .look-detail .detail-visual .look-art,
-  .look-detail .detail-visual .look-uploaded-image,
   .look-detail .detail-visual .look-media-collage {
-    height: 100%;
+    height: auto;
     aspect-ratio: auto;
   }
-  .look-detail .detail-content {
-    padding: 1rem 1rem 1.5rem;
+  .look-detail .detail-visual .look-uploaded-image,
+  .look-detail .detail-visual .look-media-collage__primary {
+    width: 100%;
+    height: auto;
+    max-height: 290px;
+    object-fit: contain;
+    border-radius: 14px;
+    display: block;
   }
-  .look-detail .detail-head-top {
-    padding-right: 0;
+  .look-detail .detail-info {
+    padding: 2px 38px 0 0;
+    align-self: start;
+  }
+  .look-detail .detail-info h2 {
+    font-size: 1.18rem;
+  }
+  .look-detail .detail-actions {
+    padding: 0;
+    justify-content: flex-start;
+  }
+  .look-detail .detail-items-section {
+    padding: 0;
+    overflow: visible;
+  }
+  .look-detail .detail-items-head {
+    margin-top: .25rem;
   }
   .look-detail .look-item-copy {
     flex-direction: column;

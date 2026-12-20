@@ -1104,7 +1104,7 @@
       const avatarInput = dialog.querySelector("#curatorAvatarInput");
       bindImageCropper(avatarInput, { defaultAspect:"square", lockedAspect:"square", label:"foto profil" });
       [...dialog.querySelectorAll("[data-curator-gallery-input]")].forEach((input, index) => {
-        bindImageCropper(input, { defaultAspect:"portrait", label:index === 0 ? "foto cover look" : `foto look ${index + 1}` });
+        bindImageCropper(input, { defaultAspect:"portrait", allowedAspects:["portrait"], label:index === 0 ? "foto cover look" : `foto look ${index + 1}` });
       });
       const form = dialog.querySelector("[data-curator-look-form]");
       if (form) {

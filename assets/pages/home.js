@@ -1710,7 +1710,7 @@
             ...entry.styles.map((style)=>`<span class="tag">${esc(style)}</span>`),
             ...metricPills.map((metric)=>`<span class="tag tag--metric">${esc(metric)}</span>`)
           ].join("");
-          els.lookDetail.innerHTML = `<div class="look-detail"><div class="detail-visual">${lookVisual(entry,true)}</div><div class="detail-content"><div class="detail-heading"><div class="detail-head-top"><div class="detail-title-group"><p class="eyebrow">${esc(attributionText)} · ${esc(entry.gender)}</p><h2>${esc(entry.title)}</h2></div><div class="detail-actions">${lookLikeButton(entry,true)}${memberRetention.saveButton("look",entry.id)}<button class="button-outline icon-action" type="button" data-share-look="${esc(entry.id)}" aria-label="Bagikan look ${esc(entry.title)}" title="Bagikan look">${SHARE_ICON}</button></div></div>${metaTagsHtml ? `<div class="look-card-tags detail-meta-tags">${metaTagsHtml}</div>` : ""}${entry.excerpt ? `<p class="detail-description">${esc(entry.excerpt)}</p>` : ""}</div><div class="detail-items-head"><span>Item dalam look (${entry.items.length})</span>${totalEstimate > 0 ? `<strong>${esc(money(totalEstimate))}</strong>` : ""}</div><ol class="item-list" style="list-style:none;padding:0;margin:0">${itemsHtml}</ol><p class="price-note">Harga referensi saat kurasi. Warna, stok, dan harga akhir dapat berubah di marketplace.</p></div></div>`;
+          els.lookDetail.innerHTML = `<div class="look-detail"><div class="detail-visual">${lookVisual(entry,true)}</div><div class="detail-info"><p class="eyebrow">${esc(attributionText)} · ${esc(entry.gender)}</p><h2>${esc(entry.title)}</h2>${metaTagsHtml ? `<div class="look-card-tags detail-meta-tags">${metaTagsHtml}</div>` : ""}${entry.excerpt ? `<p class="detail-description">${esc(entry.excerpt)}</p>` : ""}</div><div class="detail-actions">${lookLikeButton(entry,true)}${memberRetention.saveButton("look",entry.id)}<button class="button-outline icon-action" type="button" data-share-look="${esc(entry.id)}" aria-label="Bagikan look ${esc(entry.title)}" title="Bagikan look">${SHARE_ICON}</button></div><div class="detail-items-section"><div class="detail-items-head"><span>Item dalam look (${entry.items.length})</span>${totalEstimate > 0 ? `<strong>${esc(money(totalEstimate))}</strong>` : ""}</div><ol class="item-list" style="list-style:none;padding:0;margin:0">${itemsHtml}</ol><p class="price-note">Harga referensi saat kurasi. Warna, stok, dan harga akhir dapat berubah di marketplace.</p></div></div>`;
           if (!els.lookModal.open) els.lookModal.showModal();
         }
         async function openProduct(id, { navigate = true, variantId = "", replace = false } = {}) {
@@ -2206,9 +2206,9 @@
         }
         function setupImageCropperInputs() {
           const inputs = [
-            [document.getElementById("lookCoverInput"), { defaultAspect:"portrait", label:"foto cover look" }],
-            [document.getElementById("lookMedia2Input"), { defaultAspect:"portrait", label:"foto look kedua" }],
-            [document.getElementById("lookMedia3Input"), { defaultAspect:"portrait", label:"foto look ketiga" }],
+            [document.getElementById("lookCoverInput"), { defaultAspect:"portrait", allowedAspects:["portrait"], label:"foto cover look" }],
+            [document.getElementById("lookMedia2Input"), { defaultAspect:"portrait", allowedAspects:["portrait"], label:"foto look kedua" }],
+            [document.getElementById("lookMedia3Input"), { defaultAspect:"portrait", allowedAspects:["portrait"], label:"foto look ketiga" }],
             [document.getElementById("journalCoverInput"), { defaultAspect:"portrait", label:"foto cover artikel" }],
             [document.getElementById("productImageInput"), { defaultAspect:"square", allowedAspects:["square"], label:"foto produk" }]
           ];
