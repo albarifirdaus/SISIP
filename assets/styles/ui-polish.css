@@ -2230,6 +2230,9 @@ dialog::backdrop,
   cursor: pointer;
   transition: border-color .16s ease, background .16s ease;
 }
+.curator-upload-dropzone[hidden] {
+  display: none !important;
+}
 .curator-upload-dropzone:hover {
   border-color: #111111;
   background: #f9fafb;

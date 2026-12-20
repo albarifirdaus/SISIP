@@ -212,6 +212,9 @@
   }
 
   function setStatus(state, message, kind) {
+    if (!state || !state.meta || !state.status) {
+      return;
+    }
     state.meta.hidden = false;
     state.meta.dataset.state = kind || "info";
     state.status.textContent = message || "";
@@ -282,6 +285,9 @@
   }
 
   function notify(state, type, detail) {
+    if (!state || !state.input) {
+      return;
+    }
     var payload = Object.assign(
       {
         input: state.input,
@@ -438,7 +444,7 @@
   }
 
   function createDialog(session) {
-    var label = String(session.state.options.label || "foto");
+    var label = String((session.state && session.state.options && session.state.options.label) || "foto");
     var overlay = element("div", "ci-cropper-overlay");
     var dialog = element("section", "ci-cropper-dialog");
     var titleId = "ci-cropper-title-" + String(Date.now()) + "-" + String(Math.round(Math.random() * 100000));
@@ -1014,7 +1020,7 @@
     var label = String(settings.label || "foto").trim();
     return new Promise(function (resolve, reject) {
       if (!file) { resolve(null); return; }
-      if (!/^image\/(jpeg|png|webp)$/i.test(file.type || "")) {
+      if (!/^image\/(jpe?g|png|webp)$/i.test(file.type || "") && !/\.(jpe?g|png|webp)$/i.test(file.name || "")) {
         reject(new Error("Gunakan foto JPG, PNG, atau WebP."));
         return;
       }
@@ -1033,6 +1039,7 @@
           ensureStyles();
           var fakeState = {
             input: null,
+            options: { label: label },
             label: label,
             aspect: aspect,
             allowedAspects: [aspect],
@@ -1059,8 +1066,8 @@
           session.loading.hidden = true;
           window.requestAnimationFrame(function () { syncCanvas(session, false); });
         })
-        .catch(function () {
-          reject(new Error("Foto tidak dapat dibaca. Coba file JPG, PNG, atau WebP lain."));
+        .catch(function (err) {
+          reject(new Error((err && err.message) || "Foto tidak dapat dibaca. Coba file JPG, PNG, atau WebP lain."));
         });
     });
   }
