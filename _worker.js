@@ -896,27 +896,38 @@ async function findHomepageHeroLook(env) {
   const cache = globalThis.caches?.default;
   let cacheKey = null;
   try {
-    cacheKey = new Request(canonicalUrl(env, "/__comootd_home_hero_v1"));
+    cacheKey = new Request(canonicalUrl(env, "/__comootd_home_hero_v2"));
     if (cache) {
       const hit = await cache.match(cacheKey);
       if (hit) return await hit.json();
     }
   } catch { cacheKey = null; }
   try {
-    const endpoint = new URL("/rest/v1/looks", String(env.SUPABASE_URL || ""));
-    endpoint.searchParams.set("select", "id,title,gender_target,style_tags,cover_image_path,cover_alt_text");
-    endpoint.searchParams.set("status", "eq.published");
-    endpoint.searchParams.set("cover_image_path", "not.is.null");
-    endpoint.searchParams.set("order", "published_at.desc");
-    endpoint.searchParams.set("limit", "1");
     const key = String(env.SUPABASE_PUBLISHABLE_KEY || "");
-    const response = await fetch(endpoint, {
-      headers: { apikey: key, Authorization: `Bearer ${key}`, Accept: "application/json" },
-      signal: typeof AbortSignal !== "undefined" && AbortSignal.timeout ? AbortSignal.timeout(1200) : undefined
-    });
-    if (!response.ok) return null;
-    const rows = await response.json();
-    const row = Array.isArray(rows) ? rows[0] : null;
+    const headers = { apikey: key, Authorization: `Bearer ${key}`, Accept: "application/json" };
+    const signal = typeof AbortSignal !== "undefined" && AbortSignal.timeout ? AbortSignal.timeout(1200) : undefined;
+    const looksUrl = new URL("/rest/v1/looks", String(env.SUPABASE_URL || ""));
+    looksUrl.searchParams.set("select", "id,title,gender_target,style_tags,cover_image_path,cover_alt_text,creator_id,look_curation_items(id)");
+    looksUrl.searchParams.set("status", "eq.published");
+    looksUrl.searchParams.set("cover_image_path", "not.is.null");
+    looksUrl.searchParams.set("order", "published_at.desc");
+    looksUrl.searchParams.set("limit", "10");
+    const curatorsUrl = new URL("/rest/v1/curator_profiles", String(env.SUPABASE_URL || ""));
+    curatorsUrl.searchParams.set("select", "user_id");
+    curatorsUrl.searchParams.set("is_active", "eq.true");
+    curatorsUrl.searchParams.set("limit", "100");
+    const [looksRes, curatorsRes] = await Promise.all([
+      fetch(looksUrl, { headers, signal }),
+      fetch(curatorsUrl, { headers, signal })
+    ]);
+    if (!looksRes.ok) return null;
+    const rows = await looksRes.json();
+    const curatorRows = curatorsRes.ok ? await curatorsRes.json() : [];
+    const activeCuratorIds = new Set((Array.isArray(curatorRows) ? curatorRows : []).map((c) => c.user_id));
+    const visibleRows = (Array.isArray(rows) ? rows : []).filter(
+      (r) => !(r.look_curation_items || []).length || activeCuratorIds.has(r.creator_id)
+    );
+    const row = visibleRows[0] || null;
     const image = row ? storageImageUrl(env, row.cover_image_path) : "";
     const result = row && image ? {
       id: String(row.id || ""),
@@ -929,7 +940,7 @@ async function findHomepageHeroLook(env) {
     if (cache && cacheKey && result) {
       try {
         await cache.put(cacheKey, new Response(JSON.stringify(result), {
-          headers: { "content-type": "application/json", "cache-control": "public, max-age=60, s-maxage=120" }
+          headers: { "content-type": "application/json", "cache-control": "public, max-age=300, s-maxage=600" }
         }));
       } catch { /* ignore cache put failure */ }
     }

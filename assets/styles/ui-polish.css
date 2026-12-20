@@ -2170,6 +2170,19 @@ body.request-route-open { overflow: hidden; }
 #studioDrawer:not(.is-open) {
   content-visibility: hidden !important;
 }
+.skip-link {
+  position: fixed;
+  z-index: 1000;
+  top: .75rem;
+  left: .75rem;
+  padding: .65rem 1.1rem;
+  color: #ffffff;
+  background: #111111;
+  border-radius: 999px;
+  font: 600 .78rem/1 var(--sans);
+  transform: translateY(-160%);
+}
+.skip-link:focus { transform: translateY(0); }
 .home-favorites-section,
 #curatorsMount,
 .home-vibe-section,
