@@ -1635,24 +1635,21 @@
   }
 
   function normalizeCuratorReferenceItems(value) {
-    if (!Array.isArray(value) || value.length < 2 || value.length > 5) {
-      throw new Error("Satu look Curator harus memiliki 2–5 item.");
+    if (!Array.isArray(value) || value.length < 1 || value.length > 5) {
+      throw new Error("Satu look Curator harus memiliki 1–5 item.");
     }
     const duplicateKeys = new Set();
     return value.map((raw, index) => {
       const category = String(raw?.category || "other").trim().toLowerCase();
       if (!curatorReferenceCategories.has(category)) throw new Error(`Kategori item ke-${index + 1} belum valid.`);
       const name = normalizeUserText(raw?.name, `Nama item ke-${index + 1}`, { required: true, min: 1, max: 160 });
-      const colorLabel = normalizeUserText(raw?.colorLabel ?? raw?.color_label, `Warna item ke-${index + 1}`, { max: 80 });
       const affiliatePlatform = String(raw?.affiliatePlatform ?? raw?.affiliate_platform ?? "").trim().toLowerCase();
       const affiliate = normalizeAffiliateLink(raw?.affiliateUrl ?? raw?.affiliate_url ?? raw?.url, affiliatePlatform);
       const marketplaceLinks = normalizeMarketplaceLinks(raw?.marketplaceLinks ?? raw?.marketplace_links, { marketplace:affiliate.marketplace, url:affiliate.url });
-      const price = Number(raw?.price ?? raw?.priceIdr ?? raw?.price_idr);
-      if (!Number.isSafeInteger(price) || price <= 0) throw new Error(`Harga item ke-${index + 1} harus berupa angka IDR lebih dari nol.`);
       const key = `${name.toLowerCase()}|${affiliate.url}`;
       if (duplicateKeys.has(key)) throw new Error("Item yang sama tidak perlu ditambahkan dua kali.");
       duplicateKeys.add(key);
-      return { category, name, color_variant: colorLabel || null, price_idr: price, affiliate_url: affiliate.url, affiliate_platform: affiliate.marketplace, marketplaceLinks };
+      return { category, name, color_variant: null, price_idr: null, affiliate_url: affiliate.url, affiliate_platform: affiliate.marketplace, marketplaceLinks };
     });
   }
 
@@ -1951,11 +1948,13 @@
         p_items: normalized.items
       });
       if (error) throw error;
-      const { error: priceError } = await db.rpc("set_contributor_look_prices", {
-        p_look_id: id,
-        p_prices: normalized.items.map((item) => item.price_idr)
-      });
-      if (priceError) throw priceError;
+      if (normalized.items.every((item) => Number.isSafeInteger(item.price_idr) && item.price_idr > 0)) {
+        const { error: priceError } = await db.rpc("set_contributor_look_prices", {
+          p_look_id: id,
+          p_prices: normalized.items.map((item) => item.price_idr)
+        });
+        if (priceError) throw priceError;
+      }
       const { data:itemRows, error:itemRowsError } = await db.from("look_curation_items").select("id,position").eq("look_id", id).order("position", { ascending:true });
       if (itemRowsError) throw itemRowsError;
       if ((itemRows || []).length !== normalized.items.length) throw new Error("Link tujuan belum dapat dipasangkan ke semua item look.");
@@ -1997,8 +1996,16 @@
     if (!uuidPattern.test(lookId)) throw new Error("Look Curator belum valid.");
     const user = await getCurrentUser();
     if (!user) throw new Error("Masuk terlebih dahulu untuk menghapus look.");
-    const { error } = await getClient().rpc("archive_contributor_look", { p_look_id: lookId });
+    const { data, error } = await getClient().rpc("delete_contributor_look", { p_look_id: lookId });
     if (error) throw error;
+    const mediaPaths = Array.isArray(data?.media_paths) ? data.media_paths : [];
+    if (mediaPaths.length) {
+      await removeLookStoragePaths(mediaPaths, async (path) => {
+        const ownedPath = ownedCuratorPath(user.id, path);
+        if (ownedPath) await removeImages([ownedPath]);
+      });
+    }
+    return data;
   }
 
   async function setCuratorAccess({ userId, isActive, activeLookLimit, trustLevel = "emerging" }) {

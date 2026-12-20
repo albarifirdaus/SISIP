@@ -29,8 +29,13 @@
         const primary=media[0];
         const isHero = detail === "hero";
         const eagerAttrs = isHero ? ' fetchpriority="high" loading="eager" decoding="async"' : detail ? ' loading="eager" decoding="async"' : ' loading="lazy" decoding="async"';
-        const support=media.slice(1).map((entry)=>`<img ${detail?'':window.COMOOTDImageOptimizer?.attributes(entry.image)||''} src="${esc(entry.image)}" width="600" height="800" alt="${esc(entry.alt || `Foto look ${lookItem.title}`)}" loading="lazy" decoding="async" />`).join("");
-        return `<div class="look-media-collage" data-count="${media.length}"><img class="look-media-collage__primary" ${detail?'':window.COMOOTDImageOptimizer?.attributes(primary.image)||''} src="${esc(primary.image)}" width="600" height="800" alt="${esc(primary.alt || `Foto look ${lookItem.title}`)}"${eagerAttrs} />${support ? `<span class="look-media-collage__support">${support}</span>` : ""}</div>`;
+        if (detail === true && media.length > 1) {
+          const slides = media.map((entry, idx) => `<div class="look-carousel-slide${idx === 0 ? " is-active" : ""}"><img class="look-media-collage__primary" src="${esc(entry.image)}" width="600" height="800" alt="${esc(entry.alt || `Foto ${idx + 1} look ${lookItem.title}`)}" loading="${idx === 0 ? "eager" : "lazy"}" decoding="async" /></div>`).join("");
+          const dots = media.map((_, idx) => `<button type="button" class="look-carousel-dot${idx === 0 ? " is-active" : ""}" data-carousel-dot="${idx}" aria-label="Foto ${idx + 1}"></button>`).join("");
+          return `<div class="look-detail-carousel" data-look-carousel data-carousel-index="0"><div class="look-carousel-track">${slides}</div><button class="look-carousel-nav look-carousel-prev" type="button" data-carousel-move="-1" aria-label="Foto sebelumnya">‹</button><button class="look-carousel-nav look-carousel-next" type="button" data-carousel-move="1" aria-label="Foto berikutnya">›</button><span class="look-carousel-counter" data-carousel-counter>1 / ${media.length}</span><div class="look-carousel-dots">${dots}</div></div>`;
+        }
+        const multiBadge = !detail && media.length > 1 ? `<span class="look-multi-badge" aria-label="${media.length} foto">1/${media.length}</span>` : "";
+        return `<div class="look-media-collage" data-count="${media.length}"><img class="look-media-collage__primary" ${detail?'':window.COMOOTDImageOptimizer?.attributes(primary.image)||''} src="${esc(primary.image)}" width="600" height="800" alt="${esc(primary.alt || `Foto look ${lookItem.title}`)}"${eagerAttrs} />${multiBadge}</div>`;
       }
       const tone = TONES[lookItem.tone] || TONES.carbon;
       return `<div class="look-art ${lookItem.createdOrder % 2 === 0 ? "flip" : ""} ${tone.light ? "light" : ""}" style="--art-bg:${tone.bg};--art-accent:${tone.accent};--garment:${tone.garment};--bottom:${tone.bottom};--figure:${tone.figure};--skin:${tone.skin};--skin-dark:${tone.skinDark};--hair:${tone.hair};--art-label:${tone.label};">

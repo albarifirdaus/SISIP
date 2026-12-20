@@ -124,34 +124,35 @@
     var style = document.createElement("style");
     style.id = styleId;
     style.textContent = [
-      ".comootd-image-cropper-meta{display:inline-flex;align-items:center;gap:9px;margin-top:8px;color:#756e67;font:500 12px/1.35 system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;}",
+      ".comootd-image-cropper-meta{display:inline-flex;align-items:center;gap:9px;margin-top:8px;color:#4b5563;font:500 12px/1.35 var(--sans,system-ui,-apple-system,sans-serif);}",
       ".comootd-image-cropper-meta[hidden]{display:none!important;}",
-      ".comootd-image-cropper-meta[data-state='error']{color:#a5402a;}",
-      ".comootd-image-cropper-preview{display:block;width:36px;height:42px;object-fit:cover;background:#e7e1da;border:1px solid rgba(28,25,23,.13);}",
-      ".ci-cropper-overlay{position:fixed;z-index:2147483000;inset:0;display:grid;place-items:center;padding:12px;background:rgba(20,18,16,.68);}",
-      ".ci-cropper-dialog{box-sizing:border-box;width:min(100%,470px);max-height:calc(100dvh - 24px);overflow:auto;padding:20px;background:#f7f4ef;color:#1d1b19;box-shadow:0 18px 56px rgba(0,0,0,.38);font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;}",
-      ".ci-cropper-header{margin-bottom:15px;}",
-      ".ci-cropper-title{margin:0;color:#1d1b19;font-size:18px;line-height:1.2;font-weight:760;letter-spacing:-.025em;}",
-      ".ci-cropper-copy{margin:6px 0 0;color:#6e6760;font-size:13px;line-height:1.45;}",
-      ".ci-cropper-stage{position:relative;isolation:isolate;width:min(100%,350px);margin:0 auto;background:#e7e1da;overflow:hidden;touch-action:none;user-select:none;cursor:grab;}",
+      ".comootd-image-cropper-meta[data-state='error']{color:#b91c1c;}",
+      ".comootd-image-cropper-preview{display:block;width:36px;height:48px;object-fit:cover;background:#d8dadd;border:1px solid #d1d5db;border-radius:8px;}",
+      ".ci-cropper-overlay{position:fixed;z-index:2147483000;inset:0;display:grid;place-items:center;padding:12px;background:rgba(17,17,17,.58);backdrop-filter:none;-webkit-backdrop-filter:none;}",
+      ".ci-cropper-dialog{box-sizing:border-box;width:min(100%,440px);max-height:calc(100dvh - 24px);overflow:auto;padding:20px;background:#ffffff;color:#111111;border:1px solid #d1d5db;border-radius:20px;box-shadow:0 24px 64px rgba(17,17,17,.26);font-family:var(--sans,system-ui,-apple-system,sans-serif);}",
+      ".ci-cropper-header{margin-bottom:14px;}",
+      ".ci-cropper-title{margin:0;color:#111111;font-size:17px;line-height:1.25;font-weight:700;letter-spacing:-.02em;}",
+      ".ci-cropper-copy{margin:4px 0 0;color:#4b5563;font-size:12.5px;line-height:1.45;}",
+      ".ci-cropper-stage{position:relative;isolation:isolate;width:min(100%,320px);margin:0 auto;background:#e8e8e8;border:1px solid #d1d5db;border-radius:14px;overflow:hidden;touch-action:none;user-select:none;cursor:grab;}",
       ".ci-cropper-stage.is-dragging{cursor:grabbing;}",
       ".ci-cropper-canvas{display:block;width:100%;height:100%;outline:none;}",
-      ".ci-cropper-canvas:focus-visible{outline:2px solid #9c4e37;outline-offset:-4px;}",
-      ".ci-cropper-loading{position:absolute;inset:0;display:grid;place-items:center;background:rgba(247,244,239,.82);color:#625c56;font-size:13px;pointer-events:none;}",
-      ".ci-cropper-hint{margin:9px 0 0;color:#6e6760;font-size:12px;line-height:1.4;text-align:center;}",
-      ".ci-cropper-aspects{display:flex;gap:8px;margin-top:16px;}",
-      ".ci-cropper-aspect{flex:1;min-height:39px;padding:8px 10px;border:1px solid rgba(29,27,25,.18);border-radius:0;background:transparent;color:#39342f;font:650 12px/1.15 system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;cursor:pointer;}",
-      ".ci-cropper-aspect[aria-pressed='true']{border-color:#1d1b19;background:#1d1b19;color:#fff;}",
-      ".ci-cropper-controls{display:grid;gap:7px;margin-top:17px;}",
-      ".ci-cropper-control-label{display:flex;justify-content:space-between;gap:12px;color:#4a443e;font-size:12px;font-weight:650;}",
-      ".ci-cropper-range{width:100%;accent-color:#1d1b19;}",
-      ".ci-cropper-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:20px;}",
-      ".ci-cropper-button{min-height:42px;padding:0 15px;border:1px solid #1d1b19;border-radius:0;background:transparent;color:#1d1b19;font:700 12px/1 system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;cursor:pointer;}",
-      ".ci-cropper-button:hover{background:#ece7e0;}",
-      ".ci-cropper-button-primary{background:#1d1b19;color:#fff;}",
-      ".ci-cropper-button-primary:hover{background:#39332f;}",
+      ".ci-cropper-canvas:focus-visible{outline:2px solid #fbbf24;outline-offset:-3px;}",
+      ".ci-cropper-loading{position:absolute;inset:0;display:grid;place-items:center;background:#e8e8e8;color:#4b5563;font-size:12.5px;font-weight:500;pointer-events:none;}",
+      ".ci-cropper-loading[hidden]{display:none!important;}",
+      ".ci-cropper-hint{margin:8px 0 0;color:#6b7280;font-size:11.5px;line-height:1.4;text-align:center;}",
+      ".ci-cropper-aspects{display:flex;gap:8px;margin-top:14px;}",
+      ".ci-cropper-aspect{flex:1;min-height:38px;padding:8px 10px;border:1px solid #d1d5db;border-radius:999px;background:#ffffff;color:#4b5563;font:600 12px/1 var(--sans,system-ui,sans-serif);cursor:pointer;}",
+      ".ci-cropper-aspect[aria-pressed='true']{border-color:#fbbf24;background:#fbbf24;color:#111111;}",
+      ".ci-cropper-controls{display:grid;gap:6px;margin-top:14px;}",
+      ".ci-cropper-control-label{display:flex;justify-content:space-between;gap:12px;color:#4b5563;font-size:12px;font-weight:600;}",
+      ".ci-cropper-range{width:100%;accent-color:#111111;}",
+      ".ci-cropper-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px;}",
+      ".ci-cropper-button{min-height:40px;padding:0 16px;border:1px solid #d1d5db;border-radius:999px;background:#ffffff;color:#111111;font:650 12.5px/1 var(--sans,system-ui,sans-serif);cursor:pointer;}",
+      ".ci-cropper-button:hover{background:#e8e8e8;}",
+      ".ci-cropper-button-primary{background:#fbbf24;border-color:#fbbf24;color:#111111;}",
+      ".ci-cropper-button-primary:hover{background:#f59e0b;border-color:#f59e0b;}",
       ".ci-cropper-button:disabled{opacity:.62;cursor:wait;}",
-      "@media (max-width:460px){.ci-cropper-overlay{padding:8px}.ci-cropper-dialog{max-height:calc(100dvh - 16px);padding:16px}.ci-cropper-actions{position:sticky;bottom:-16px;padding:14px 0 1px;background:#f7f4ef}.ci-cropper-button{flex:1;padding:0 10px;}}"
+      "@media (max-width:460px){.ci-cropper-overlay{padding:8px}.ci-cropper-dialog{max-height:calc(100dvh - 16px);padding:16px;border-radius:18px}.ci-cropper-actions{position:sticky;bottom:-16px;padding:12px 0 2px;background:#ffffff}.ci-cropper-button{flex:1;padding:0 12px;}}"
     ].join("");
     document.head.appendChild(style);
   }
@@ -523,7 +524,7 @@
     // Native dialogs sit in the browser's top layer. Mount the cropper in the
     // same dialog when its file input lives there, otherwise the crop controls
     // would be visually hidden behind the active Studio dialog.
-    var overlayHost = session.state.input.closest("dialog") || document.body;
+    var overlayHost = session.host || (session.state.input && session.state.input.closest("dialog")) || document.body;
     overlayHost.appendChild(overlay);
 
     session.overlay = overlay;
@@ -889,6 +890,12 @@
         if (activeSession !== session) {
           return;
         }
+        if (typeof session.onComplete === "function") {
+          var cb = session.onComplete;
+          closeSession(session, false);
+          cb({ file: file, aspect: session.aspect, skippedCrop: false });
+          return;
+        }
         session.state.aspect = session.aspect;
         session.state.preparedFile = file;
         session.state.rawFile = session.file;
@@ -947,6 +954,12 @@
     if (!session || session.closed) {
       return;
     }
+    if (typeof session.onCancel === "function") {
+      var cb = session.onCancel;
+      closeSession(session, false);
+      cb();
+      return;
+    }
     var state = session.state;
     closeSession(session, true);
     resetState(state, {
@@ -959,7 +972,133 @@
     }
   }
 
+  function isMatchingAspect(image, aspect) {
+    var preset = PRESETS[aspect] || PRESETS.portrait;
+    var w = image && (image.naturalWidth || image.width) || 0;
+    var h = image && (image.naturalHeight || image.height) || 0;
+    if (!w || !h) return false;
+    return Math.abs((w / h) - preset.ratio) <= 0.03;
+  }
+
+  function exportMatchedImage(image, file, aspect) {
+    return new Promise(function (resolve, reject) {
+      var preset = PRESETS[aspect] || PRESETS.portrait;
+      var w = image.naturalWidth || image.width;
+      var h = image.naturalHeight || image.height;
+      var scale = Math.min(1, preset.width / w, preset.height / h);
+      var canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(w * scale));
+      canvas.height = Math.max(1, Math.round(h * scale));
+      var ctx = canvas.getContext("2d");
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+      if (window.COMOOTDImageOptimizer && typeof window.COMOOTDImageOptimizer.fromCanvas === "function") {
+        window.COMOOTDImageOptimizer.fromCanvas(canvas, file, "photo")
+          .then(function (result) { canvas.width = canvas.height = 1; resolve(result.detail); }, reject);
+        return;
+      }
+      canvas.toBlob(function (blob) {
+        canvas.width = canvas.height = 1;
+        if (!blob) { reject(new Error("Could not encode matched image.")); return; }
+        resolve(new File([blob], outputFileName(file, aspect), { type: "image/webp", lastModified: Date.now() }));
+      }, "image/webp", 0.9);
+    });
+  }
+
+  function prepareStandaloneFile(file, options) {
+    var settings = options || {};
+    var aspect = normalizeAspect(settings.aspect || settings.defaultAspect, "portrait");
+    var autoSkip = settings.autoSkipIfMatched !== false;
+    var host = settings.host || null;
+    var label = String(settings.label || "foto").trim();
+    return new Promise(function (resolve, reject) {
+      if (!file) { resolve(null); return; }
+      if (!/^image\/(jpeg|png|webp)$/i.test(file.type || "")) {
+        reject(new Error("Gunakan foto JPG, PNG, atau WebP."));
+        return;
+      }
+      if (file.size > MAX_FILE_BYTES) {
+        reject(new Error("Ukuran setiap foto maksimal 5 MB."));
+        return;
+      }
+      loadImage(file)
+        .then(function (image) {
+          if (autoSkip && isMatchingAspect(image, aspect)) {
+            return exportMatchedImage(image, file, aspect).then(function (readyFile) {
+              resolve({ file: readyFile, rawFile: file, aspect: aspect, skippedCrop: true });
+            });
+          }
+          if (activeSession) cancelSession(activeSession, "", false);
+          ensureStyles();
+          var fakeState = {
+            input: null,
+            label: label,
+            aspect: aspect,
+            allowedAspects: [aspect],
+            lockedAspect: aspect
+          };
+          var session = {
+            state: fakeState,
+            host: host,
+            file: file,
+            aspect: aspect,
+            image: image,
+            geometry: null,
+            panX: 0,
+            panY: 0,
+            zoom: 1,
+            drag: null,
+            processing: false,
+            closed: false,
+            onComplete: function (result) { resolve({ file: result.file, rawFile: file, aspect: result.aspect, skippedCrop: false }); },
+            onCancel: function () { resolve(null); }
+          };
+          activeSession = session;
+          createDialog(session);
+          session.loading.hidden = true;
+          window.requestAnimationFrame(function () { syncCanvas(session, false); });
+        })
+        .catch(function () {
+          reject(new Error("Foto tidak dapat dibaca. Coba file JPG, PNG, atau WebP lain."));
+        });
+    });
+  }
+
   function openSession(state, file) {
+    if (state.options && state.options.autoSkipIfMatched !== false) {
+      loadImage(file)
+        .then(function (image) {
+          if (isMatchingAspect(image, state.lockedAspect || state.aspect)) {
+            return exportMatchedImage(image, file, state.lockedAspect || state.aspect).then(function (readyFile) {
+              state.aspect = state.lockedAspect || state.aspect;
+              state.preparedFile = readyFile;
+              state.rawFile = file;
+              displayPreparedPreview(state);
+              setStatus(
+                state,
+                "Foto pas " + PRESETS[state.aspect].label + " · langsung siap",
+                "ready"
+              );
+              notify(state, "ready", { file: readyFile });
+            });
+          }
+          openCropSessionWithImage(state, file, image);
+        })
+        .catch(function () {
+          resetState(state, {
+            clearInput: true,
+            message: "Foto tidak dapat dibaca. Coba file JPG, PNG, atau WebP lain.",
+            kind: "error"
+          });
+          notify(state, "error", { message: "Image decode failed." });
+        });
+      return;
+    }
+    openCropSessionWithImage(state, file, null);
+  }
+
+  function openCropSessionWithImage(state, file, preloadedImage) {
     if (activeSession) {
       cancelSession(activeSession, "", false);
     }
@@ -968,7 +1107,7 @@
       state: state,
       file: file,
       aspect: state.lockedAspect || state.aspect,
-      image: null,
+      image: preloadedImage || null,
       geometry: null,
       panX: 0,
       panY: 0,
@@ -979,6 +1118,13 @@
     };
     activeSession = session;
     createDialog(session);
+    if (preloadedImage) {
+      session.loading.hidden = true;
+      window.requestAnimationFrame(function () {
+        syncCanvas(session, false);
+      });
+      return;
+    }
 
     loadImage(file)
       .then(function (image) {
@@ -1053,6 +1199,7 @@
 
   window.COMOOTDImageCropper = {
     bind: bind,
+    prepareFile: prepareStandaloneFile,
     getFile: getFile,
     getAspect: getAspect,
     getAllowedAspects: getAllowedAspects,

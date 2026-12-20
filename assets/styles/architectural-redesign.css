@@ -1130,7 +1130,7 @@ body { background:#e8e8e8; color:var(--ink); font-family:var(--sans); overflow-x
 .catalogue-journal-card button { border-radius:inherit; text-align:left; }
 
 /* Dialogs & Content Modals */
-dialog::backdrop { background:rgba(17, 17, 17,.54); backdrop-filter:blur(8px); }
+dialog::backdrop { background:rgba(17, 17, 17,.56); backdrop-filter:none; -webkit-backdrop-filter:none; }
 .modal-shell,.article-shell,.curator-studio-dialog,.curator-onboard-dialog {
   border:1px solid rgba(17, 17, 17,.1);
   border-radius:22px;
@@ -1159,7 +1159,7 @@ dialog::backdrop { background:rgba(17, 17, 17,.54); backdrop-filter:blur(8px); }
 }
 
 /* COMOOTD Studio (Admin Drawer) — Modern SaaS Fashion Operations Workspace */
-.studio-scrim { background:rgba(17, 17, 17,.46); backdrop-filter:blur(8px); }
+.studio-scrim { background:rgba(17, 17, 17,.48); backdrop-filter:none; -webkit-backdrop-filter:none; }
 .studio-drawer {
   width:min(1120px,100vw);
   color:var(--ink);
