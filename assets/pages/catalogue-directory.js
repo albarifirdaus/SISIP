@@ -125,7 +125,7 @@
     }
 
     function routeBar() {
-      return `<header class="catalogue-route-bar"><a class="catalogue-route-brand" href="/" data-close-catalogue-route><img src="/assets/branding/comootd-wordmark-sisip-v1.png" width="2172" height="724" alt="COMOOTD" /></a><a class="catalogue-route-back" href="/" data-close-catalogue-route>← Back to home</a></header>`;
+      return `<header class="catalogue-route-bar"><a class="catalogue-route-brand" href="/" data-close-catalogue-route><img src="/assets/branding/comootd-wordmark-sisip-v1.png" width="540" height="180" alt="COMOOTD" decoding="async" /></a><a class="catalogue-route-back" href="/" data-close-catalogue-route>← Back to home</a></header>`;
     }
 
     function lookCard(entry) {
@@ -162,7 +162,7 @@
       if (route.key === "journal") return "";
       const advCount = activeAdvancedCount(route);
       const anyActive = Object.keys(defaults).some((key) => filters[key] !== defaults[key]);
-      const placeholder = route.key === "products" ? "Cari produk, warna, atau kategori…" : "Cari look, style, warna, atau kurator…";
+      const placeholder = route.key === "products" ? "Cari produk, warna, kategori…" : "Cari look, style, kurator…";
       const styles = [...new Set([...(state.styleTags || []).map(item => typeof item === "string" ? item : item.name), ...state.looks.flatMap(item => item.styles || [])])].filter(Boolean).sort();
       const searchBar = `<div class="catalogue-toolbar"><div class="catalogue-search-box">${SEARCH_ICON}<input type="search" data-directory-filter="q" value="${esc(filters.q)}" placeholder="${placeholder}" aria-label="Cari katalog" /></div><button class="catalogue-filter-toggle${filtersOpen || advCount > 0 ? " is-active" : ""}" type="button" data-toggle-directory-filters aria-expanded="${String(filtersOpen)}">${FILTER_ICON}<span>Filter</span>${advCount > 0 ? `<b class="filter-badge">${advCount}</b>` : ""}</button>${anyActive ? `<button class="catalogue-reset-chip" type="button" data-reset-directory-filters aria-label="Reset semua filter">Reset</button>` : ""}</div>`;
       const panelInner = route.key === "products"

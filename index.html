@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <base href="/" />
-    <script src="/assets/components/site-loader-gate.js?v=20260903-1"></script>
+    <script defer src="/assets/components/site-loader-gate.js?v=20261220-9"></script>
     <meta
       id="pageDescription"
       name="description"
@@ -23,34 +23,58 @@
     <!-- COMOOTD_ROUTE_META -->
     <meta name="theme-color" content="#E8E8E8" />
     <link rel="icon" type="image/svg+xml" href="/assets/branding/comootd-tab-icon-v1.svg" />
+    <link rel="preconnect" href="https://rbvrlfmsvmwjkisbwuim.supabase.co" crossorigin />
+    <link rel="dns-prefetch" href="https://rbvrlfmsvmwjkisbwuim.supabase.co" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Inter:wght@400;500;600;700&display=swap"
       rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
     />
-    <link rel="stylesheet" href="/assets/features/curator-studio.css?v=20261220-8" />
-    <link rel="stylesheet" href="/assets/features/style-picker.css?v=20261220-8" />
-    <link rel="stylesheet" href="/assets/features/directory-pagination.css?v=20261220-8" />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Inter:wght@400;500;600;700&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
     <link rel="stylesheet" href="/assets/pages/home.css?v=20260908-3" />
-    <link rel="stylesheet" href="/assets/styles/architectural-redesign.css?v=20261220-8" />
-    <link rel="stylesheet" href="/assets/pages/home-storefront.css?v=20261220-8" />
-    <link rel="stylesheet" href="/assets/features/platform-insights.css?v=20261220-8" />
-    <link rel="stylesheet" href="/assets/features/member-retention.css?v=20261220-8" />
-    <link rel="stylesheet" href="/assets/features/phase6-moderation.css?v=20261220-8" />
-    <link rel="stylesheet" href="/assets/features/phase7-commerce.css?v=20261220-8" />
-    <link rel="stylesheet" href="/assets/features/privacy-center.css?v=20261220-8" />
-    <link rel="stylesheet" href="/assets/styles/ui-polish.css?v=20261220-8" />
-    <link rel="stylesheet" href="/assets/components/site-loader.css?v=20260903-3" />
-    <link rel="stylesheet" href="/assets/components/image-optimizer.css?v=20260912-1" />
+    <link rel="stylesheet" href="/assets/styles/architectural-redesign.css?v=20261220-9" />
+    <link rel="stylesheet" href="/assets/pages/home-storefront.css?v=20261220-9" />
+    <link rel="stylesheet" href="/assets/styles/ui-polish.css?v=20261220-9" />
+    <link rel="stylesheet" href="/assets/features/curator-studio.css?v=20261220-9" media="print" onload="this.media='all'" />
+    <link rel="stylesheet" href="/assets/features/style-picker.css?v=20261220-9" media="print" onload="this.media='all'" />
+    <link rel="stylesheet" href="/assets/features/directory-pagination.css?v=20261220-9" media="print" onload="this.media='all'" />
+    <link rel="stylesheet" href="/assets/features/platform-insights.css?v=20261220-9" media="print" onload="this.media='all'" />
+    <link rel="stylesheet" href="/assets/features/member-retention.css?v=20261220-9" media="print" onload="this.media='all'" />
+    <link rel="stylesheet" href="/assets/features/phase6-moderation.css?v=20261220-9" media="print" onload="this.media='all'" />
+    <link rel="stylesheet" href="/assets/features/phase7-commerce.css?v=20261220-9" media="print" onload="this.media='all'" />
+    <link rel="stylesheet" href="/assets/features/privacy-center.css?v=20261220-9" media="print" onload="this.media='all'" />
+    <link rel="stylesheet" href="/assets/components/site-loader.css?v=20260903-3" media="print" onload="this.media='all'" />
+    <link rel="stylesheet" href="/assets/components/image-optimizer.css?v=20260912-1" media="print" onload="this.media='all'" />
+    <noscript>
+      <link rel="stylesheet" href="/assets/features/curator-studio.css?v=20261220-9" />
+      <link rel="stylesheet" href="/assets/features/style-picker.css?v=20261220-9" />
+      <link rel="stylesheet" href="/assets/features/directory-pagination.css?v=20261220-9" />
+      <link rel="stylesheet" href="/assets/features/platform-insights.css?v=20261220-9" />
+      <link rel="stylesheet" href="/assets/features/member-retention.css?v=20261220-9" />
+      <link rel="stylesheet" href="/assets/features/phase6-moderation.css?v=20261220-9" />
+      <link rel="stylesheet" href="/assets/features/phase7-commerce.css?v=20261220-9" />
+      <link rel="stylesheet" href="/assets/features/privacy-center.css?v=20261220-9" />
+      <link rel="stylesheet" href="/assets/components/site-loader.css?v=20260903-3" />
+      <link rel="stylesheet" href="/assets/components/image-optimizer.css?v=20260912-1" />
+    </noscript>
   </head>
-  <body class="site-loading">
-    <div class="site-loader" id="siteLoader" role="status" aria-label="Memuat COMOOTD">
+  <body>
+    <div class="site-loader is-hidden" id="siteLoader" role="status" aria-label="Memuat COMOOTD" hidden>
       <img
         class="site-loader-icon"
         src="/assets/branding/comootd-choice-loop-loading-v1.png"
         width="512"
         height="512"
+        loading="lazy"
+        decoding="async"
         alt=""
         aria-hidden="true"
       />
@@ -60,7 +84,7 @@
     <header class="site-header">
       <div class="header-inner">
         <a class="brand" href="/" aria-label="COMOOTD, kembali ke beranda">
-          <img class="brand-wordmark" src="/assets/branding/comootd-wordmark-sisip-v1.png" width="2172" height="724" alt="" decoding="async" />
+          <img class="brand-wordmark" src="/assets/branding/comootd-wordmark-sisip-v1.png" width="540" height="180" alt="" fetchpriority="high" decoding="async" />
         </a>
         <nav class="desktop-nav" aria-label="Navigasi utama">
           <a href="/looks">Looks</a>
@@ -112,11 +136,11 @@
             <p class="hero-description">Inspirasi outfit all-gender dan produk pilihan kurator, langsung dengan link ke toko.</p>
           </div>
           <form class="hero-search-bar" id="homeSearchForm" role="search" aria-label="Cari look atau produk">
-            <select id="homeSearchScope" name="scope" aria-label="Pilih katalog pencarian">
+            <select class="hero-search-scope" id="homeSearchScope" name="scope" aria-label="Pilih katalog pencarian">
               <option value="looks">Looks</option>
               <option value="products">Products</option>
             </select>
-            <input id="homeSearchInput" name="q" type="search" placeholder="Cari outfit, produk, atau @curator…" autocomplete="off" />
+            <input id="homeSearchInput" name="q" type="search" aria-label="Cari outfit, produk, atau kurator" placeholder="Cari outfit, produk, atau kurator…" autocomplete="off" />
             <button class="hero-search-submit" type="submit">Cari</button>
           </form>
           <div class="hero-bottom">
@@ -129,9 +153,9 @@
         </div>
         <div class="hero-visual" id="newSeriesCarousel" role="region" aria-roledescription="carousel" aria-label="COMOOTD highlights">
           <div class="new-series-stage" id="newSeriesStage" aria-live="off"></div>
-          <div class="new-series-controls" aria-label="Kontrol New Series">
+          <div class="new-series-controls" role="group" aria-label="Kontrol New Series">
             <button class="new-series-arrow" id="newSeriesPrev" type="button" aria-label="Look sebelumnya">←</button>
-            <div class="new-series-dots" id="newSeriesDots" aria-label="Pilih look New Series"></div>
+            <div class="new-series-dots" id="newSeriesDots" role="group" aria-label="Pilih look New Series"></div>
             <button class="new-series-arrow" id="newSeriesNext" type="button" aria-label="Look berikutnya">→</button>
           </div>
         </div>
@@ -180,7 +204,7 @@
           <span class="result-count microcopy" id="resultCount">12 look ditemukan</span>
         </div>
         <div class="discovery-rail-shell" data-discovery-carousel="looks">
-          <div class="discovery-rail-controls" aria-label="Navigasi look populer">
+          <div class="discovery-rail-controls" role="group" aria-label="Navigasi look populer">
             <span class="eyebrow" data-discovery-status aria-live="polite">01 / 01</span>
             <button type="button" data-discovery-move="-1" aria-label="Look sebelumnya">←</button>
             <button type="button" data-discovery-move="1" aria-label="Look berikutnya">→</button>
@@ -575,31 +599,30 @@
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-    <script src="/assets/vendor/supabase-2.112.4.min.js"></script>
-    <script src="/assets/components/site-loader.js?v=20260903-3"></script>
-    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-    <script src="/assets/components/image-optimizer.js?v=20260912-1"></script>
-    <script src="/assets/components/image-cropper.js?v=20260912-1"></script>
-    <script src="/assets/core/utils.js"></script>
-    <script src="/assets/components/notification.js"></script>
-    <script src="/assets/components/navigation.js"></script>
-    <script src="/assets/components/filters.js"></script>
-    <script src="/assets/features/directory-pagination.js?v=20260911-1"></script>
-    <script src="/assets/pages/catalogue-directory.js?v=20261220-8"></script>
-    <script src="/assets/admin/bulk-import.js?v=20260908-1"></script>
-    <script src="/assets/components/catalog-media.js?v=20260912-1"></script>
-    <script src="/config.js"></script>
-    <script src="/assets/services/supabase.js?v=20261220-1"></script>
-    <script src="/assets/features/authentication.js?v=20260910-2"></script>
-    <script src="/assets/features/look-likes.js"></script>
-    <script src="/assets/features/privacy-center.js"></script>
-    <script src="/assets/features/platform-insights.js?v=20261220-2"></script>
-    <script src="/assets/features/member-retention.js?v=20261220-1"></script>
-    <script src="/assets/pages/home.js?v=20261220-8"></script>
-    <script src="/assets/features/curator-drafts.js?v=20260909-2"></script>
-    <script src="/assets/features/curator-studio.js?v=20261220-8"></script>
-    <script src="/assets/features/style-picker.js?v=20260910-1"></script>
-    <script src="/assets/features/social-action-help.js?v=20260909-1"></script>
+    <script defer src="/assets/vendor/supabase-2.112.4.min.js"></script>
+    <script defer src="/assets/components/site-loader.js?v=20261220-9"></script>
+    <script defer src="/assets/components/image-optimizer.js?v=20260912-1"></script>
+    <script defer src="/assets/components/image-cropper.js?v=20260912-1"></script>
+    <script defer src="/assets/core/utils.js"></script>
+    <script defer src="/assets/components/notification.js"></script>
+    <script defer src="/assets/components/navigation.js"></script>
+    <script defer src="/assets/components/filters.js"></script>
+    <script defer src="/assets/features/directory-pagination.js?v=20260911-1"></script>
+    <script defer src="/assets/pages/catalogue-directory.js?v=20261220-9"></script>
+    <script defer src="/assets/admin/bulk-import.js?v=20261220-9"></script>
+    <script defer src="/assets/components/catalog-media.js?v=20261220-9"></script>
+    <script defer src="/config.js"></script>
+    <script defer src="/assets/services/supabase.js?v=20261220-1"></script>
+    <script defer src="/assets/features/authentication.js?v=20260910-2"></script>
+    <script defer src="/assets/features/look-likes.js"></script>
+    <script defer src="/assets/features/privacy-center.js"></script>
+    <script defer src="/assets/features/platform-insights.js?v=20261220-2"></script>
+    <script defer src="/assets/features/member-retention.js?v=20261220-1"></script>
+    <script defer src="/assets/pages/home.js?v=20261220-9"></script>
+    <script defer src="/assets/features/curator-drafts.js?v=20260909-2"></script>
+    <script defer src="/assets/features/curator-studio.js?v=20261220-9"></script>
+    <script defer src="/assets/features/style-picker.js?v=20260910-1"></script>
+    <script defer src="/assets/features/social-action-help.js?v=20260909-1"></script>
   </body>
 </html>
 
