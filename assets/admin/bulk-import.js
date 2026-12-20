@@ -310,16 +310,38 @@
       return { groups: normalizedGroups, errors, warnings };
     }
     function affiliateUrlFromBulk(value, marketplace = "") { return affiliateUrl(value, marketplace); }
+    let xlsxLoaderPromise = null;
+    function loadXlsxParser() {
+      if (window.XLSX && typeof window.XLSX.read === "function") return Promise.resolve(window.XLSX);
+      if (typeof document === "undefined") return Promise.reject(new Error("Parser Excel belum dimuat. Gunakan CSV."));
+      if (!xlsxLoaderPromise) {
+        xlsxLoaderPromise = new Promise((resolve, reject) => {
+          const script = document.createElement("script");
+          script.src = "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js";
+          script.async = true;
+          script.onload = () => (window.XLSX && typeof window.XLSX.read === "function"
+            ? resolve(window.XLSX)
+            : reject(new Error("Parser Excel belum dimuat. Muat ulang halaman atau gunakan CSV.")));
+          script.onerror = () => {
+            xlsxLoaderPromise = null;
+            reject(new Error("Parser Excel belum berhasil dimuat. Coba lagi atau gunakan CSV."));
+          };
+          document.head.append(script);
+        });
+      }
+      return xlsxLoaderPromise;
+    }
+
     async function readBulkMatrix(file, expectedSheet) {
       const extension = String(file?.name || "").split(".").pop().toLowerCase();
       if (extension === "csv" || file?.type === "text/csv") return parseCsvMatrix(await file.text());
       if (extension === "xlsx" || extension === "xls") {
-        if (!window.XLSX || typeof window.XLSX.read !== "function") throw new Error("Parser Excel belum dimuat. Muat ulang halaman atau gunakan CSV.");
-        const workbook = window.XLSX.read(await file.arrayBuffer(), { type: "array", cellDates: false });
+        const xlsx = await loadXlsxParser();
+        const workbook = xlsx.read(await file.arrayBuffer(), { type: "array", cellDates: false });
         const expectedSheets = (Array.isArray(expectedSheet) ? expectedSheet : [expectedSheet]).map(normalizeBulkHeader);
         const sheetName = workbook.SheetNames.find((name) => expectedSheets.includes(normalizeBulkHeader(name))) || workbook.SheetNames[0];
         if (!sheetName) throw new Error("Sheet Excel tidak ditemukan.");
-        return window.XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { header: 1, defval: "", raw: false });
+        return xlsx.utils.sheet_to_json(workbook.Sheets[sheetName], { header: 1, defval: "", raw: false });
       }
       throw new Error("Gunakan file CSV, XLSX, atau XLS.");
     }

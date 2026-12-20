@@ -67,8 +67,7 @@ function routeFromRequest(request) {
       curators: "curator-directory",
       looks: "look-directory",
       products: "product-directory",
-      journal: "journal-directory",
-      request: "request-page"
+      journal: "journal-directory"
     };
     return directories[parts[0]] ? { type: directories[parts[0]] } : null;
   }
@@ -803,11 +802,6 @@ function directoryMetadata(env, type) {
       title: "Journal — COMOOTD",
       description: "Catatan style, panduan mix-and-match, dan referensi fashion dari COMOOTD.",
       canonical: `${origin}/journal`
-    },
-    "request-page": {
-      title: "Request Outfit — COMOOTD",
-      description: "Kirim brief agenda, budget, dan arah gaya untuk menerima rekomendasi outfit personal dari COMOOTD.",
-      canonical: `${origin}/request`
     }
   };
   const entry = metadata[type];
@@ -826,7 +820,7 @@ async function renderDirectoryPage(request, env, type) {
     const shell = await getStaticShell(request, env);
     const metadata = directoryMetadata(env, type);
     if (!metadata) return errorPage(request, env, 404);
-    if(type!=="request-page") applyDirectoryPageMetadata(request,metadata);
+    applyDirectoryPageMetadata(request,metadata);
     return new Response(injectMetadata(shell, metadata, env), {
       headers: responseHeaders()
     });
@@ -897,17 +891,87 @@ async function renderStyleDirectoryPage(request, env, route) {
   } catch { return errorPage(request, env, 502); }
 }
 
+async function findHomepageHeroLook(env) {
+  if (!hasPublicDatabase(env)) return null;
+  const cache = globalThis.caches?.default;
+  let cacheKey = null;
+  try {
+    cacheKey = new Request(canonicalUrl(env, "/__comootd_home_hero_v2"));
+    if (cache) {
+      const hit = await cache.match(cacheKey);
+      if (hit) return await hit.json();
+    }
+  } catch { cacheKey = null; }
+  try {
+    const key = String(env.SUPABASE_PUBLISHABLE_KEY || "");
+    const headers = { apikey: key, Authorization: `Bearer ${key}`, Accept: "application/json" };
+    const signal = typeof AbortSignal !== "undefined" && AbortSignal.timeout ? AbortSignal.timeout(1200) : undefined;
+    const looksUrl = new URL("/rest/v1/looks", String(env.SUPABASE_URL || ""));
+    looksUrl.searchParams.set("select", "id,title,gender_target,style_tags,cover_image_path,cover_alt_text,creator_id,look_curation_items(id)");
+    looksUrl.searchParams.set("status", "eq.published");
+    looksUrl.searchParams.set("cover_image_path", "not.is.null");
+    looksUrl.searchParams.set("order", "published_at.desc");
+    looksUrl.searchParams.set("limit", "10");
+    const curatorsUrl = new URL("/rest/v1/curator_profiles", String(env.SUPABASE_URL || ""));
+    curatorsUrl.searchParams.set("select", "user_id");
+    curatorsUrl.searchParams.set("is_active", "eq.true");
+    curatorsUrl.searchParams.set("limit", "100");
+    const [looksRes, curatorsRes] = await Promise.all([
+      fetch(looksUrl, { headers, signal }),
+      fetch(curatorsUrl, { headers, signal })
+    ]);
+    if (!looksRes.ok) return null;
+    const rows = await looksRes.json();
+    const curatorRows = curatorsRes.ok ? await curatorsRes.json() : [];
+    const activeCuratorIds = new Set((Array.isArray(curatorRows) ? curatorRows : []).map((c) => c.user_id));
+    const visibleRows = (Array.isArray(rows) ? rows : []).filter(
+      (r) => !(r.look_curation_items || []).length || activeCuratorIds.has(r.creator_id)
+    );
+    const row = visibleRows[0] || null;
+    const image = row ? storageImageUrl(env, row.cover_image_path) : "";
+    const result = row && image ? {
+      id: String(row.id || ""),
+      title: String(row.title || "COMOOTD Look"),
+      gender: String(row.gender_target || "Uniseks"),
+      styles: Array.isArray(row.style_tags) ? row.style_tags.filter(Boolean).slice(0, 2) : [],
+      image,
+      alt: String(row.cover_alt_text || `Foto look ${row.title || "COMOOTD"}`)
+    } : null;
+    if (cache && cacheKey && result) {
+      try {
+        await cache.put(cacheKey, new Response(JSON.stringify(result), {
+          headers: { "content-type": "application/json", "cache-control": "public, max-age=300, s-maxage=600" }
+        }));
+      } catch { /* ignore cache put failure */ }
+    }
+    return result;
+  } catch {
+    return null;
+  }
+}
+
+function injectHomepageHeroSsr(html, hero) {
+  if (!hero?.image) return html;
+  const preload = `<link rel="preload" as="image" href="${escapeHtml(hero.image)}" fetchpriority="high" />`;
+  const styles = hero.styles?.length ? hero.styles.join(" / ") : "Kurasi COMOOTD";
+  const stageMarkup = `<div class="new-series-stage" id="newSeriesStage" aria-live="off"><button class="new-series-slide" type="button" data-open-look="${escapeHtml(hero.id)}" data-ssr-hero="true"><span class="new-series-visual"><div class="look-media-collage" data-count="1"><img class="look-media-collage__primary" src="${escapeHtml(hero.image)}" width="600" height="800" alt="${escapeHtml(hero.alt)}" fetchpriority="high" loading="eager" decoding="async" /></div></span><span class="new-series-overlay"><span class="new-series-count meta">01 / 01</span><strong>${escapeHtml(hero.title)}</strong><span class="new-series-meta">${escapeHtml(hero.gender)} · ${escapeHtml(styles)}</span><span class="new-series-open">Buka look ↗</span></span></button></div>`;
+  return html
+    .replace("</head>", `  ${preload}\n  </head>`)
+    .replace('<div class="new-series-stage" id="newSeriesStage" aria-live="off"></div>', stageMarkup);
+}
+
 async function renderContentPage(request, env, route) {
   if (route.type === "home") {
     try {
-      const shell = await getStaticShell(request, env);
-      return new Response(injectMetadata(shell, homeMetadata(env), env), { headers: responseHeaders() });
+      const [shell, hero] = await Promise.all([getStaticShell(request, env), findHomepageHeroLook(env)]);
+      const page = injectHomepageHeroSsr(injectMetadata(shell, homeMetadata(env), env), hero);
+      return new Response(page, { headers: responseHeaders() });
     } catch {
       return errorPage(request, env, 502);
     }
   }
   if (route.type === "style-directory") return renderStyleDirectoryPage(request, env, route);
-  if (route.type.endsWith("directory") || route.type === "request-page") return renderDirectoryPage(request, env, route.type);
+  if (route.type.endsWith("directory")) return renderDirectoryPage(request, env, route.type);
   if (route.type === "curator") return renderCuratorPage(request, env, route);
   const spec = CONTENT_SPECS[route.type];
   if (!spec) return errorPage(request, env, 404);
@@ -1085,7 +1149,6 @@ function staticSitemapEntries(env) {
     sitemapEntry(canonicalUrl(env, "/products"), { changefreq: "daily", priority: "0.8" }),
     sitemapEntry(canonicalUrl(env, "/journal"), { changefreq: "weekly", priority: "0.8" }),
     sitemapEntry(canonicalUrl(env, "/curators"), { changefreq: "weekly", priority: "0.7" }),
-    sitemapEntry(canonicalUrl(env, "/request"), { changefreq: "monthly", priority: "0.6" }),
     sitemapEntry(canonicalUrl(env, "/about"), { changefreq: "monthly", priority: "0.6" }),
     sitemapEntry(canonicalUrl(env, "/privacy"), { changefreq: "yearly", priority: "0.3" }),
     sitemapEntry(canonicalUrl(env, "/terms"), { changefreq: "yearly", priority: "0.3" }),

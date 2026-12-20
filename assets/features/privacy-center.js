@@ -159,5 +159,8 @@
   });
 
   window.COMOOTDPrivacy = { hydrate, renderPanel, snapshot, allowsAnalytics, allowsActivityPersonalization };
-  renderBanner();
+  if (!choice.decided) {
+    if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(() => renderBanner(), { timeout: 1200 });
+    else setTimeout(renderBanner, 300);
+  }
 })();

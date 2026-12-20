@@ -219,15 +219,27 @@
       const targetType = link.dataset.reportTarget || link.dataset.insightTarget;
       const targetId = link.dataset.reportId || link.dataset.insightId;
       if (link.dataset.reportInjected || !targetId) return;
+      const lookRow = link.closest(".look-item");
       link.dataset.reportInjected = "true";
+      if (lookRow && lookRow.querySelector(".link-report-button")) return;
       const button = document.createElement("button");
       button.type = "button";
-      button.className = "link-report-button";
-      button.textContent = "Laporkan link";
       button.dataset.reportLink = "true";
       button.dataset.reportTarget = targetType;
       button.dataset.reportId = targetId;
-      link.insertAdjacentElement("afterend", button);
+      if (lookRow) {
+        button.className = "link-report-button link-report-button--icon";
+        button.setAttribute("aria-label", "Laporkan link");
+        button.setAttribute("title", "Laporkan link");
+        button.innerHTML = '<svg class="link-report-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4v16M5 5h11l-2.2 4L16 13H5"/></svg>';
+        const container = lookRow.querySelector(".marketplace-destinations");
+        if (container) container.append(button);
+        else link.insertAdjacentElement("afterend", button);
+      } else {
+        button.className = "link-report-button";
+        button.textContent = "Laporkan link";
+        link.insertAdjacentElement("afterend", button);
+      }
     });
   }
 

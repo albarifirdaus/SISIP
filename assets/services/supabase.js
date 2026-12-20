@@ -280,7 +280,8 @@
         return {
           productId: product?.id || variant?.product_id,
           variantId: variant?.id,
-          variantName: variant?.label || "Warna pilihan"
+          variantName: variant?.label || "Warna pilihan",
+          price: Number(product?.price_idr || product?.price || 0)
         };
       })
       .filter((item) => Boolean(item.productId));
