@@ -2150,3 +2150,20 @@ body.request-route-open { overflow: hidden; }
   .curator-home-grid--compact.discovery-rail > .curator-card--compact { flex-basis: min(74vw, 256px); }
   .look-grid.discovery-rail > .look-card--clean { flex-basis: min(56vw, 210px); }
 }
+
+/* Accessibility Contrast & CLS Stability (WCAG AA >= 4.5:1 on Concrete Gray #E8E8E8) */
+.section-number,
+.section-number.eyebrow,
+.discovery-rail-controls .eyebrow,
+.mood-button span,
+.mood-button > span {
+  color: #4b5563 !important;
+}
+.hero--minimal .hero-visual {
+  min-height: clamp(320px, 78vw, 440px);
+}
+@media (min-width: 761px) {
+  .hero--minimal .hero-visual {
+    min-height: 460px;
+  }
+}

@@ -760,7 +760,7 @@
           } else {
             const entry = slide.entry;
             const styles = entry.styles?.slice(0,2).join(" / ") || "Kurasi COMOOTD";
-            els.newSeriesStage.innerHTML = `<button class="new-series-slide" type="button" data-open-look="${esc(entry.id)}" aria-label="Buka look ${esc(entry.title)}"><span class="new-series-visual">${lookVisual(entry,"hero")}</span><span class="new-series-overlay"><span class="new-series-count meta">${count}</span><strong>${esc(entry.title)}</strong><span class="new-series-meta">${esc(entry.gender)} · ${esc(styles)}</span><span class="new-series-open">Buka look ↗</span></span></button>`;
+            els.newSeriesStage.innerHTML = `<button class="new-series-slide" type="button" data-open-look="${esc(entry.id)}"><span class="new-series-visual">${lookVisual(entry,"hero")}</span><span class="new-series-overlay"><span class="new-series-count meta">${count}</span><strong>${esc(entry.title)}</strong><span class="new-series-meta">${esc(entry.gender)} · ${esc(styles)}</span><span class="new-series-open">Buka look ↗</span></span></button>`;
           }
           els.newSeriesDots.innerHTML = entries.map((item,index) => `<button class="new-series-dot ${index === newSeriesIndex ? "is-active" : ""}" type="button" data-new-series-index="${index}" aria-label="Tampilkan ${item.kind === "campaign" ? "banner campaign" : `look ${index + 1}: ${esc(item.entry.title)}`}" aria-current="${index === newSeriesIndex ? "true" : "false"}"></button>`).join("");
           const canMove = entries.length > 1;
@@ -788,7 +788,7 @@
           const configuredLook = eligible.find((look) => look.id === activeTag?.previewLookId);
           const preview = configuredLook || [...eligible].sort((a,b) => Number(b.popularity || 0) - Number(a.popularity || 0) || Number(b.createdOrder || 0) - Number(a.createdOrder || 0))[0] || getNewSeriesCandidates()[0];
           const previewMarkup = preview
-            ? `<div class="mood-preview"><button class="mood-preview-button" type="button" data-open-look="${esc(preview.id)}" aria-label="Buka preview ${esc(activeTag.name)}: ${esc(preview.title)}"><span class="mood-preview-visual">${lookVisual(preview)}</span><span class="mood-preview-overlay"><span class="mood-preview-meta">${esc(lookAttribution(preview))} / ${esc(activeTag.name)}</span><strong>${esc(preview.title)}</strong><span class="mood-preview-meta">${esc(preview.gender)} · ${esc(preview.styles.slice(0,2).join(" / ") || activeTag.name)}</span><span class="mood-preview-open">Buka look ↗</span></span></button><a class="mood-style-link" href="/styles/${esc(slugify(activeTag.name))}"><span>Semua ${esc(activeTag.name)}</span><span aria-hidden="true">↗</span></a></div>`
+            ? `<div class="mood-preview"><button class="mood-preview-button" type="button" data-open-look="${esc(preview.id)}"><span class="mood-preview-visual">${lookVisual(preview)}</span><span class="mood-preview-overlay"><span class="mood-preview-meta">${esc(lookAttribution(preview))} / ${esc(activeTag.name)}</span><strong>${esc(preview.title)}</strong><span class="mood-preview-meta">${esc(preview.gender)} · ${esc(preview.styles.slice(0,2).join(" / ") || activeTag.name)}</span><span class="mood-preview-open">Buka look ↗</span></span></button><a class="mood-style-link" href="/styles/${esc(slugify(activeTag.name))}"><span>Semua ${esc(activeTag.name)}</span><span aria-hidden="true">↗</span></a></div>`
             : `<div class="mood-preview"><div class="new-series-empty"><p>Preview ${esc(activeTag?.name || "style")} akan hadir setelah look dipublikasikan.</p></div></div>`;
           const buttons = moods.map((mood, index) => `<button class="mood-button${mood.name === activeMoodStyle ? " is-active" : ""}" type="button" data-mood-style="${esc(mood.name)}" aria-pressed="${String(mood.name === activeMoodStyle)}"><strong>${esc(mood.name)}</strong><span>${String(index+1).padStart(2,"0")} ↘</span></button>`).join("");
           els.moodList.innerHTML = `${previewMarkup}<div class="mood-options" style="--mood-count:${moods.length}">${buttons}</div>`;
@@ -851,7 +851,7 @@
             const avatar = safeImage(curator.avatar || curator.avatarUrl || curator.avatarPath || "");
             const name = curator.displayName || curator.name || curator.handle || "Curator";
             return avatar
-              ? `<span class="hero-avatar-chip" title="${esc(name)}"><img src="${esc(avatar)}" alt="" loading="lazy" /></span>`
+              ? `<span class="hero-avatar-chip" title="${esc(name)}"><img src="${esc(avatar)}" width="28" height="28" alt="" loading="lazy" decoding="async" /></span>`
               : `<span class="hero-avatar-chip" title="${esc(name)}">${esc(curatorInitials(name))}</span>`;
           }).join("");
           const extra = curators.length > 4 ? `<span class="hero-avatar-chip hero-avatar-chip--more">+${curators.length - 4}</span>` : "";
@@ -893,7 +893,7 @@
           const metrics = [];
           if (curator?.heightCm !== null && curator?.heightCm !== undefined) metrics.push(`${curator.heightCm} CM`);
           if (curator?.weightKg !== null && curator?.weightKg !== undefined) metrics.push(`${curator.weightKg} KG`);
-          return metrics.length ? `<p class="look-curator-metrics${compact ? " is-compact" : ""}" aria-label="Tinggi dan berat curator">${metrics.map(esc).join(" · ")}</p>` : "";
+          return metrics.length ? `<p class="look-curator-metrics${compact ? " is-compact" : ""}">${metrics.map(esc).join(" · ")}</p>` : "";
         }
         function lookLikeButton(entry, compact = false) {
           return lookLikes.button(entry, compact);
@@ -1071,7 +1071,7 @@
             const fallback = candidates[0];
             const options = [`<option value=""${!selectedId && !customImagePath ? " selected" : ""}>Otomatis · ${esc(storefrontSourceLabel(key, fallback))}</option>`, `<option value="__custom__"${customImagePath ? " selected" : ""}>Upload desain sendiri</option>`, ...candidates.map((entry) => `<option value="${esc(storefrontSourceId(key, entry))}"${!customImagePath && storefrontSourceId(key, entry) === selectedId ? " selected" : ""}>${esc(storefrontSourceLabel(key, entry))}</option>`)].join("");
             const positions = focalOptions.map(([value,label]) => `<option value="${value}"${value === focal ? " selected" : ""}>Crop ${label}</option>`).join("");
-            return `<div class="storefront-visual-slot" data-storefront-slot="${key}" data-storefront-current="${esc(customImagePath)}"><span class="new-series-slot-number">${String(index + 1).padStart(2,"0")}</span><label><span>${esc(STOREFRONT_CARD_LABELS[key])}</span><select data-storefront-source="${key}">${options}</select></label><label><span>Posisi foto</span><select data-storefront-focal="${key}">${positions}</select></label><label class="storefront-upload-field"><span>Desain sendiri</span><input type="file" accept="image/jpeg,image/png,image/webp" data-storefront-file="${key}" /><small>${customImagePath ? "Desain aktif tersimpan · pilih file untuk mengganti" : "JPEG, PNG, atau WebP · maks. 2 MB"}</small></label>${customImage ? `<img class="storefront-upload-preview" src="${esc(customImage)}" alt="Preview desain kartu ${esc(STOREFRONT_CARD_LABELS[key])}" />` : ""}</div>`;
+            return `<div class="storefront-visual-slot" data-storefront-slot="${key}" data-storefront-current="${esc(customImagePath)}"><span class="new-series-slot-number">${String(index + 1).padStart(2,"0")}</span><label><span>${esc(STOREFRONT_CARD_LABELS[key])}</span><select data-storefront-source="${key}">${options}</select></label><label><span>Posisi foto</span><select data-storefront-focal="${key}">${positions}</select></label><label class="storefront-upload-field"><span>Desain sendiri</span><input type="file" accept="image/jpeg,image/png,image/webp" data-storefront-file="${key}" /><small>${customImagePath ? "Desain aktif tersimpan · pilih file untuk mengganti" : "JPEG, PNG, atau WebP · maks. 2 MB"}</small></label>${customImage ? `<img class="storefront-upload-preview" src="${esc(customImage)}" width="320" height="200" loading="lazy" decoding="async" alt="Preview desain kartu ${esc(STOREFRONT_CARD_LABELS[key])}" />` : ""}</div>`;
           }).join("");
           els.storefrontVisualStatus.textContent = `${customCount} dari 4 kartu memakai visual khusus. Upload desain memakai Storage COMOOTD yang sudah tersedia.`;
           els.saveStorefrontVisualsButton.disabled = false;
@@ -1293,7 +1293,8 @@
             return `<div class="studio-row curator-admin-row" data-curator-admin-row data-curator-admin-id="${esc(id)}"><p><strong>${esc(name)}</strong><span>@${esc(handle||"tanpa-handle")} · ${lookCount} look aktif · ${active?"Aktif":"Dinonaktifkan"}</span></p><div class="curator-admin-actions"><label>Trust <select data-curator-trust><option value="emerging"${trust==="emerging"?" selected":""}>Emerging</option><option value="verified"${trust==="verified"?" selected":""}>Verified</option><option value="editorial"${trust==="editorial"?" selected":""}>Editorial</option></select></label><label>Limit <input data-curator-limit type="number" min="0" max="1000" step="1" value="${quota}" inputmode="numeric" /></label><label><input data-curator-active type="checkbox"${active?" checked":""} /> Aktif</label><button class="small-button muted" type="button" data-save-curator-access>Simpan</button></div></div>`;
           }).join(""):`<p class="microcopy" style="color:var(--taupe)">Belum ada akun Curator.</p>`;
         }
-        function renderStudio() {
+        function renderStudio(force = false) {
+          if (!force && !els.studioDrawer?.classList.contains("is-open")) return;
           const currentProduct = els.lookProduct.value;
           els.lookProduct.innerHTML = state.products.length ? state.products.map((item)=>`<option value="${esc(item.id)}">${esc(item.name)}</option>`).join("") : `<option value="">Tambah produk terlebih dahulu</option>`;
           if (state.products.some((item)=>item.id===currentProduct)) els.lookProduct.value=currentProduct;
@@ -1798,8 +1799,8 @@
           if (!els.articleModal.open) els.articleModal.showModal();
         }
         function showToast(message) { notification.show(message); }
-        function closeStudio() { els.studioDrawer.classList.remove("is-open"); els.studioScrim.classList.remove("is-open"); els.studioDrawer.setAttribute("aria-hidden","true"); document.body.classList.remove("drawer-open"); }
-        function openStudioDrawer() { els.studioDrawer.classList.add("is-open"); els.studioScrim.classList.add("is-open"); els.studioDrawer.setAttribute("aria-hidden","false"); document.body.classList.add("drawer-open"); headerNavigation.close(); }
+        function closeStudio() { els.studioDrawer.classList.remove("is-open"); els.studioScrim.classList.remove("is-open"); els.studioDrawer.setAttribute("aria-hidden","true"); els.studioDrawer.inert = true; document.body.classList.remove("drawer-open"); }
+        function openStudioDrawer() { els.studioDrawer.inert = false; els.studioDrawer.classList.add("is-open"); els.studioScrim.classList.add("is-open"); els.studioDrawer.setAttribute("aria-hidden","false"); document.body.classList.add("drawer-open"); headerNavigation.close(); renderStudio(true); }
         function openAuth() {
           els.authFormError.textContent = "";
           els.authEmail.value = cloud?.config?.adminEmail || "";

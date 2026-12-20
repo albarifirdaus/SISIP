@@ -287,8 +287,10 @@
   }
   function imageMarkup(path, alt, className, fallbackName) {
     const src = publicImage(path);
+    const isAvatar = /\bavatar\b/i.test(String(className || ""));
+    const dims = isAvatar ? 'width="88" height="88"' : 'width="600" height="800"';
     return src
-      ? `<img class="${className}" src="${esc(src)}" alt="${esc(alt || "")}" loading="lazy" />`
+      ? `<img class="${className}" src="${esc(src)}" ${dims} alt="${esc(alt || "")}" loading="lazy" decoding="async" />`
       : `<div class="${className}-fallback" aria-hidden="true">${esc(initials(fallbackName || alt))}</div>`;
   }
   function normaliseSocialLinks(raw) {
@@ -440,7 +442,7 @@
     const level = compact(curator?.trustLevel || "emerging").toLowerCase();
     const label = level === "editorial" ? "COMOOTD Editorial" : level === "verified" ? "Verified Curator" : "";
     if (!label) return "";
-    if (iconOnly) return `<span class="curator-trust-badge curator-trust-badge--icon ${level === "editorial" ? "is-editorial" : ""}" aria-label="${label}" title="${label}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.75 14.2 5l3.14-.1.82 3.04 2.6 1.77-1.07 2.95 1.07 2.95-2.6 1.77-.82 3.04-3.14-.1L12 22.55l-2.2-2.23-3.14.1-.82-3.04-2.6-1.77 1.07-2.95-1.07-2.95 2.6-1.77.82-3.04L9.8 5 12 2.75Z"/><path d="m8.25 12.35 2.35 2.35 5.15-5.2"/></svg></span>`;
+    if (iconOnly) return `<span class="curator-trust-badge curator-trust-badge--icon ${level === "editorial" ? "is-editorial" : ""}" role="img" aria-label="${label}" title="${label}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.75 14.2 5l3.14-.1.82 3.04 2.6 1.77-1.07 2.95 1.07 2.95-2.6 1.77-.82 3.04-3.14-.1L12 22.55l-2.2-2.23-3.14.1-.82-3.04-2.6-1.77 1.07-2.95-1.07-2.95 2.6-1.77.82-3.04L9.8 5 12 2.75Z"/><path d="m8.25 12.35 2.35 2.35 5.15-5.2"/></svg></span>`;
     if (level === "editorial") return `<span class="curator-trust-badge is-editorial">${label}</span>`;
     return `<span class="curator-trust-badge">${label}</span>`;
   }
@@ -708,7 +710,7 @@
           </div>
           ${publicBodyMetricsMarkup(curator)}
           ${profileSocialMarkup(curator)}
-          <div class="curator-profile-stats" aria-label="Statistik ${esc(curator.displayName)}">
+          <div class="curator-profile-stats" role="group" aria-label="Statistik ${esc(curator.displayName)}">
             <div class="curator-profile-stat" title="${totalLookCount} Looks"><strong data-curator-stat="looks">${compactCount(totalLookCount)}</strong><span>Looks</span></div>
             <div class="curator-profile-stat" title="${curator.followerCount} Followers"><strong data-curator-stat="followers">${compactCount(curator.followerCount)}</strong><span>Followers</span></div>
             <div class="curator-profile-stat" title="${totalLikes} Likes"><strong data-curator-stat="likes">${compactCount(totalLikes)}</strong><span>Likes</span></div>

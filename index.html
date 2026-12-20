@@ -42,7 +42,7 @@
     <link rel="stylesheet" href="/assets/pages/home.css?v=20260908-3" />
     <link rel="stylesheet" href="/assets/styles/architectural-redesign.css?v=20261220-9" />
     <link rel="stylesheet" href="/assets/pages/home-storefront.css?v=20261220-9" />
-    <link rel="stylesheet" href="/assets/styles/ui-polish.css?v=20261220-9" />
+    <link rel="stylesheet" href="/assets/styles/ui-polish.css?v=20261220-10" />
     <link rel="stylesheet" href="/assets/features/curator-studio.css?v=20261220-9" media="print" onload="this.media='all'" />
     <link rel="stylesheet" href="/assets/features/style-picker.css?v=20261220-9" media="print" onload="this.media='all'" />
     <link rel="stylesheet" href="/assets/features/directory-pagination.css?v=20261220-9" media="print" onload="this.media='all'" />
@@ -365,7 +365,7 @@
     </dialog>
 
     <div class="studio-scrim" id="studioScrim"></div>
-    <aside class="studio-drawer" id="studioDrawer" aria-label="COMOOTD Studio" aria-hidden="true">
+    <aside class="studio-drawer" id="studioDrawer" aria-label="COMOOTD Studio" aria-hidden="true" inert>
       <div class="studio-top">
         <div><p class="eyebrow" id="studioModeLabel" style="margin:0;color:var(--clay)">Local prototype</p><h2 class="studio-title">COMOOTD Studio</h2></div>
         <div class="studio-top-actions"><button class="small-button muted" id="logoutStudioButton" type="button" hidden>Keluar</button><button class="icon-button" id="closeStudioButton" type="button" aria-label="Tutup COMOOTD Studio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg></button></div>
@@ -445,7 +445,7 @@
               <label><span>Tujuan saat banner diklik</span><input id="campaignBannerLink" type="text" maxlength="500" placeholder="/looks atau https://..." /></label>
               <label><span>Deskripsi gambar</span><input id="campaignBannerAlt" type="text" maxlength="240" placeholder="Contoh: Campaign Ramadan COMOOTD" /></label>
               <label><span>Posisi foto</span><select id="campaignBannerFocal"><option value="center">Crop Tengah</option><option value="top">Crop Atas</option><option value="bottom">Crop Bawah</option><option value="left">Crop Kiri</option><option value="right">Crop Kanan</option></select></label>
-              <img class="campaign-banner-preview" id="campaignBannerPreview" alt="Preview banner campaign" hidden />
+              <img class="campaign-banner-preview" id="campaignBannerPreview" width="480" height="270" loading="lazy" decoding="async" alt="Preview banner campaign" hidden />
               <p class="new-series-status" id="campaignBannerStatus" aria-live="polite"></p>
               <p class="form-error" id="campaignBannerError" role="alert"></p>
               <button class="small-button" id="saveCampaignBannerButton" type="submit">Simpan banner campaign</button>
@@ -610,17 +610,17 @@
     <script defer src="/assets/features/directory-pagination.js?v=20260911-1"></script>
     <script defer src="/assets/pages/catalogue-directory.js?v=20261220-9"></script>
     <script defer src="/assets/admin/bulk-import.js?v=20261220-9"></script>
-    <script defer src="/assets/components/catalog-media.js?v=20261220-9"></script>
+    <script defer src="/assets/components/catalog-media.js?v=20261220-10"></script>
     <script defer src="/config.js"></script>
     <script defer src="/assets/services/supabase.js?v=20261220-1"></script>
     <script defer src="/assets/features/authentication.js?v=20260910-2"></script>
-    <script defer src="/assets/features/look-likes.js"></script>
-    <script defer src="/assets/features/privacy-center.js"></script>
+    <script defer src="/assets/features/look-likes.js?v=20261220-10"></script>
+    <script defer src="/assets/features/privacy-center.js?v=20261220-10"></script>
     <script defer src="/assets/features/platform-insights.js?v=20261220-2"></script>
     <script defer src="/assets/features/member-retention.js?v=20261220-1"></script>
-    <script defer src="/assets/pages/home.js?v=20261220-9"></script>
+    <script defer src="/assets/pages/home.js?v=20261220-10"></script>
     <script defer src="/assets/features/curator-drafts.js?v=20260909-2"></script>
-    <script defer src="/assets/features/curator-studio.js?v=20261220-9"></script>
+    <script defer src="/assets/features/curator-studio.js?v=20261220-10"></script>
     <script defer src="/assets/features/style-picker.js?v=20260910-1"></script>
     <script defer src="/assets/features/social-action-help.js?v=20260909-1"></script>
   </body>
