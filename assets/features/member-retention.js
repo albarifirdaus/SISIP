@@ -74,7 +74,7 @@
 
     function followButton(curatorId) {
       const followed = state.followedCuratorIds.has(String(curatorId));
-      return `<button class="curator-share-button retention-follow-button${followed ? " is-followed" : ""}" type="button" data-retention-follow="${esc(curatorId)}" aria-pressed="${followed}">${followed ? "Mengikuti" : "Ikuti curator"} ${followed ? "✓" : "+"}</button>`;
+      return `<button class="curator-share-button retention-follow-button${followed ? " is-followed" : ""}" type="button" data-retention-follow="${esc(curatorId)}" aria-pressed="${followed}">${followed ? "Mengikuti ✓" : "Ikuti"}</button>`;
     }
 
     async function toggleSave(type, id, collectionId = null) {

@@ -1549,18 +1549,23 @@
         function closeContentDialogs(except = null) {
           withContentRouteSync(() => [els.lookModal, els.productModal, els.articleModal].forEach((dialog) => { if (dialog && dialog !== except && dialog.open) dialog.close(); }));
         }
-        function contentReturnPath() {
+        function isCuratorRoutePath(pathname = window.location.pathname) {
+          const parts = String(pathname || "").split("/").filter(Boolean);
+          return parts[0] === "curators" && (parts.length === 1 || parts.length === 2);
+        }
+        function contentReturnPath(explicitReturn = "") {
+          if (typeof explicitReturn === "string" && explicitReturn.startsWith("/")) return explicitReturn;
           const stateReturn = typeof window.history.state?.contentReturn === "string" ? window.history.state.contentReturn : "";
           if (stateReturn) return stateReturn;
           const currentDirectory = readDirectoryRoute();
-          if (currentDirectory) return `${window.location.pathname}${window.location.search}`;
+          if (currentDirectory || isCuratorRoutePath()) return `${window.location.pathname}${window.location.search}`;
           return "/";
         }
-        function navigateToContent(type, entry, { variantId = "", replace = false } = {}) {
+        function navigateToContent(type, entry, { variantId = "", replace = false, returnPath = "" } = {}) {
           if (readDirectoryRoute()) directoryPage.remember();
           const url = contentRouteUrl(type, entry, variantId);
           if (`${window.location.pathname}${window.location.search}` !== `${url.pathname}${url.search}`) {
-            window.history[replace ? "replaceState" : "pushState"]({ comootdContent: true, contentReturn: contentReturnPath() }, "", `${url.pathname}${url.search}`);
+            window.history[replace ? "replaceState" : "pushState"]({ comootdContent: true, contentReturn: contentReturnPath(returnPath) }, "", `${url.pathname}${url.search}`);
           }
           updateClientMetadata({ type, slug: contentEntitySlug(entry, type), variantId }, entry);
         }
@@ -1570,15 +1575,16 @@
             const returnPath = contentReturnPath();
             window.history.replaceState({}, "", returnPath);
             applyContentRoute();
+            window.dispatchEvent(new CustomEvent("comootd:route-return", { detail: { path: returnPath } }));
             return;
           }
-          updateClientMetadata();
+          if (!isCuratorRoutePath()) updateClientMetadata();
         }
         async function applyContentRoute({ notify = false } = {}) {
           if (renderRequestRoute()) { closeContentDialogs(); return; }
           if (renderDirectoryRoute()) { closeContentDialogs(); return; }
           const route = readContentRoute();
-          if (!route) { closeContentDialogs(); updateClientMetadata(); return; }
+          if (!route) { closeContentDialogs(); if (!isCuratorRoutePath()) updateClientMetadata(); return; }
           let entry = contentEntryForRoute(route);
           if (!entry && cloudEnabled()) {
             const routeUrl = location.href;
@@ -1596,7 +1602,7 @@
           else if (route.type === "product") openProduct(entry.id, { navigate: false, variantId: route.variantId });
           else openArticle(entry.id, { navigate: false });
         }
-        async function openLook(id, { navigate = true } = {}) {
+        async function openLook(id, { navigate = true, returnPath = "" } = {}) {
           let entry = state.looks.find((lookItem)=>lookItem.id===id);
           if (!entry && cloudEnabled()) {
             try { mergePublicCatalogue(await cloud.loadPublicContent("look",id,{byId:true})); entry=getLook(id); }
@@ -1605,7 +1611,7 @@
           if (!entry) return;
           void memberRetention.recordView("look", entry.id);
           void window.COMOOTDInsights?.track?.("look_view", "look", entry.id, `look:${entry.id}:${location.pathname}`);
-          if (navigate) { navigateToContent("look", entry); renderDirectoryRoute(); }
+          if (navigate) { navigateToContent("look", entry, { returnPath }); renderDirectoryRoute(); }
           else updateClientMetadata({ type:"look", slug:contentEntitySlug(entry,"look") }, entry);
           closeContentDialogs(els.lookModal);
           const itemsHtml = entry.items.map((item)=>{
@@ -2211,6 +2217,12 @@
           if (els.memberModal.open) els.memberModal.close();
           if (type === "look") openLook(id); else openProduct(id);
         });
+        window.addEventListener("comootd:open-curator-look", (event) => {
+          const id = String(event.detail?.id || "");
+          const returnPath = typeof event.detail?.returnPath === "string" ? event.detail.returnPath : "";
+          if (!id) return;
+          void openLook(id, { navigate: true, returnPath });
+        });
 
         els.search.addEventListener("input",()=>{ activeStyle="all"; renderStyleControls(); renderLooks(); });
         els.gender.addEventListener("change",renderLooks);
@@ -2443,7 +2455,7 @@
           if(variant){const route=readContentRoute(); const product=route?.type==="product"?contentEntryForRoute(route):null; if(product) openProduct(product.id,{variantId:variant.dataset.selectProductVariant,replace:true});}
         });
         document.getElementById("journalGrid").addEventListener("click",(event)=>{ const button=event.target.closest("[data-open-article]"); if(button)openArticle(button.dataset.openArticle); });
-        [els.lookModal,els.articleModal,els.productModal].forEach((dialog)=>dialog.addEventListener("close",()=>{ if(!contentRouteSyncing&&readContentRoute()){window.history.replaceState({},"",contentReturnPath());applyContentRoute();} }));
+        [els.lookModal,els.articleModal,els.productModal].forEach((dialog)=>dialog.addEventListener("close",()=>{ if(!contentRouteSyncing&&readContentRoute()){const returnPath=contentReturnPath();window.history.replaceState({},"",returnPath);applyContentRoute();window.dispatchEvent(new CustomEvent("comootd:route-return",{detail:{path:returnPath}}));} }));
         window.addEventListener("popstate",()=>applyContentRoute({notify:true}));
         window.addEventListener("comootd:like-change",(event)=>{
           const detail=event?.detail || {};

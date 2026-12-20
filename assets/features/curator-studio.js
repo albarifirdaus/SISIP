@@ -18,8 +18,10 @@
   // another decision the curator has to make in the editor.
   const DEFAULT_LOOK_TONE = "carbon";
   const HEART_ICON = `<svg class="curator-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg>`;
+  const HEART_MINI_ICON = `<svg class="curator-mini-heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg>`;
   const SHARE_ICON = `<svg class="curator-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m21 3-7.7 18-3.15-7.15L3 10.7 21 3Z"/><path d="m10.15 13.85 4.35-4.35"/></svg>`;
   const ARROW_ICON = `<svg class="curator-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`;
+  const BACK_ICON = `<svg class="curator-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>`;
   const SOCIAL_LABELS = {
     instagram: "Instagram",
     tiktok: "TikTok",
@@ -88,7 +90,9 @@
   };
   const curatorFilters = { q:"", tag:"all", sort:"popular" };
   const curatorFilterDefaults = { ...curatorFilters };
-  const directoryPages = new Map(), directoryPending = new Set(), routeScroll = new Map();
+  const profileFilters = { style:"all" };
+  const profileFilterDefaults = { ...profileFilters };
+  const directoryPages = new Map(), directoryPending = new Set(), routeScroll = new Map(), curatorStyleCache = new Map();
   let directoryResult = null, profileResult = null;
   const pagination = window.COMOOTDPagination;
   function mergeCatalogue(catalogue) {
@@ -108,11 +112,19 @@
       else {
         const catalogue=await cloud().loadPublicContent("curator",route.handle);
         const curator=catalogue?.curators?.[0];
-        result=curator ? await cloud().loadDirectoryPage("looks",pagination.page(),{creator:curator.userId,sort:"newest"}) : {entries:[],total:0,page:1,pageSize:24,catalogue:{},missing:true};
-        if(curator) result.catalogue.curators=[...result.catalogue.curators.filter(c=>c.id!==curator.id),curator];
+        const lookFilters={ creator:curator?.userId || "", sort:"newest" };
+        if (profileFilters.style && profileFilters.style !== "all") lookFilters.style = profileFilters.style;
+        result=curator ? await cloud().loadDirectoryPage("looks",pagination.page(),lookFilters) : {entries:[],total:0,page:1,pageSize:24,catalogue:{},missing:true};
+        if(curator) {
+          result.catalogue.curators=[...result.catalogue.curators.filter(c=>c.id!==curator.id),curator];
+          if (!lookFilters.style) {
+            const discovered = [...new Set(asArray(result.entries).flatMap((entry) => normaliseLook(entry).styles || []))];
+            if (discovered.length) curatorStyleCache.set(route.handle, [...new Set([...(curatorStyleCache.get(route.handle) || []), ...discovered])]);
+          }
+        }
       }
       directoryPages.set(key,result);
-      if(directoryPages.size>5) directoryPages.delete(directoryPages.keys().next().value);
+      if(directoryPages.size>8) directoryPages.delete(directoryPages.keys().next().value);
     } catch(error) {
       console.warn("Curator directory load failed",error);
       directoryPages.set(key,{error:true});
@@ -338,6 +350,7 @@
     const primaryLink = marketplaceLinks.find((link) => link.isPrimary) || marketplaceLinks[0] || { marketplace:legacyPlatform, affiliateUrl:legacyUrl };
     return {
       id: raw.id || "",
+      productId: String(raw.productId || raw.product_id || ""),
       category: compact(raw.category || raw.category_label || "other") || "other",
       name: compact(raw.name || raw.productName || raw.product_name || raw.label || ""),
       colorLabel: compact(raw.colorLabel || raw.color_label || raw.variantName || raw.variant_name || ""),
@@ -370,7 +383,7 @@
       status: compact(raw.status || "published").toLowerCase(),
       popularity: Number(raw.popularity || raw.likeCount || raw.like_count || 0) || 0,
       publishedAt: raw.publishedAt || raw.published_at || raw.createdAt || raw.created_at || "",
-      items: asArray(raw.items || raw.look_reference_items || raw.referenceItems).map(normaliseReference).filter((item) => item.name || item.affiliateUrl)
+      items: asArray(raw.items || raw.look_reference_items || raw.referenceItems).map(normaliseReference).filter((item) => item.name || item.affiliateUrl || item.productId)
     };
   }
   function allCurators() {
@@ -399,7 +412,7 @@
   function publishedOwnLookCount() { return ownCuratorLooks().filter((look) => look.status === "published").length; }
   function cardImageForCurator(curator) {
     const latest = curatorLooks(curator).sort((a, b) => String(b.publishedAt).localeCompare(String(a.publishedAt)))[0];
-    return curator.coverImagePath || latest?.coverImage || curator.avatarPath || "";
+    return latest?.coverImage || curator.coverImagePath || curator.avatarPath || "";
   }
   function humanDate(value) {
     if (!value) return "Baru diterbitkan";
@@ -524,10 +537,44 @@
     </section>`;
     window.COMOOTDSyncDiscoveryRails?.();
   }
+  function compactCount(value) {
+    const numeric = Math.max(0, Number(value) || 0);
+    if (numeric >= 1000000) return `${(numeric / 1000000).toFixed(numeric >= 10000000 ? 0 : 1).replace(/\.0$/, "")}m`;
+    if (numeric >= 1000) return `${(numeric / 1000).toFixed(numeric >= 10000 ? 0 : 1).replace(/\.0$/, "")}k`;
+    return String(numeric);
+  }
+  function formatRupiah(value) {
+    const numeric = Math.round(Number(value) || 0);
+    return numeric > 0 ? `Rp${numeric.toLocaleString("id-ID")}` : "";
+  }
+  function lookTotalPrice(look) {
+    const productsById = new Map(asArray(state.catalogue.products).map((entry) => [String(entry.id || ""), entry]));
+    return asArray(look?.items).reduce((sum, item) => {
+      const direct = Number(item?.price || 0);
+      if (direct > 0) return sum + direct;
+      const linked = item?.productId ? productsById.get(String(item.productId)) : null;
+      const linkedPrice = Number(linked?.price ?? linked?.priceIdr ?? linked?.price_idr ?? 0);
+      return linkedPrice > 0 ? sum + linkedPrice : sum;
+    }, 0);
+  }
+  function curatorProfileStyles(curator, looks) {
+    const cached = curatorStyleCache.get(curator.handle) || [];
+    const fromLooks = asArray(looks).flatMap((look) => look.styles || []);
+    const fromAll = curatorLooks(curator).flatMap((look) => look.styles || []);
+    const official = new Set(activeStyleOptions().map((tag) => tag.toLowerCase()));
+    const fromProfileTags = (curator.jobTags || []).filter((tag) => official.has(tag.toLowerCase()));
+    const combined = [...new Set([...cached, ...fromLooks, ...fromAll, ...fromProfileTags])].filter(Boolean);
+    if (profileFilters.style && profileFilters.style !== "all" && !combined.some((tag) => tag.toLowerCase() === profileFilters.style.toLowerCase())) {
+      combined.push(profileFilters.style);
+    }
+    return combined;
+  }
   function profileSocialMarkup(curator) {
     const socials = curator.socials.filter((social) => /^https:\/\//i.test(social.url));
     const follow = window.COMOOTDRetentionInstance?.followButton?.(curator.userId) || "";
-    return `<div class="curator-socials">${socials.map((social) => `<a class="curator-social-link" href="${esc(social.url)}" target="_blank" rel="noopener noreferrer" aria-label="Buka ${esc(socialLabel(social.platform))} ${esc(curator.displayName)}" title="${esc(socialLabel(social.platform))}">${socialIcon(social.platform)}</a>`).join("")}${follow}<button type="button" class="curator-share-button" data-share-curator="${esc(curator.handle)}">Bagikan profil ↗</button></div>`;
+    const socialLinks = socials.map((social) => `<a class="curator-social-link" href="${esc(social.url)}" target="_blank" rel="noopener noreferrer" aria-label="Buka ${esc(socialLabel(social.platform))} ${esc(curator.displayName)}" title="${esc(socialLabel(social.platform))}">${socialIcon(social.platform)}</a>`).join("");
+    const shareButton = `<button type="button" class="curator-share-button curator-share-icon-button" data-share-curator="${esc(curator.handle)}" aria-label="Bagikan profil ${esc(curator.displayName)}" title="Bagikan profil">${SHARE_ICON}</button>`;
+    return `<div class="curator-socials curator-profile-actions">${socialLinks}${follow}${shareButton}</div>`;
   }
   function publicBodyMetricsMarkup(curator) {
     if (!curator) return "";
@@ -539,18 +586,28 @@
   function lookCardMarkup(look) {
     const cover = publicImage(look.coverImage);
     const liked = state.liked.has(look.id);
-    return `<article class="curator-look-card image-frame--${imageAspect(look.coverAspect || look.coverImage, "portrait")}">
-      ${cover ? `<div class="curator-card-media"><img ${window.COMOOTDImageOptimizer?.attributes(cover)||''} src="${esc(cover)}" alt="${esc(look.coverAlt || look.title)}" loading="lazy" /></div>` : ""}
-      <div class="curator-look-card-top"><span class="eyebrow">${esc(look.gender)}</span><span class="curator-look-card-meta">${esc(humanDate(look.publishedAt))}</span></div>
-      <div class="curator-look-card-content"><h3 class="curator-look-card-title">${esc(look.title)}</h3>
-        <p class="curator-look-card-meta">${esc(look.styles.slice(0, 3).join(" · ") || "Curated look")}</p>
-        ${publicBodyMetricsMarkup(look.creator)}
+    const aspect = imageAspect(look.coverAspect || look.coverImage, "portrait");
+    const totalPrice = lookTotalPrice(look);
+    const priceLabel = formatRupiah(totalPrice);
+    const itemCount = asArray(look.items).length;
+    const subtitle = look.styles.length ? look.styles.slice(0, 2).join(" · ") : look.gender;
+    return `<article class="curator-look-card image-frame--${aspect}">
+      <div class="curator-look-media">
+        ${cover ? `<img ${window.COMOOTDImageOptimizer?.attributes(cover)||''} src="${esc(cover)}" alt="${esc(look.coverAlt || look.title)}" loading="lazy" />` : `<div class="curator-look-media-fallback" aria-hidden="true">${esc(initials(look.title))}</div>`}
+        <button class="curator-icon-button curator-look-like-fab" type="button" data-toggle-curator-like="${esc(look.id)}" aria-pressed="${liked ? "true" : "false"}" aria-label="${liked ? "Batalkan suka" : "Sukai"} ${esc(look.title)}" title="${liked ? "Disukai" : "Sukai look"}">${HEART_ICON}</button>
       </div>
-      <div class="curator-look-card-actions">
-        <a class="curator-look-open" href="/looks/${encodeURIComponent(look.slug)}" aria-label="Buka ${esc(look.title)}"><span>Lihat look</span>${ARROW_ICON}</a>
-        <button class="curator-icon-button" type="button" data-toggle-curator-like="${esc(look.id)}" aria-pressed="${liked ? "true" : "false"}" aria-label="Sukai ${esc(look.title)}">${HEART_ICON}<span>${look.popularity}</span></button>
-        <button class="curator-icon-button" type="button" data-share-curator-look="${esc(look.id)}" aria-label="Bagikan ${esc(look.title)}" title="Bagikan look">${SHARE_ICON}</button>
+      <div class="curator-look-body">
+        <div class="curator-look-row-top">
+          <h3 class="curator-look-card-title">${esc(look.title)}</h3>
+          <span class="curator-look-likes" aria-label="${look.popularity} likes" title="${look.popularity} likes">${HEART_MINI_ICON}<span data-curator-look-like-count="${esc(look.id)}">${compactCount(look.popularity)}</span></span>
+        </div>
+        <p class="curator-look-card-meta">${esc(subtitle)}</p>
+        <div class="curator-look-price-row">
+          ${priceLabel ? `<strong class="curator-look-price">${esc(priceLabel)}</strong>` : ""}
+          <span class="curator-look-item-count">${itemCount ? `${itemCount} item` : esc(look.gender)}</span>
+        </div>
       </div>
+      <a class="curator-look-open" href="/looks/${encodeURIComponent(look.slug)}" data-curator-open-look="${esc(look.id)}" aria-label="Buka ${esc(look.title)}"><span>Lihat look</span></a>
     </article>`;
   }
   function routeBarMarkup() {
@@ -577,24 +634,60 @@
     </main></div>`;
   }
   function profileMarkup(curator) {
-    const looks = profileResult ? profileResult.entries.map(normaliseLook) : curatorLooks(curator).sort((a, b) => String(b.publishedAt).localeCompare(String(a.publishedAt)));
-    const totalLikes = curator.totalLikes ?? looks.reduce((total, look) => total + look.popularity, 0);
-    return `<div class="curator-route-shell">${routeBarMarkup()}<main class="curator-route-body">
-      <section class="curator-profile-hero" aria-labelledby="curatorProfileTitle" data-insight-curator-id="${esc(curator.userId)}">
-        <div class="curator-profile-identity">
-          ${imageMarkup(curator.avatarPath, `Foto ${curator.displayName}`, "curator-profile-avatar", curator.displayName)}
-          <div class="curator-profile-heading"><p class="eyebrow" style="color:var(--clay)">COMOOTD CURATOR</p><h1 class="curator-profile-title" id="curatorProfileTitle">${esc(curator.displayName)}</h1><p class="curator-profile-handle">@${esc(curator.handle)}</p></div>
+    const rawLooks = profileResult ? profileResult.entries.map(normaliseLook) : curatorLooks(curator).sort((a, b) => String(b.publishedAt).localeCompare(String(a.publishedAt)));
+    const activeStyle = profileFilters.style || "all";
+    const looks = !profileResult && activeStyle !== "all"
+      ? rawLooks.filter((look) => look.styles.some((tag) => tag.toLowerCase() === activeStyle.toLowerCase()))
+      : rawLooks;
+    const totalLookCount = curator.lookCount ?? (activeStyle === "all" ? (profileResult?.total ?? rawLooks.length) : curatorLooks(curator).length);
+    const visibleLookTotal = profileResult ? profileResult.total : looks.length;
+    const totalLikes = curator.totalLikes ?? rawLooks.reduce((total, look) => total + look.popularity, 0);
+    const bannerSrc = publicImage(cardImageForCurator(curator));
+    const verifiedBadge = trustBadgeMarkup(curator, true);
+    const subtitleParts = [`@${curator.handle}`, ...curator.jobTags.slice(0, 2)].filter(Boolean);
+    const stylePills = curatorProfileStyles(curator, rawLooks);
+    const stylePillsMarkup = stylePills.length
+      ? `<div class="curator-style-pills" role="group" aria-label="Filter style katalog"><button class="curator-style-pill${activeStyle === "all" ? " is-active" : ""}" type="button" data-curator-profile-style="all" aria-pressed="${activeStyle === "all" ? "true" : "false"}">Semua</button>${stylePills.map((tag) => {
+          const selected = activeStyle.toLowerCase() === tag.toLowerCase();
+          return `<button class="curator-style-pill${selected ? " is-active" : ""}" type="button" data-curator-profile-style="${esc(tag)}" aria-pressed="${selected ? "true" : "false"}">${esc(tag)}</button>`;
+        }).join("")}</div>`
+      : "";
+    return `<div class="curator-route-shell curator-route-shell--profile">${routeBarMarkup()}<main class="curator-route-body curator-route-body--profile">
+      <section class="curator-profile-hero" aria-labelledby="curatorProfileTitle" data-insight-curator-id="${esc(curator.userId)}" data-curator-profile-handle="${esc(curator.handle)}">
+        <div class="curator-profile-banner${bannerSrc ? "" : " is-fallback"}">
+          ${bannerSrc ? `<img class="curator-profile-banner-img" ${window.COMOOTDImageOptimizer?.attributes(bannerSrc)||''} src="${esc(bannerSrc)}" alt="" aria-hidden="true" />` : ""}
+          <button class="curator-profile-back" type="button" data-curator-directory aria-label="Kembali ke daftar kurator" title="Kembali ke daftar kurator">${BACK_ICON}</button>
         </div>
-        <div class="curator-profile-side">
-          <div class="curator-profile-intro">${trustBadgeMarkup(curator)}<p class="curator-profile-bio">${esc(curator.bio || "Personal edits, styled with intention.")}</p></div>
-          ${curator.jobTags.length ? `<div class="curator-profile-tags">${curator.jobTags.map((tag) => `<span class="curator-tag">${esc(tag)}</span>`).join("")}</div>` : ""}
+        <div class="curator-profile-main">
+          <div class="curator-profile-avatar-wrap">
+            ${imageMarkup(curator.avatarPath, `Foto ${curator.displayName}`, "curator-profile-avatar", curator.displayName)}
+          </div>
+          <div class="curator-profile-identity">
+            <div class="curator-profile-name-row">
+              <h1 class="curator-profile-title" id="curatorProfileTitle">${esc(curator.displayName)}</h1>
+              ${verifiedBadge}
+            </div>
+            <p class="curator-profile-subtitle">${esc(subtitleParts.join(" · "))}</p>
+          </div>
+          <div class="curator-profile-intro">
+            <p class="curator-profile-bio">${esc(curator.bio || "Personal edits, styled with intention.")}</p>
+          </div>
           ${publicBodyMetricsMarkup(curator)}
           ${profileSocialMarkup(curator)}
-          <div class="curator-profile-stats"><div class="curator-profile-stat"><strong>${looks.length}</strong><span>Published looks</span></div><div class="curator-profile-stat"><strong>${totalLikes}</strong><span>Community likes</span></div><div class="curator-profile-stat"><strong>${curator.followerCount}</strong><span>Followers</span></div></div>
+          <div class="curator-profile-stats" aria-label="Statistik ${esc(curator.displayName)}">
+            <div class="curator-profile-stat" title="${totalLookCount} Looks"><strong data-curator-stat="looks">${compactCount(totalLookCount)}</strong><span>Looks</span></div>
+            <div class="curator-profile-stat" title="${curator.followerCount} Followers"><strong data-curator-stat="followers">${compactCount(curator.followerCount)}</strong><span>Followers</span></div>
+            <div class="curator-profile-stat" title="${totalLikes} Likes"><strong data-curator-stat="likes">${compactCount(totalLikes)}</strong><span>Likes</span></div>
+          </div>
         </div>
       </section>
-      <section aria-labelledby="curatorLookTitle"><div class="curator-profile-looks-head"><div><p class="eyebrow" style="color:var(--clay)">THE EDIT</p><h2 id="curatorLookTitle">Looks by ${esc(curator.displayName.split(" ")[0])}</h2></div><span class="eyebrow">${looks.length} CURATION${looks.length === 1 ? "" : "S"}</span></div>
-        ${looks.length ? `<div class="curator-look-grid">${looks.map(lookCardMarkup).join("")}</div>` : `<p class="curator-empty">Kurator ini sedang menyusun edit pertamanya. Cek lagi sebentar lagi.</p>`}
+      <section class="curator-catalog-section" aria-labelledby="curatorLookTitle">
+        <div class="curator-profile-looks-head">
+          <h2 id="curatorLookTitle">Curated Looks</h2>
+          <span class="curator-catalog-count">${visibleLookTotal} ${visibleLookTotal === 1 ? "look" : "looks"}</span>
+        </div>
+        ${stylePillsMarkup}
+        ${looks.length ? `<div class="curator-look-grid">${looks.map(lookCardMarkup).join("")}</div>` : `<div class="curator-empty">${activeStyle !== "all" ? `Belum ada look dengan style “${esc(activeStyle)}”. <button class="curator-inline-reset" type="button" data-curator-profile-style="all">Lihat semua look</button>` : "Kurator ini sedang menyusun edit pertamanya. Cek lagi sebentar lagi."}</div>`}
       </section>
       ${profileResult ? pagination.markup(profileResult.page,profileResult.total,24) : ""}
     </main></div>`;
@@ -626,13 +719,30 @@
     renderingRoute=true;
     try { renderRouteView(); } finally {renderingRoute=false;}
   }
+  function syncRouteMetadata(route, curator = null) {
+    if (route.type === "directory") {
+      document.title = "Curators — COMOOTD";
+    } else if (route.type === "profile") {
+      document.title = curator ? `${curator.displayName} (@${curator.handle}) — COMOOTD` : "Curator tidak ditemukan — COMOOTD";
+    }
+    if (pagination.page() > 1) document.title += ` · Page ${pagination.page()}`;
+    document.getElementById("canonicalUrl")?.setAttribute("href", pagination.canonical());
+    document.getElementById("openGraphUrl")?.setAttribute("content", pagination.canonical());
+    document.getElementById("openGraphTitle")?.setAttribute("content", document.title);
+    document.getElementById("twitterTitle")?.setAttribute("content", document.title);
+  }
   function renderRouteView() {
     const layer = document.getElementById("curatorRouteLayer");
     if (!layer) return;
     const route = routeInfo();
-    if (route.type === "none") { closeRoute(); return; }
+    if (route.type === "none") {
+      const keepForModal = state.routeOpen && typeof history.state?.contentReturn === "string" && history.state.contentReturn.startsWith("/curators");
+      if (!keepForModal) closeRoute();
+      return;
+    }
     const routePath = location.pathname+location.search;
-    Object.assign(curatorFilters,pagination.readFilters(curatorFilterDefaults));
+    if (route.type === "directory") Object.assign(curatorFilters, pagination.readFilters(curatorFilterDefaults));
+    else Object.assign(profileFilters, pagination.readFilters(profileFilterDefaults));
     const focused=document.activeElement, field=focused?.dataset?.curatorDirectoryFilter;
     const caret=field==="q" ? focused.selectionStart : null;
     const savedScroll=layer.scrollTop;
@@ -649,7 +759,21 @@
         layer.innerHTML=directoryMarkup();
         layer.querySelector(".curator-directory-grid").innerHTML='<p class="directory-loading" role="status">Memuat kurator…</p>';
         layer.querySelector(".curator-directory-result").textContent="";
-      } else layer.innerHTML='<main class="curator-route-body"><p role="status">Memuat profil…</p></main>';
+      } else {
+        const renderedHandle = layer.querySelector("[data-curator-profile-handle]")?.dataset.curatorProfileHandle || "";
+        const catalogSection = renderedHandle === route.handle ? layer.querySelector(".curator-catalog-section") : null;
+        if (catalogSection) {
+          catalogSection.querySelectorAll("[data-curator-profile-style]").forEach((pill) => {
+            const selected = (pill.dataset.curatorProfileStyle || "all").toLowerCase() === (profileFilters.style || "all").toLowerCase();
+            pill.classList.toggle("is-active", selected);
+            pill.setAttribute("aria-pressed", String(selected));
+          });
+          const grid = catalogSection.querySelector(".curator-look-grid, .curator-empty");
+          if (grid) grid.outerHTML = '<div class="curator-look-grid"><p class="directory-loading" role="status">Memuat kurasi…</p></div>';
+        } else {
+          layer.innerHTML='<main class="curator-route-body curator-route-body--profile"><p class="directory-loading" role="status">Memuat profil…</p></main>';
+        }
+      }
       if(field){const input=layer.querySelector(`[data-curator-directory-filter="${field}"]`);input?.focus({preventScroll:true});if(caret!==null) input?.setSelectionRange(caret,caret);}
       return;
     }
@@ -660,32 +784,32 @@
     }
     if(result) mergeCatalogue(result.catalogue);
     const routeChanged = state.renderedRoutePath !== routePath;
+    const sameProfilePath = route.type === "profile" && state.renderedRoutePath.split("?")[0] === location.pathname;
     layer.classList.add("is-open");
     state.routeOpen = true;
     document.body.classList.add("curator-route-open");
     if (route.type === "directory") {
       layer.innerHTML = directoryMarkup();
       if(directoryResult) layer.querySelector(".curator-directory-result").textContent=`${directoryResult.total} kurator ditemukan · Halaman ${directoryResult.page}`;
-      document.title = "Curators — COMOOTD";
+      syncRouteMetadata(route);
     } else {
       const curator = allCurators().find((entry) => entry.handle === route.handle);
       layer.innerHTML = curator ? profileMarkup(curator) : notFoundMarkup(route.handle);
-      if(curator) {
-        const stats=layer.querySelector(".curator-profile-stat strong");
-        if(stats) stats.textContent=curator.lookCount ?? profileResult?.total ?? 0;
-        const count=layer.querySelector(".curator-profile-looks-head > .eyebrow");
-        if(count) count.textContent=`${curator.lookCount ?? profileResult?.total ?? 0} CURATIONS`;
+      if (curator) {
+        const bannerImg = layer.querySelector(".curator-profile-banner-img");
+        if (bannerImg) bannerImg.addEventListener("error", () => bannerImg.remove(), { once: true });
+        const totalLooks = curator.lookCount ?? (profileFilters.style === "all" ? (profileResult?.total ?? 0) : curatorLooks(curator).length);
+        const lookStat = layer.querySelector('[data-curator-stat="looks"]');
+        if (lookStat) lookStat.textContent = compactCount(totalLooks);
+        const visibleCount = profileResult?.total ?? layer.querySelectorAll(".curator-look-card").length;
+        const count = layer.querySelector(".curator-catalog-count");
+        if (count) count.textContent = `${visibleCount} ${visibleCount === 1 ? "look" : "looks"}`;
+        void window.COMOOTDRetentionInstance?.recordView?.("curator", curator.userId);
       }
-      if (curator) void window.COMOOTDRetentionInstance?.recordView?.("curator", curator.userId);
-      document.title = curator ? `${curator.displayName} (@${curator.handle}) — COMOOTD` : "Curator tidak ditemukan — COMOOTD";
+      syncRouteMetadata(route, curator);
     }
-    if(pagination.page()>1) document.title+=` · Page ${pagination.page()}`;
-    document.getElementById("canonicalUrl")?.setAttribute("href",pagination.canonical());
-    document.getElementById("openGraphUrl")?.setAttribute("content",pagination.canonical());
-    document.getElementById("openGraphTitle")?.setAttribute("content",document.title);
-    document.getElementById("twitterTitle")?.setAttribute("content",document.title);
     state.renderedRoutePath = routePath;
-    layer.scrollTop=routeChanged ? routeScroll.get(routePath) || 0 : savedScroll;
+    layer.scrollTop = routeChanged ? (sameProfilePath ? savedScroll : (routeScroll.get(routePath) || 0)) : savedScroll;
     if(field){const input=layer.querySelector(`[data-curator-directory-filter="${field}"]`);input?.focus({preventScroll:true});if(caret!==null) input?.setSelectionRange(caret,caret);}
   }
   function goToCurator(handle) {
@@ -1196,9 +1320,54 @@
     profile.prepend(prompt);
   }
   function updateLookPopularity(id, amount) {
+    if (!amount) return;
+    const creatorIds = new Set();
+    let updatedPopularity = null;
     asArray(state.catalogue.looks).forEach((entry) => {
-      if (String(entry.id) === String(id)) entry.popularity = Math.max(0, (Number(entry.popularity) || 0) + amount);
+      if (String(entry.id) === String(id)) {
+        entry.popularity = Math.max(0, (Number(entry.popularity) || 0) + amount);
+        updatedPopularity = entry.popularity;
+        const cid = String(entry.creatorId || entry.creator_id || entry.creator?.userId || "");
+        if (cid) creatorIds.add(cid);
+      }
     });
+    directoryPages.forEach((cached) => {
+      asArray(cached?.entries).forEach((entry) => {
+        if (String(entry?.id) === String(id)) {
+          entry.popularity = Math.max(0, (Number(entry.popularity) || 0) + amount);
+          if (updatedPopularity === null) updatedPopularity = entry.popularity;
+          const cid = String(entry.creatorId || entry.creator_id || entry.creator?.userId || "");
+          if (cid) creatorIds.add(cid);
+        }
+      });
+    });
+    if (creatorIds.size) {
+      asArray(state.catalogue.curators).forEach((curator) => {
+        const cid = String(curator.userId || curator.user_id || curator.id || "");
+        if (creatorIds.has(cid) && typeof curator.totalLikes === "number") {
+          curator.totalLikes = Math.max(0, curator.totalLikes + amount);
+        }
+      });
+    }
+    const layer = document.getElementById("curatorRouteLayer");
+    if (layer && state.routeOpen) {
+      const liked = state.liked.has(String(id));
+      layer.querySelectorAll(`[data-toggle-curator-like="${CSS.escape(String(id))}"]`).forEach((btn) => {
+        btn.setAttribute("aria-pressed", String(liked));
+      });
+      if (updatedPopularity !== null) {
+        layer.querySelectorAll(`[data-curator-look-like-count="${CSS.escape(String(id))}"]`).forEach((node) => {
+          node.textContent = compactCount(updatedPopularity);
+        });
+      }
+      const renderedHandle = layer.querySelector("[data-curator-profile-handle]")?.dataset.curatorProfileHandle || "";
+      const renderedCurator = renderedHandle ? allCurators().find((item) => item.handle === renderedHandle) : null;
+      if (renderedCurator && creatorIds.has(renderedCurator.userId)) {
+        const likeStat = layer.querySelector('[data-curator-stat="likes"]');
+        const totalLikes = renderedCurator.totalLikes ?? curatorLooks(renderedCurator).reduce((total, look) => total + look.popularity, 0);
+        if (likeStat) likeStat.textContent = compactCount(totalLikes);
+      }
+    }
   }
   async function toggleLike(id, button) {
     if (!state.user) { showToast("Masuk terlebih dahulu untuk menyukai kurasi."); openAccount(); return; }
@@ -1444,7 +1613,26 @@
     const remove = event.target.closest("[data-delete-curator-look]");
     if (remove) { void deleteLook(remove.dataset.deleteCuratorLook, remove); return; }
     const like = event.target.closest("[data-toggle-curator-like]");
-    if (like) { toggleLike(like.dataset.toggleCuratorLike, like); return; }
+    if (like) { event.preventDefault(); event.stopPropagation(); toggleLike(like.dataset.toggleCuratorLike, like); return; }
+    const stylePill = event.target.closest("[data-curator-profile-style]");
+    if (stylePill) {
+      event.preventDefault();
+      profileFilters.style = stylePill.dataset.curatorProfileStyle || "all";
+      pagination.writeFilters(profileFilters, profileFilterDefaults);
+      renderRoute();
+      return;
+    }
+    const openLookLink = event.target.closest("[data-curator-open-look]");
+    if (openLookLink) {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button === 1) return;
+      event.preventDefault();
+      const lookId = String(openLookLink.dataset.curatorOpenLook || "");
+      if (!lookId) return;
+      const returnPath = location.pathname + location.search;
+      routeScroll.set(returnPath, document.getElementById("curatorRouteLayer")?.scrollTop || 0);
+      window.dispatchEvent(new CustomEvent("comootd:open-curator-look", { detail: { id: lookId, returnPath } }));
+      return;
+    }
     const shareCurator = event.target.closest("[data-share-curator]");
     if (shareCurator) { const curator = allCurators().find((item) => item.handle === shareCurator.dataset.shareCurator); if (curator) shareUrl(`${ROUTE_ROOT}/${curator.handle}`, `${curator.displayName} — COMOOTD`, `Lihat kurasi ${curator.displayName} di COMOOTD.`); return; }
     const shareLook = event.target.closest("[data-share-curator-look]");
@@ -1535,6 +1723,7 @@
   }
   function onKeydown(event) {
     if (document.getElementById("curatorStudioDialog")?.open) return;
+    if (document.querySelector("dialog[open]")) return;
     if (event.key === "Escape" && state.routeOpen) {
       event.preventDefault();
       closeRoute({ navigate: true });
@@ -1567,6 +1756,17 @@
       window.COMOOTDLookDrafts.mark(event.target.closest("[data-curator-look-form]"));
     }));
     window.addEventListener("popstate", renderRoute);
+    window.addEventListener("comootd:route-return", () => {
+      const route = routeInfo();
+      if (route.type === "none") return;
+      const routePath = location.pathname + location.search;
+      if (state.routeOpen && state.renderedRoutePath === routePath) {
+        const curator = route.type === "profile" ? allCurators().find((entry) => entry.handle === route.handle) : null;
+        syncRouteMetadata(route, curator);
+        return;
+      }
+      renderRoute();
+    });
     window.addEventListener("comootd:like-change", (event) => {
       const detail = event?.detail || {};
       if (detail.source === "curator" || !detail.lookId) return;
@@ -1574,7 +1774,7 @@
       if (detail.liked) state.liked.add(id); else state.liked.delete(id);
       updateLookPopularity(id, Number(detail.delta || 0));
       renderHome();
-      renderRoute();
+      if (routeInfo().type !== "none") renderRoute();
     });
     window.addEventListener("comootd:retention-change", (event) => {
       const followed = new Set((event?.detail?.followedCuratorIds || []).map(String));
@@ -1597,7 +1797,7 @@
         const active = followed.has(String(button.dataset.retentionFollow));
         button.classList.toggle("is-followed", active);
         button.setAttribute("aria-pressed", String(active));
-        button.textContent = active ? "Mengikuti ✓" : "Ikuti curator +";
+        button.textContent = active ? "Mengikuti ✓" : "Ikuti";
       });
     });
     installStudioCapture();
