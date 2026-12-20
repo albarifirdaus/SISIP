@@ -611,23 +611,28 @@
     return metrics.length ? `<div class="curator-profile-tags curator-profile-metrics" aria-label="Informasi tinggi dan berat curator">${metrics.map((metric) => `<span class="curator-tag">${esc(metric)}</span>`).join("")}</div>` : "";
   }
   function lookCardMarkup(look) {
-    const cover = publicImage(look.coverImage);
+    const galleryImages = [...new Set([
+      ...asArray(look.gallery).map((entry) => publicImage(entry?.image || entry?.path || entry?.url)),
+      publicImage(look.coverImage)
+    ].filter(Boolean))].slice(0, 3);
     const liked = state.liked.has(look.id);
     const aspect = imageAspect(look.coverAspect || look.coverImage, "portrait");
-    const totalPrice = lookTotalPrice(look);
-    const priceLabel = formatRupiah(totalPrice);
     const itemCount = asArray(look.items).length;
     const subtitle = look.styles.length ? look.styles.slice(0, 2).join(" · ") : look.gender;
+    const mediaMarkup = galleryImages.length > 1
+      ? `<div class="look-media-collage" data-count="${galleryImages.length}"><img class="look-media-collage__primary" ${window.COMOOTDImageOptimizer?.attributes(galleryImages[0])||''} src="${esc(galleryImages[0])}" width="600" height="800" alt="${esc(look.coverAlt || look.title)}" loading="lazy" decoding="async" /><span class="look-media-collage__support">${galleryImages.slice(1).map((src, idx) => `<img ${window.COMOOTDImageOptimizer?.attributes(src)||''} src="${esc(src)}" width="600" height="800" alt="${esc(`Foto ${idx + 2} ${look.title}`)}" loading="lazy" decoding="async" />`).join("")}</span></div>`
+      : (galleryImages[0]
+          ? `<img ${window.COMOOTDImageOptimizer?.attributes(galleryImages[0])||''} src="${esc(galleryImages[0])}" width="600" height="800" alt="${esc(look.coverAlt || look.title)}" loading="lazy" decoding="async" />`
+          : `<div class="curator-look-media-fallback" aria-hidden="true">${esc(initials(look.title))}</div>`);
     return `<article class="curator-look-card image-frame--${aspect}">
       <div class="curator-look-media">
-        ${cover ? `<img ${window.COMOOTDImageOptimizer?.attributes(cover)||''} src="${esc(cover)}" alt="${esc(look.coverAlt || look.title)}" loading="lazy" />` : `<div class="curator-look-media-fallback" aria-hidden="true">${esc(initials(look.title))}</div>`}
+        ${mediaMarkup}
       </div>
       <div class="curator-look-body">
         <h3 class="curator-look-card-title">${esc(look.title)}</h3>
         <p class="curator-look-card-meta">${esc(subtitle)}</p>
         <div class="curator-look-price-row">
           <div class="curator-look-price-meta">
-            ${priceLabel ? `<strong class="curator-look-price">${esc(priceLabel)}</strong>` : ""}
             <span class="curator-look-item-count">${itemCount ? `${itemCount} item` : esc(look.gender)}</span>
           </div>
           <button class="curator-icon-button curator-look-like-inline" type="button" data-toggle-curator-like="${esc(look.id)}" aria-pressed="${liked ? "true" : "false"}" aria-label="${liked ? "Batalkan suka" : "Sukai"} ${esc(look.title)}" title="${liked ? "Disukai" : "Sukai look"}">${HEART_ICON}<span data-curator-look-like-count="${esc(look.id)}">${compactCount(look.popularity)}</span></button>

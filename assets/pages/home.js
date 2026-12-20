@@ -976,7 +976,8 @@
             return;
           }
           els.lookGrid.innerHTML = entries.map((entry) => {
-            const totalPrice = getLookTotal(entry);
+            const isCuratorLook = entry.publisherType === "curator" || (entry.items || []).every((item) => !item?.productId);
+            const totalPrice = isCuratorLook ? 0 : getLookTotal(entry);
             const priceLabel = totalPrice > 0 ? money(totalPrice) : "";
             const primaryStyle = entry.styles?.[0] || entry.gender || "";
             const itemCount = (entry.items || []).length;
