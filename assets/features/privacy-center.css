@@ -1,33 +1,33 @@
-.privacy-banner{position:fixed;left:clamp(12px,3vw,36px);right:clamp(12px,3vw,36px);bottom:clamp(12px,2vw,24px);z-index:120;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:1.25rem;padding:1.15rem 1.35rem;border:1px solid rgba(247, 247, 242,.12);border-radius:20px;background:#1d2942;color:#f7f7f2;box-shadow:0 24px 64px rgba(21, 21, 21,.28)}
+.privacy-banner{position:fixed;left:clamp(12px,3vw,36px);right:clamp(12px,3vw,36px);bottom:clamp(12px,2vw,24px);z-index:120;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:1.25rem;padding:1.15rem 1.35rem;border:1px solid rgba(255, 255, 255,.12);border-radius:20px;background:#111111;color:#ffffff;box-shadow:0 24px 64px rgba(17, 17, 17,.28)}
 .privacy-banner h2{margin:.2rem 0 .3rem;font-family:var(--sans,"Inter",sans-serif);font-size:clamp(1.05rem,2vw,1.3rem);font-weight:650;letter-spacing:-.02em}
-.privacy-banner p{max-width:680px;margin:.15rem 0;color:#988477;font-size:.84rem;line-height:1.55}
-.privacy-banner .eyebrow,.privacy-banner a{color:#b89a52}
+.privacy-banner p{max-width:680px;margin:.15rem 0;color:#9ca3af;font-size:.84rem;line-height:1.55}
+.privacy-banner .eyebrow,.privacy-banner a{color:#fbbf24}
 .privacy-banner a{display:inline-block;margin-top:.35rem;font:600 .78rem/1.2 var(--sans,"Inter",sans-serif)}
 .privacy-banner-actions{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:flex-end}
 .privacy-banner .small-button{white-space:nowrap}
 .privacy-center-section{margin-top:1rem}
 .privacy-center-head{display:flex;justify-content:space-between;align-items:end;gap:1rem}
 .privacy-center-head h3{margin:.2rem 0 0;font-family:var(--sans,"Inter",sans-serif);font-size:1.25rem;font-weight:700;letter-spacing:-.025em;line-height:1.2}
-.privacy-center-head a{font:600 .78rem/1.3 var(--sans,"Inter",sans-serif);color:#151515}
-.privacy-center-copy{color:#3f4143;font-size:.84rem;line-height:1.55}
+.privacy-center-head a{font:600 .78rem/1.3 var(--sans,"Inter",sans-serif);color:#111111}
+.privacy-center-copy{color:#4b5563;font-size:.84rem;line-height:1.55}
 .privacy-choice-form{display:grid;gap:.65rem;margin-top:1rem}
-.privacy-choice{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1rem;align-items:center;padding:.95rem 1.05rem;border:1px solid rgba(21, 21, 21,.085);border-radius:14px;background:#f1ebdd}
+.privacy-choice{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1rem;align-items:center;padding:.95rem 1.05rem;border:1px solid rgba(17, 17, 17,.085);border-radius:14px;background:#d8dadd}
 .privacy-choice span{display:grid;gap:.2rem}
-.privacy-choice strong{font-size:.88rem;font-weight:600;color:#151515}
-.privacy-choice small{color:#8b8d8f;font-size:.78rem;line-height:1.45}
-.privacy-choice input{width:20px;height:20px;accent-color:#1d2942}
-.privacy-policy-check{display:flex;gap:.6rem;align-items:flex-start;font-size:.8rem;color:#3f4143}
-.privacy-policy-check input{margin-top:.15rem;accent-color:#1d2942}
-.privacy-policy-check a{text-decoration:underline;color:#151515}
-.privacy-status{min-height:1.2em;margin:.1rem 0;color:#3f4143;font:500 .78rem/1.4 var(--sans,"Inter",sans-serif)}
+.privacy-choice strong{font-size:.88rem;font-weight:600;color:#111111}
+.privacy-choice small{color:#6b7280;font-size:.78rem;line-height:1.45}
+.privacy-choice input{width:20px;height:20px;accent-color:#111111}
+.privacy-policy-check{display:flex;gap:.6rem;align-items:flex-start;font-size:.8rem;color:#4b5563}
+.privacy-policy-check input{margin-top:.15rem;accent-color:#111111}
+.privacy-policy-check a{text-decoration:underline;color:#111111}
+.privacy-status{min-height:1.2em;margin:.1rem 0;color:#4b5563;font:500 .78rem/1.4 var(--sans,"Inter",sans-serif)}
 .privacy-data-actions{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-top:1.25rem}
-.privacy-data-actions article{padding:1rem 1.05rem;border:1px solid rgba(21, 21, 21,.085);border-radius:14px;background:#f7f7f2}
+.privacy-data-actions article{padding:1rem 1.05rem;border:1px solid rgba(17, 17, 17,.085);border-radius:14px;background:#ffffff}
 .privacy-data-actions h4{margin:0 0 .3rem;font-size:.94rem;font-weight:650}
-.privacy-data-actions p{min-height:3.2em;margin:.2rem 0 .9rem;color:#8b8d8f;font-size:.8rem;line-height:1.45}
-.privacy-danger{border-color:#cbb89d!important;background:#f1ebdd!important}
-.privacy-delete-confirm{margin-top:1rem;padding:1rem;border:1px solid #a43a32;border-radius:14px;background:#f1ebdd}
-.privacy-delete-confirm label{display:grid;gap:.4rem;margin:.75rem 0;font:600 .78rem/1.4 var(--sans,"Inter",sans-serif);color:#6d2635}
-.privacy-delete-confirm input{min-height:44px;padding:.65rem .8rem;border:1px solid #a43a32;border-radius:10px;background:#f7f7f2;font-size:15px}
+.privacy-data-actions p{min-height:3.2em;margin:.2rem 0 .9rem;color:#6b7280;font-size:.8rem;line-height:1.45}
+.privacy-danger{border-color:#d1d5db!important;background:#d8dadd!important}
+.privacy-delete-confirm{margin-top:1rem;padding:1rem;border:1px solid #dc2626;border-radius:14px;background:#d8dadd}
+.privacy-delete-confirm label{display:grid;gap:.4rem;margin:.75rem 0;font:600 .78rem/1.4 var(--sans,"Inter",sans-serif);color:#991b1b}
+.privacy-delete-confirm input{min-height:44px;padding:.65rem .8rem;border:1px solid #dc2626;border-radius:10px;background:#ffffff;font-size:15px}
 .privacy-delete-confirm>div{display:flex;gap:.55rem;flex-wrap:wrap}
 @media(max-width:700px){
   .privacy-banner{grid-template-columns:1fr;align-items:stretch;padding:1rem;border-radius:18px}
