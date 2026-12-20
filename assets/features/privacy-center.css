@@ -1,2 +1,39 @@
-.privacy-banner{position:fixed;left:clamp(12px,3vw,40px);right:clamp(12px,3vw,40px);bottom:clamp(12px,2vw,28px);z-index:120;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:1.5rem;padding:1.25rem 1.4rem;border:1px solid rgba(255,255,255,.2);border-radius:16px;background:#111;color:#fff;box-shadow:0 24px 70px rgba(0,0,0,.32)}.privacy-banner h2{margin:.25rem 0 .35rem;font-size:clamp(1.25rem,3vw,2rem);letter-spacing:-.04em}.privacy-banner p{max-width:720px;margin:.2rem 0;color:#d1d5db;line-height:1.55}.privacy-banner .eyebrow,.privacy-banner a{color:#fbbf24}.privacy-banner a{display:inline-block;margin-top:.4rem;font:600 .68rem/1.2 var(--mono);text-transform:uppercase}.privacy-banner-actions{display:flex;gap:.6rem;flex-wrap:wrap;justify-content:flex-end}.privacy-banner .small-button{white-space:nowrap}.privacy-center-section{margin-top:2rem}.privacy-center-head{display:flex;justify-content:space-between;align-items:end;gap:1rem}.privacy-center-head h3{margin:.25rem 0 0;font-size:clamp(1.7rem,5vw,3rem);line-height:.92}.privacy-center-head a{font:600 .68rem/1.3 var(--mono);text-transform:uppercase}.privacy-center-copy{color:var(--ink-soft)}.privacy-choice-form{display:grid;gap:.75rem;margin-top:1rem}.privacy-choice{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1rem;align-items:center;padding:1rem;border:1px solid var(--line);border-radius:14px;background:#fff}.privacy-choice span{display:grid;gap:.25rem}.privacy-choice small{color:var(--taupe);line-height:1.45}.privacy-choice input{width:22px;height:22px;accent-color:#111}.privacy-policy-check{display:flex;gap:.6rem;align-items:flex-start;font-size:.78rem}.privacy-policy-check input{margin-top:.15rem;accent-color:#111}.privacy-policy-check a{text-decoration:underline}.privacy-status{min-height:1.2em;margin:.1rem 0;color:var(--taupe);font:500 .68rem/1.4 var(--mono);text-transform:uppercase}.privacy-data-actions{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-top:1.4rem}.privacy-data-actions article{padding:1rem;border:1px solid var(--line);border-radius:14px;background:#fff}.privacy-data-actions h4{margin:0 0 .35rem;font-size:1.05rem}.privacy-data-actions p{min-height:3.8em;margin:.2rem 0 1rem;color:var(--taupe);font-size:.78rem;line-height:1.45}.privacy-danger{border-color:#d9a5a0!important}.privacy-delete-confirm{margin-top:1rem;padding:1rem;border:1px solid #b42318;border-radius:14px;background:#fff6f5}.privacy-delete-confirm label{display:grid;gap:.4rem;margin:.8rem 0;font:600 .7rem/1.4 var(--mono);text-transform:uppercase}.privacy-delete-confirm input{min-height:46px;padding:.7rem;border:1px solid #b42318;border-radius:8px;background:#fff}.privacy-delete-confirm>div{display:flex;gap:.6rem;flex-wrap:wrap}
-@media(max-width:700px){.privacy-banner{grid-template-columns:1fr;align-items:stretch;padding:1rem}.privacy-banner-actions{justify-content:stretch}.privacy-banner-actions .small-button{flex:1}.privacy-center-head{align-items:flex-start;flex-direction:column}.privacy-data-actions{grid-template-columns:1fr}.privacy-data-actions p{min-height:0}}
+.privacy-banner{position:fixed;left:clamp(12px,3vw,36px);right:clamp(12px,3vw,36px);bottom:clamp(12px,2vw,24px);z-index:120;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:1.25rem;padding:1.15rem 1.35rem;border:1px solid rgba(255,255,255,.12);border-radius:20px;background:#141414;color:#ffffff;box-shadow:0 24px 64px rgba(0,0,0,.28)}
+.privacy-banner h2{margin:.2rem 0 .3rem;font-family:var(--sans,"Inter",sans-serif);font-size:clamp(1.05rem,2vw,1.3rem);font-weight:650;letter-spacing:-.02em}
+.privacy-banner p{max-width:680px;margin:.15rem 0;color:#d4d4d8;font-size:.84rem;line-height:1.55}
+.privacy-banner .eyebrow,.privacy-banner a{color:#fbbf24}
+.privacy-banner a{display:inline-block;margin-top:.35rem;font:600 .78rem/1.2 var(--sans,"Inter",sans-serif)}
+.privacy-banner-actions{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:flex-end}
+.privacy-banner .small-button{white-space:nowrap}
+.privacy-center-section{margin-top:1rem}
+.privacy-center-head{display:flex;justify-content:space-between;align-items:end;gap:1rem}
+.privacy-center-head h3{margin:.2rem 0 0;font-family:var(--sans,"Inter",sans-serif);font-size:1.25rem;font-weight:700;letter-spacing:-.025em;line-height:1.2}
+.privacy-center-head a{font:600 .78rem/1.3 var(--sans,"Inter",sans-serif);color:#111111}
+.privacy-center-copy{color:#52525b;font-size:.84rem;line-height:1.55}
+.privacy-choice-form{display:grid;gap:.65rem;margin-top:1rem}
+.privacy-choice{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1rem;align-items:center;padding:.95rem 1.05rem;border:1px solid rgba(17,17,17,.085);border-radius:14px;background:#fafafa}
+.privacy-choice span{display:grid;gap:.2rem}
+.privacy-choice strong{font-size:.88rem;font-weight:600;color:#111111}
+.privacy-choice small{color:#71717a;font-size:.78rem;line-height:1.45}
+.privacy-choice input{width:20px;height:20px;accent-color:#141414}
+.privacy-policy-check{display:flex;gap:.6rem;align-items:flex-start;font-size:.8rem;color:#3f3f46}
+.privacy-policy-check input{margin-top:.15rem;accent-color:#141414}
+.privacy-policy-check a{text-decoration:underline;color:#111111}
+.privacy-status{min-height:1.2em;margin:.1rem 0;color:#52525b;font:500 .78rem/1.4 var(--sans,"Inter",sans-serif)}
+.privacy-data-actions{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-top:1.25rem}
+.privacy-data-actions article{padding:1rem 1.05rem;border:1px solid rgba(17,17,17,.085);border-radius:14px;background:#ffffff}
+.privacy-data-actions h4{margin:0 0 .3rem;font-size:.94rem;font-weight:650}
+.privacy-data-actions p{min-height:3.2em;margin:.2rem 0 .9rem;color:#71717a;font-size:.8rem;line-height:1.45}
+.privacy-danger{border-color:#fecaca!important;background:#fffafa!important}
+.privacy-delete-confirm{margin-top:1rem;padding:1rem;border:1px solid #f87171;border-radius:14px;background:#fef2f2}
+.privacy-delete-confirm label{display:grid;gap:.4rem;margin:.75rem 0;font:600 .78rem/1.4 var(--sans,"Inter",sans-serif);color:#991b1b}
+.privacy-delete-confirm input{min-height:44px;padding:.65rem .8rem;border:1px solid #f87171;border-radius:10px;background:#ffffff;font-size:15px}
+.privacy-delete-confirm>div{display:flex;gap:.55rem;flex-wrap:wrap}
+@media(max-width:700px){
+  .privacy-banner{grid-template-columns:1fr;align-items:stretch;padding:1rem;border-radius:18px}
+  .privacy-banner-actions{justify-content:stretch}
+  .privacy-banner-actions .small-button{flex:1}
+  .privacy-center-head{align-items:flex-start;flex-direction:column}
+  .privacy-data-actions{grid-template-columns:1fr}
+  .privacy-data-actions p{min-height:0}
+}
