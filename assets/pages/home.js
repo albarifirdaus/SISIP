@@ -745,6 +745,7 @@
           const entries = getHeroSlides();
           stopNewSeriesAutoplay();
           if (!entries.length) {
+            if (cloudEnabled() && els.newSeriesStage?.querySelector("[data-ssr-hero]")) return;
             els.newSeriesStage.innerHTML = `<div class="new-series-empty"><p>New Series akan hadir setelah look pertama dipublikasikan.</p></div>`;
             els.newSeriesDots.innerHTML = "";
             els.newSeriesPrev.disabled = true;
@@ -826,7 +827,14 @@
           if (!rail) return;
           rail.scrollBy({ left:discoveryRailStep(rail) * direction, behavior:"smooth" });
         }
-        window.COMOOTDSyncDiscoveryRails = () => requestAnimationFrame(syncDiscoveryRails);
+        let discoveryRailSyncRaf = 0;
+        window.COMOOTDSyncDiscoveryRails = () => {
+          if (discoveryRailSyncRaf) return;
+          discoveryRailSyncRaf = requestAnimationFrame(() => {
+            discoveryRailSyncRaf = 0;
+            syncDiscoveryRails();
+          });
+        };
         function renderPopular() {
           if (!els.popularGrid) return;
           const counts = new Map();
@@ -1498,7 +1506,25 @@
           const removed=[...usedNames].filter((name)=>!nextNames.has(name));
           if(removed.length) throw new Error("Warna yang sudah dipakai look tidak dapat dihapus atau diganti namanya. Edit look terkait terlebih dahulu.");
         }
-        function renderAll() { renderHeroCuratorStack(); renderMoodList(); renderPopular(); renderStyleControls(); renderLooks(); renderNewSeries(); renderJournal(); renderStorefrontVisuals(); renderStudio(); renderPersonalized(); }
+        let renderAllDeferredTimer = 0;
+        function renderAll() {
+          renderHeroCuratorStack();
+          renderNewSeries();
+          if (renderAllDeferredTimer) clearTimeout(renderAllDeferredTimer);
+          renderAllDeferredTimer = setTimeout(() => {
+            renderAllDeferredTimer = 0;
+            renderStyleControls();
+            renderLooks();
+            renderPopular();
+            renderMoodList();
+            setTimeout(() => {
+              renderJournal();
+              renderStorefrontVisuals();
+              renderStudio();
+              renderPersonalized();
+            }, 0);
+          }, 0);
+        }
 
         function marketplaceFromUrl(value) {
           let parsed;
@@ -1799,8 +1825,16 @@
           if (!els.articleModal.open) els.articleModal.showModal();
         }
         function showToast(message) { notification.show(message); }
+        let studioControlsInitialized = false;
+        function ensureStudioControlsInitialized() {
+          if (studioControlsInitialized) return;
+          studioControlsInitialized = true;
+          setupImageCropperInputs();
+          setupStudioEnhancements();
+          setupTaxonomyPickers();
+        }
         function closeStudio() { els.studioDrawer.classList.remove("is-open"); els.studioScrim.classList.remove("is-open"); els.studioDrawer.setAttribute("aria-hidden","true"); els.studioDrawer.inert = true; document.body.classList.remove("drawer-open"); }
-        function openStudioDrawer() { els.studioDrawer.inert = false; els.studioDrawer.classList.add("is-open"); els.studioScrim.classList.add("is-open"); els.studioDrawer.setAttribute("aria-hidden","false"); document.body.classList.add("drawer-open"); headerNavigation.close(); renderStudio(true); }
+        function openStudioDrawer() { ensureStudioControlsInitialized(); els.studioDrawer.inert = false; els.studioDrawer.classList.add("is-open"); els.studioScrim.classList.add("is-open"); els.studioDrawer.setAttribute("aria-hidden","false"); document.body.classList.add("drawer-open"); headerNavigation.close(); renderStudio(true); }
         function openAuth() {
           els.authFormError.textContent = "";
           els.authEmail.value = cloud?.config?.adminEmail || "";
@@ -2253,9 +2287,8 @@
         }
 
         document.getElementById("currentYear").textContent=new Date().getFullYear();
-        setupImageCropperInputs();
-        setupStudioEnhancements();
-        setupTaxonomyPickers();
+        if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(ensureStudioControlsInitialized, { timeout: 3000 });
+        else setTimeout(ensureStudioControlsInitialized, 1200);
         updateStudioMode();
         renderAll();
         if (cloudEnabled()) {

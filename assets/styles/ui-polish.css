@@ -2167,3 +2167,14 @@ body.request-route-open { overflow: hidden; }
     min-height: 460px;
   }
 }
+#studioDrawer:not(.is-open) {
+  content-visibility: hidden !important;
+}
+.home-favorites-section,
+#curatorsMount,
+.home-vibe-section,
+.home-about-strip,
+.footer {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 480px;
+}

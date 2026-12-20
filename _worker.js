@@ -891,11 +891,70 @@ async function renderStyleDirectoryPage(request, env, route) {
   } catch { return errorPage(request, env, 502); }
 }
 
+async function findHomepageHeroLook(env) {
+  if (!hasPublicDatabase(env)) return null;
+  const cache = globalThis.caches?.default;
+  let cacheKey = null;
+  try {
+    cacheKey = new Request(canonicalUrl(env, "/__comootd_home_hero_v1"));
+    if (cache) {
+      const hit = await cache.match(cacheKey);
+      if (hit) return await hit.json();
+    }
+  } catch { cacheKey = null; }
+  try {
+    const endpoint = new URL("/rest/v1/looks", String(env.SUPABASE_URL || ""));
+    endpoint.searchParams.set("select", "id,title,gender_target,style_tags,cover_image_path,cover_alt_text");
+    endpoint.searchParams.set("status", "eq.published");
+    endpoint.searchParams.set("cover_image_path", "not.is.null");
+    endpoint.searchParams.set("order", "published_at.desc");
+    endpoint.searchParams.set("limit", "1");
+    const key = String(env.SUPABASE_PUBLISHABLE_KEY || "");
+    const response = await fetch(endpoint, {
+      headers: { apikey: key, Authorization: `Bearer ${key}`, Accept: "application/json" },
+      signal: typeof AbortSignal !== "undefined" && AbortSignal.timeout ? AbortSignal.timeout(1200) : undefined
+    });
+    if (!response.ok) return null;
+    const rows = await response.json();
+    const row = Array.isArray(rows) ? rows[0] : null;
+    const image = row ? storageImageUrl(env, row.cover_image_path) : "";
+    const result = row && image ? {
+      id: String(row.id || ""),
+      title: String(row.title || "COMOOTD Look"),
+      gender: String(row.gender_target || "Uniseks"),
+      styles: Array.isArray(row.style_tags) ? row.style_tags.filter(Boolean).slice(0, 2) : [],
+      image,
+      alt: String(row.cover_alt_text || `Foto look ${row.title || "COMOOTD"}`)
+    } : null;
+    if (cache && cacheKey && result) {
+      try {
+        await cache.put(cacheKey, new Response(JSON.stringify(result), {
+          headers: { "content-type": "application/json", "cache-control": "public, max-age=60, s-maxage=120" }
+        }));
+      } catch { /* ignore cache put failure */ }
+    }
+    return result;
+  } catch {
+    return null;
+  }
+}
+
+function injectHomepageHeroSsr(html, hero) {
+  if (!hero?.image) return html;
+  const preload = `<link rel="preload" as="image" href="${escapeHtml(hero.image)}" fetchpriority="high" />`;
+  const styles = hero.styles?.length ? hero.styles.join(" / ") : "Kurasi COMOOTD";
+  const stageMarkup = `<div class="new-series-stage" id="newSeriesStage" aria-live="off"><button class="new-series-slide" type="button" data-open-look="${escapeHtml(hero.id)}" data-ssr-hero="true"><span class="new-series-visual"><div class="look-media-collage" data-count="1"><img class="look-media-collage__primary" src="${escapeHtml(hero.image)}" width="600" height="800" alt="${escapeHtml(hero.alt)}" fetchpriority="high" loading="eager" decoding="async" /></div></span><span class="new-series-overlay"><span class="new-series-count meta">01 / 01</span><strong>${escapeHtml(hero.title)}</strong><span class="new-series-meta">${escapeHtml(hero.gender)} · ${escapeHtml(styles)}</span><span class="new-series-open">Buka look ↗</span></span></button></div>`;
+  return html
+    .replace("</head>", `  ${preload}\n  </head>`)
+    .replace('<div class="new-series-stage" id="newSeriesStage" aria-live="off"></div>', stageMarkup);
+}
+
 async function renderContentPage(request, env, route) {
   if (route.type === "home") {
     try {
-      const shell = await getStaticShell(request, env);
-      return new Response(injectMetadata(shell, homeMetadata(env), env), { headers: responseHeaders() });
+      const [shell, hero] = await Promise.all([getStaticShell(request, env), findHomepageHeroLook(env)]);
+      const page = injectHomepageHeroSsr(injectMetadata(shell, homeMetadata(env), env), hero);
+      return new Response(page, { headers: responseHeaders() });
     } catch {
       return errorPage(request, env, 502);
     }
