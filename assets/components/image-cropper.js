@@ -5,7 +5,7 @@
     return;
   }
 
-  var MAX_FILE_BYTES = 5 * 1024 * 1024;
+  var MAX_FILE_BYTES = 20 * 1024 * 1024;
   var OUTPUT_WIDTH = 1200;
   var PRESETS = {
     portrait: {
@@ -250,7 +250,7 @@
       return "Pilih satu file gambar terlebih dahulu.";
     }
     if (file.size > MAX_FILE_BYTES) {
-      return "Ukuran gambar maksimal 5 MB.";
+      return "Ukuran file sumber maksimal 20 MB.";
     }
 
     var type = String(file.type || "").toLowerCase();
@@ -1025,7 +1025,7 @@
         return;
       }
       if (file.size > MAX_FILE_BYTES) {
-        reject(new Error("Ukuran setiap foto maksimal 5 MB."));
+        reject(new Error("Ukuran setiap foto sumber maksimal 20 MB."));
         return;
       }
       loadImage(file)

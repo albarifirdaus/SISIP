@@ -1156,7 +1156,7 @@
             const fallback = candidates[0];
             const options = [`<option value=""${!selectedId && !customImagePath ? " selected" : ""}>Otomatis · ${esc(storefrontSourceLabel(key, fallback))}</option>`, `<option value="__custom__"${customImagePath ? " selected" : ""}>Upload desain sendiri</option>`, ...candidates.map((entry) => `<option value="${esc(storefrontSourceId(key, entry))}"${!customImagePath && storefrontSourceId(key, entry) === selectedId ? " selected" : ""}>${esc(storefrontSourceLabel(key, entry))}</option>`)].join("");
             const positions = focalOptions.map(([value,label]) => `<option value="${value}"${value === focal ? " selected" : ""}>Crop ${label}</option>`).join("");
-            return `<div class="storefront-visual-slot" data-storefront-slot="${key}" data-storefront-current="${esc(customImagePath)}"><span class="new-series-slot-number">${String(index + 1).padStart(2,"0")}</span><label><span>${esc(STOREFRONT_CARD_LABELS[key])}</span><select data-storefront-source="${key}">${options}</select></label><label><span>Posisi foto</span><select data-storefront-focal="${key}">${positions}</select></label><label class="storefront-upload-field"><span>Desain sendiri</span><input type="file" accept="image/jpeg,image/png,image/webp" data-storefront-file="${key}" /><small>${customImagePath ? "Desain aktif tersimpan · pilih file untuk mengganti" : "JPEG, PNG, atau WebP · maks. 2 MB"}</small></label>${customImage ? `<img class="storefront-upload-preview" src="${esc(customImage)}" width="320" height="200" loading="lazy" decoding="async" alt="Preview desain kartu ${esc(STOREFRONT_CARD_LABELS[key])}" />` : ""}</div>`;
+            return `<div class="storefront-visual-slot" data-storefront-slot="${key}" data-storefront-current="${esc(customImagePath)}"><span class="new-series-slot-number">${String(index + 1).padStart(2,"0")}</span><label><span>${esc(STOREFRONT_CARD_LABELS[key])}</span><select data-storefront-source="${key}">${options}</select></label><label><span>Posisi foto</span><select data-storefront-focal="${key}">${positions}</select></label><label class="storefront-upload-field"><span>Desain sendiri</span><input type="file" accept="image/jpeg,image/png,image/webp" data-storefront-file="${key}" /><small>${customImagePath ? "Desain aktif tersimpan · pilih file untuk mengganti" : "JPG, PNG, atau WebP hingga 20 MB · otomatis di-resize (hasil maks. 2 MB)"}</small></label>${customImage ? `<img class="storefront-upload-preview" src="${esc(customImage)}" width="320" height="200" loading="lazy" decoding="async" alt="Preview desain kartu ${esc(STOREFRONT_CARD_LABELS[key])}" />` : ""}</div>`;
           }).join("");
           els.storefrontVisualStatus.textContent = `${customCount} dari 4 kartu memakai visual khusus. Upload desain memakai Storage COMOOTD yang sudah tersedia.`;
           els.saveStorefrontVisualsButton.disabled = false;
@@ -1173,8 +1173,8 @@
           if (image) els.campaignBannerPreview.src = image;
           else els.campaignBannerPreview.removeAttribute("src");
           els.campaignBannerFileNote.textContent = campaign.imagePath
-            ? "Banner aktif tersimpan · pilih file untuk mengganti · maks. 5 MB"
-            : "JPEG, PNG, atau WebP · maks. 5 MB · rasio lebar disarankan";
+            ? "Banner aktif tersimpan · pilih file baru hingga 20 MB (otomatis di-resize)"
+            : "Rekomendasi landscape 16:9 (1920 × 1080 px) · JPG, PNG, WebP hingga 20 MB (otomatis di-resize)";
           els.campaignBannerStatus.textContent = image
             ? (campaign.enabled ? "Banner sedang tampil sebagai slide pertama." : "Banner tersimpan tetapi sedang dinonaktifkan.")
             : "Belum ada banner campaign tersimpan.";

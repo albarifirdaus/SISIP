@@ -915,7 +915,7 @@
     const heightValue = curator.heightCm ?? "";
     const weightValue = curator.weightKg ?? "";
     return `<section class="curator-studio-panel" data-curator-studio-panel="profile"><p class="eyebrow" style="color:var(--clay)">PROFIL PUBLIK</p><h3>Profil kurator kamu.</h3><p class="curator-studio-lede">Lengkapi foto, bio, referensi postur, dan tautan sosial. Informasi ini tampil di halaman profil publikmu.</p>
-      <form class="curator-form" data-curator-profile-form><div class="curator-profile-photo-row">${imageMarkup(curator.avatarPath, "", "curator-profile-avatar", curator.displayName)}<div class="curator-field" style="flex:1"><label for="curatorAvatarInput">Foto profil</label><input id="curatorAvatarInput" name="avatarFile" type="file" accept="image/jpeg,image/png,image/webp" /><p class="curator-file-note">JPG, PNG, atau WebP. Maksimal 5 MB.</p></div></div>
+      <form class="curator-form" data-curator-profile-form><div class="curator-profile-photo-row">${imageMarkup(curator.avatarPath, "", "curator-profile-avatar", curator.displayName)}<div class="curator-field" style="flex:1"><label for="curatorAvatarInput">Foto profil</label><input id="curatorAvatarInput" name="avatarFile" type="file" accept="image/jpeg,image/png,image/webp" /><p class="curator-file-note">Rekomendasi square 1:1 (400 × 400 px) · JPG, PNG, WebP hingga 20 MB (otomatis di-resize).</p></div></div>
       <div class="curator-form-grid"><div class="curator-field"><label for="curatorDisplayName">Nama tampil</label><input id="curatorDisplayName" name="displayName" maxlength="80" value="${esc(curator.displayName)}" required /></div><div class="curator-field"><label for="curatorHandle">Handle</label><input id="curatorHandle" name="handle" minlength="3" maxlength="32" value="${esc(curator.handle)}" pattern="[a-z0-9]+(?:[a-z0-9_-]*[a-z0-9])?" required /><p class="curator-file-note">Handle menjadi alamat profil kamu.</p></div></div>
       ${controlledTagPickerMarkup({ name:"profileTags", options:activeStyleOptions(), selected:curator.jobTags, maximum:3, label:"Style utama", note:"Pilih hingga 3 style yang paling mewakili kurasimu." })}<div class="curator-field"><label for="curatorBio">Bio</label><textarea id="curatorBio" name="bio" maxlength="500" placeholder="Sudut pandang style kamu.">${esc(curator.bio)}</textarea></div>
       <div class="curator-form-grid"><div class="curator-field"><label for="curatorHeightCm">Tinggi badan (cm)</label><input id="curatorHeightCm" name="heightCm" type="number" min="100" max="250" step="1" inputmode="numeric" value="${esc(heightValue)}" placeholder="Contoh: 170" /></div><div class="curator-field"><label for="curatorWeightKg">Berat badan (kg)</label><input id="curatorWeightKg" name="weightKg" type="number" min="25" max="300" step="0.1" inputmode="decimal" value="${esc(weightValue)}" placeholder="Contoh: 58" /></div></div>
@@ -956,7 +956,7 @@
             <input id="curatorLookPhotos" class="curator-multi-upload-input" name="lookPhotos" type="file" accept="image/jpeg,image/png,image/webp" multiple data-curator-gallery-multi />
             <label class="curator-upload-dropzone" for="curatorLookPhotos" data-curator-upload-dropzone>
               <span class="curator-upload-plus" aria-hidden="true">+</span>
-              <span class="curator-upload-copy"><strong>Pilih 1–3 foto sekaligus</strong><small>Format 3:4 langsung siap tanpa crop · JPG, PNG, WebP (maks. 5 MB)</small></span>
+              <span class="curator-upload-copy"><strong>Pilih 1–3 foto sekaligus</strong><small>Rekomendasi portrait 3:4 (1200 × 1600 px) · JPG, PNG, WebP hingga 20 MB (otomatis di-resize &amp; dikompres)</small></span>
             </label>
             <div class="curator-photo-strip" data-curator-photo-strip></div>
             <p class="curator-photo-status" data-curator-photo-status aria-live="polite"></p>
@@ -1059,7 +1059,7 @@
           ? "Pilih minimal satu tag style."
           : (!payload.gallery.length
               ? "Pilih minimal 1 foto untuk kurasi ini."
-              : (payload.galleryFiles.some((file) => file.size > 5 * 1024 * 1024) ? "Ukuran setiap foto maksimal 5 MB." : "")))
+              : (payload.galleryFiles.some((file) => file.size > 20 * 1024 * 1024) ? "Ukuran file sumber maksimal 20 MB per foto." : "")))
       : validateLookPayload(payload, Boolean(form.dataset.curatorEditId));
     if (message) { showLookStep(form, step); setFormStatus(form.querySelector("[data-curator-look-status]"), message); return false; }
     return true;
@@ -1405,7 +1405,7 @@
     if (!payload.title) return "Nama look wajib diisi.";
     if (!payload.styles.length) return "Pilih minimal satu tag style.";
     if (!payload.gallery.length && !editing) return "Tambahkan minimal 1 foto untuk look baru.";
-    if ((payload.galleryFiles || []).some((file) => file.size > 5 * 1024 * 1024)) return "Ukuran setiap foto look maksimal 5 MB.";
+    if ((payload.galleryFiles || []).some((file) => file.size > 20 * 1024 * 1024)) return "Ukuran file sumber maksimal 20 MB per foto.";
     if (payload.items.length < MIN_REFERENCES || payload.items.length > MAX_REFERENCES) return `Tambahkan ${MIN_REFERENCES}–${MAX_REFERENCES} produk ke dalam look.`;
     if (payload.items.some((item) => !item.name || !item.affiliateUrl)) return "Setiap produk membutuhkan nama dan link produk.";
     if (payload.items.some((item) => !item.affiliatePlatform || marketplaceFromUrl(item.affiliateUrl) !== item.affiliatePlatform)) return "Pastikan setiap link tujuan memakai alamat HTTPS publik.";
@@ -1674,7 +1674,7 @@
     };
     if (!payload.displayName || !payload.handle) { setFormStatus(status, "Nama tampil dan handle wajib diisi."); return; }
     if (!/^[a-z0-9]+(?:[a-z0-9_-]*[a-z0-9])?$/.test(payload.handle) || payload.handle.length < 3 || payload.handle.length > 32) { setFormStatus(status, "Handle harus 3–32 karakter dan hanya memakai huruf kecil, angka, _ atau -."); return; }
-    if (avatarFile && avatarFile.size > 5 * 1024 * 1024) { setFormStatus(status, "Ukuran foto profil maksimal 5 MB."); return; }
+    if (avatarFile && avatarFile.size > 20 * 1024 * 1024) { setFormStatus(status, "Ukuran file sumber foto profil maksimal 20 MB."); return; }
     if (compact(heightInput?.value) && heightCm === null) { setFormStatus(status, "Tinggi badan harus berada di antara 100–250 cm."); return; }
     if (compact(weightInput?.value) && weightKg === null) { setFormStatus(status, "Berat badan harus berada di antara 25–300 kg."); return; }
     if (invalidSocial) { setFormStatus(status, "Gunakan alamat lengkap yang dimulai dengan https:// untuk social link."); return; }

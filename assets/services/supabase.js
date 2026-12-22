@@ -1386,7 +1386,7 @@
   async function uploadImage(file, folder, parentId, aspect) {
     if (!file) return "";
     if (!/^image\/(jpeg|png|webp)$/.test(file.type || "")) throw new Error("Gunakan gambar JPEG, PNG, atau WebP.");
-    if (file.size > 5 * 1024 * 1024) throw new Error("Ukuran gambar maksimal 5 MB.");
+    if (file.size > 20 * 1024 * 1024) throw new Error("Ukuran file gambar maksimal 20 MB.");
     const fallbackAspect = folder === "products" ? "square" : "portrait";
     const imageAspect = folder === "products" ? "square" : normalizeImageAspect(aspect, fallbackAspect);
     const base = `${folder}/${parentId}/${imageAspect}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
@@ -1682,7 +1682,7 @@
   async function uploadCuratorImage(file, kind, ownerId, aspect) {
     if (!file) return "";
     if (!/^image\/(jpeg|png|webp)$/.test(file.type || "")) throw new Error("Gunakan gambar JPEG, PNG, atau WebP.");
-    if (file.size > 5 * 1024 * 1024) throw new Error("Ukuran gambar maksimal 5 MB.");
+    if (file.size > 20 * 1024 * 1024) throw new Error("Ukuran file gambar maksimal 20 MB.");
     const user = await getCurrentUser();
     if (!user) throw new Error("Masuk terlebih dahulu untuk mengunggah foto.");
     const safeKind = kind === "avatar" ? "avatar" : "looks";
@@ -2933,8 +2933,8 @@
         if (entry.mode === "custom" && !entry.imageFile && !customImagePath) throw new Error(`Pilih file desain untuk kartu ${entry.cardKey}.`);
         if (entry.imageFile) {
           if (!/^image\/(jpeg|png|webp)$/.test(entry.imageFile.type || "")) throw new Error("Gunakan desain JPEG, PNG, atau WebP.");
-          if (entry.imageFile.size > 2 * 1024 * 1024) throw new Error("Ukuran desain homepage maksimal 2 MB per kartu.");
-          customImagePath = await window.COMOOTDImageOptimizer.upload(db.storage.from(bucket),`storefront/${entry.cardKey}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,entry.imageFile,'banner',2*1024*1024);
+          if (entry.imageFile.size > 20 * 1024 * 1024) throw new Error("Ukuran file sumber desain homepage maksimal 20 MB per kartu.");
+          customImagePath = await window.COMOOTDImageOptimizer.upload(db.storage.from(bucket),`storefront/${entry.cardKey}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,entry.imageFile,'banner',2 * 1024 * 1024);
           uploadedPaths.push(customImagePath);
         }
         preparedEntries.push({ ...entry, customImagePath });
@@ -2972,7 +2972,7 @@
     if (destination.length > 500) throw new Error("Tujuan campaign terlalu panjang.");
     if (!["center", "top", "bottom", "left", "right"].includes(focal)) throw new Error("Posisi crop banner belum valid.");
     if (imageFile && !/^image\/(jpeg|png|webp)$/.test(imageFile.type || "")) throw new Error("Gunakan banner JPEG, PNG, atau WebP.");
-    if (imageFile && imageFile.size > 5 * 1024 * 1024) throw new Error("Ukuran banner campaign maksimal 5 MB.");
+    if (imageFile && imageFile.size > 20 * 1024 * 1024) throw new Error("Ukuran file sumber banner campaign maksimal 20 MB.");
 
     const db = getClient();
     const { data:current, error:currentError } = await db.from("comootd_storefront_visuals")
@@ -2986,7 +2986,7 @@
     if (enabled && !altText) throw new Error("Tambahkan deskripsi gambar banner.");
     try {
       if (imageFile) {
-        uploadedPath = await window.COMOOTDImageOptimizer.upload(db.storage.from(bucket),`storefront/campaign/${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,imageFile,'banner');
+        uploadedPath = await window.COMOOTDImageOptimizer.upload(db.storage.from(bucket),`storefront/campaign/${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,imageFile,'banner',5 * 1024 * 1024);
         imagePath = uploadedPath;
       }
       const payload = {

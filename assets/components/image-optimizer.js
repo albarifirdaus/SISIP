@@ -8,9 +8,10 @@
     const name=`${input?.id || ''} ${input?.name || ''}`;
     return /avatar/i.test(name)?'avatar':/campaign|storefront|banner/i.test(name)||input?.hasAttribute('data-storefront-file')?'banner':'photo';
   }
+  const MAX_SOURCE_BYTES=20*1024*1024;
   function validate(file) {
     if(!file || !/^image\/(jpeg|png|webp)$/.test(file.type)) throw Error('Gunakan gambar JPG, PNG, atau WebP.');
-    if(file.size>5*1024*1024) throw Error('Ukuran file sumber maksimal 5 MB.');
+    if(file.size>MAX_SOURCE_BYTES) throw Error('Ukuran file sumber maksimal 20 MB.');
   }
   async function validateSource(file) {
     if(validated.has(file))return;
@@ -44,11 +45,12 @@
     const scale=Math.min(1,settings.edge/Math.max(source.width,source.height));
     const width=Math.max(1,Math.round(source.width*scale)),height=Math.max(1,Math.round(source.height*scale));
     const canvas=canvasFor(source,width,height);
-    // Preserve PNG artwork and alpha losslessly; never flatten transparent pixels.
-    const lossless=original.type==='image/png'||hasAlpha(canvas);
-    const reusable=allowOriginal&&scale===1&&/^comootd-prepared\.(webp|png|jpg)$/.test(original.name);
+    // Preserve transparent PNG artwork losslessly; convert opaque photos to lightweight WebP.
+    const lossless=hasAlpha(canvas) || (original.type==='image/png' && original.size<=settings.target);
+    const reusable=allowOriginal&&scale===1&&/^comootd-prepared\.(webp|png|jpg)$/.test(original.name)&&original.size<=settings.target;
     let blob=reusable?original:await encode(canvas,lossless?'image/png':'image/webp',.9);
-    if(!reusable && !lossless && blob.size>settings.target) blob=await encode(canvas,'image/webp',.85);
+    if(!reusable && !lossless && blob.size>settings.target) blob=await encode(canvas,'image/webp',.84);
+    if(!reusable && !lossless && blob.size>settings.target) blob=await encode(canvas,'image/webp',.76);
     if(allowOriginal && scale===1 && original.size<=blob.size) blob=original;
     const ext=blob.type==='image/png'?'png':blob.type==='image/jpeg'?'jpg':'webp';
     const detail=new File([blob],`comootd-prepared.${ext}`,{type:blob.type,lastModified:Date.now()});
@@ -67,7 +69,7 @@
   async function decode(file) {
     const url=URL.createObjectURL(file),image=new Image();
     try {image.src=url;await image.decode();
-      if(!image.naturalWidth||image.naturalWidth*image.naturalHeight>32000000) throw Error('Resolusi terlalu besar. Gunakan gambar maksimal 32 megapiksel.');
+      if(!image.naturalWidth||image.naturalWidth*image.naturalHeight>64000000) throw Error('Resolusi terlalu besar. Gunakan gambar maksimal 64 megapiksel.');
       return image;
     } finally {URL.revokeObjectURL(url);}
   }
