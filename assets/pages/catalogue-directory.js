@@ -257,9 +257,17 @@
         layer.querySelector("main")?.insertAdjacentHTML("beforeend",pager.markup(result.page,result.total,result.pageSize));
         if (options.loadPage && !pages.has(requestKey)) {
           const grid = layer.querySelector(`.${className}`);
-          grid.innerHTML = pageError ? '<div class="directory-error" role="alert">Katalog belum berhasil dimuat. <button type="button" data-page-retry>Coba lagi</button></div>' : '<p class="directory-loading" role="status">Memuat katalog…</p>';
+          const skeletonCard = route.key === "journal"
+            ? '<article class="catalogue-skeleton-card is-journal" aria-hidden="true"><span class="skel-media"></span><span class="skel-line skel-short"></span><span class="skel-line"></span></article>'
+            : `<article class="catalogue-skeleton-card${route.key === "products" ? " is-square" : ""}" aria-hidden="true"><span class="skel-media"></span><span class="skel-line"></span><span class="skel-line skel-short"></span></article>`;
+          grid.innerHTML = pageError
+            ? '<div class="directory-error" role="alert">Katalog belum berhasil dimuat. <button type="button" data-page-retry>Coba lagi</button></div>'
+            : `${Array.from({ length: route.key === "journal" ? 3 : 6 }, () => skeletonCard).join("")}<p class="sr-only" role="status">Memuat katalog…</p>`;
+          grid.setAttribute("aria-busy", String(!pageError));
           if (count) count.textContent = "";
           grid.querySelector("[data-page-retry]")?.addEventListener("click",()=>{loadingKey="";render();});
+        } else {
+          layer.querySelector(`.${className}`)?.removeAttribute("aria-busy");
         }
       }
       renderedPath = nextPath;

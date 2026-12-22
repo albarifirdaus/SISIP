@@ -216,9 +216,34 @@
           window.COMOOTDNavigation.bindSearchShortcut({
             button: searchTrigger,
             target: document.getElementById("home") || document.getElementById("lookbook"),
-            input: searchFallbackInput
+            input: searchFallbackInput,
+            resolveActive: () => {
+              const catLayer = document.getElementById("catalogueRouteLayer");
+              if (catLayer?.classList.contains("is-open")) {
+                const dirInput = catLayer.querySelector('[data-directory-filter="q"]');
+                if (dirInput) return { input: dirInput, target: dirInput, delay: 80 };
+                history.pushState({}, "", "/looks");
+                applyContentRoute({ notify: true });
+                window.setTimeout(() => document.querySelector('#catalogueRouteLayer [data-directory-filter="q"]')?.focus(), 120);
+                return true;
+              }
+              const curLayer = document.getElementById("curatorRouteLayer");
+              if (curLayer?.classList.contains("is-open")) {
+                const curInput = curLayer.querySelector('[data-curator-directory-filter="q"]');
+                if (curInput) return { input: curInput, target: curInput, delay: 80 };
+                window.dispatchEvent(new CustomEvent("comootd:close-curator-route"));
+                history.pushState({}, "", "/looks");
+                applyContentRoute({ notify: true });
+                window.setTimeout(() => document.querySelector('#catalogueRouteLayer [data-directory-filter="q"]')?.focus(), 120);
+                return true;
+              }
+              return null;
+            }
           });
         }
+        const syncNavActive = () => window.COMOOTDNavigation?.syncActiveLinks?.(window.location.pathname);
+        window.addEventListener("comootd:nav-sync", syncNavActive);
+        syncNavActive();
         const memberAuthentication = window.COMOOTDAuthentication.create({
           elements:{
             title:els.memberAuthTitle, copy:els.memberAuthCopy, displayNameField:els.memberDisplayNameField,
@@ -1732,6 +1757,7 @@
           if (!isCuratorRoutePath()) updateClientMetadata();
         }
         async function applyContentRoute({ notify = false } = {}) {
+          syncNavActive();
           if (renderRequestRoute()) { closeContentDialogs(); return; }
           if (renderDirectoryRoute()) { closeContentDialogs(); return; }
           const route = readContentRoute();
@@ -1790,7 +1816,7 @@
             if (entry.curator?.weightKg !== null && entry.curator?.weightKg !== undefined) metricPills.push(`${entry.curator.weightKg} kg`);
           }
           const metaTagsHtml = [
-            ...entry.styles.map((style)=>`<span class="tag">${esc(style)}</span>`),
+            ...entry.styles.map((style)=>`<a class="tag tag--link" href="/styles/${esc(slugify(style))}" data-modal-style-link>${esc(style)}</a>`),
             ...metricPills.map((metric)=>`<span class="tag tag--metric">${esc(metric)}</span>`)
           ].join("");
           els.lookDetail.innerHTML = `<div class="look-detail"><div class="detail-visual">${lookVisual(entry,true)}</div><div class="detail-info"><p class="eyebrow">${esc(attributionText)} · ${esc(entry.gender)}</p><h2>${esc(entry.title)}</h2>${metaTagsHtml ? `<div class="look-card-tags detail-meta-tags">${metaTagsHtml}</div>` : ""}${!isCuratorLook && entry.excerpt ? `<p class="detail-description">${esc(entry.excerpt)}</p>` : ""}</div><div class="detail-actions">${lookLikeButton(entry,true)}${memberRetention.saveButton("look",entry.id)}<button class="button-outline icon-action" type="button" data-share-look="${esc(entry.id)}" aria-label="Bagikan look ${esc(entry.title)}" title="Bagikan look">${SHARE_ICON}</button></div><div class="detail-items-section"><div class="detail-items-head"><span>Item dalam look (${entry.items.length})</span>${totalEstimate > 0 ? `<strong>${esc(money(totalEstimate))}</strong>` : ""}</div><ol class="item-list" style="list-style:none;padding:0;margin:0">${itemsHtml}</ol>${isCuratorLook ? `<p class="price-note">Tautan produk dikelola kurator dan dapat berupa link affiliate tanpa biaya tambahan. Harga dan stok mengikuti toko. <a href="/affiliate-info">Info affiliate</a></p>` : `<p class="price-note">Harga referensi saat kurasi. Tautan dapat berupa link affiliate tanpa biaya tambahan; warna, stok, dan harga akhir mengikuti toko. <a href="/affiliate-info">Info affiliate</a></p>`}</div></div>`;
@@ -1812,7 +1838,7 @@
           const gender = ({ pria:"Pria", wanita:"Wanita", unisex:"Uniseks" })[String(entry.genderTarget || "").toLowerCase()] || "Uniseks";
           const relatedLooks=state.looks.filter((look)=>look.items?.some((item)=>item.productId===entry.id)).slice(0,4);
           const relatedLooksMarkup=relatedLooks.length ? `<section class="product-related-looks"><h3>Dipakai dalam Look ini</h3><div class="product-related-look-list">${relatedLooks.map((look)=>`<button class="product-related-look" type="button" data-open-product-look="${esc(look.id)}">${lookVisual(look)}<span class="product-related-look-copy"><span>${esc(lookAttribution(look))}</span><strong>${esc(look.title)}</strong></span></button>`).join("")}</div></section>` : "";
-          els.productDetail.innerHTML = `<div class="product-detail"><div>${productArt(entry, selectedVariant,false,true)}</div><div><p class="eyebrow" style="color:var(--clay)">COMOOTD / ${esc(gender)}</p><h2>${esc(entry.name)}</h2>${entry.badge ? `<p class="eyebrow" style="color:var(--taupe)">${esc(entry.badge)}</p>` : ""}<p class="product-detail-price">${money(entry.price)}</p><div class="look-card-tags">${(entry.styles || []).map((style) => `<span class="tag">${esc(style)}</span>`).join("")}</div>${variants ? `<div class="product-variant-options" aria-label="Pilih warna">${variants}</div>` : ""}<div class="detail-actions">${marketplaceDestinationsMarkup(entry,{reportType:"product_link",verbose:true})}${memberRetention.saveButton("product",entry.id)}<button class="button-outline" type="button" data-share-product="${esc(entry.id)}" data-share-variant="${esc(selectedVariant?.id || "")}">Bagikan</button></div><p class="price-note">Harga referensi saat kurasi. Tautan dapat berupa link affiliate tanpa biaya tambahan; warna, stok, dan harga akhir mengikuti toko. <a href="/affiliate-info">Info affiliate</a></p>${relatedLooksMarkup}</div></div>`;
+          els.productDetail.innerHTML = `<div class="product-detail"><div>${productArt(entry, selectedVariant,false,true)}</div><div><p class="eyebrow" style="color:var(--clay)">COMOOTD / ${esc(gender)}</p><h2>${esc(entry.name)}</h2>${entry.badge ? `<p class="eyebrow" style="color:var(--taupe)">${esc(entry.badge)}</p>` : ""}<p class="product-detail-price">${money(entry.price)}</p><div class="look-card-tags">${(entry.styles || []).map((style) => `<a class="tag tag--link" href="/styles/${esc(slugify(style))}" data-modal-style-link>${esc(style)}</a>`).join("")}</div>${variants ? `<div class="product-variant-options" aria-label="Pilih warna">${variants}</div>` : ""}<div class="detail-actions">${marketplaceDestinationsMarkup(entry,{reportType:"product_link",verbose:true})}${memberRetention.saveButton("product",entry.id)}<button class="button-outline" type="button" data-share-product="${esc(entry.id)}" data-share-variant="${esc(selectedVariant?.id || "")}">Bagikan</button></div><p class="price-note">Harga referensi saat kurasi. Tautan dapat berupa link affiliate tanpa biaya tambahan; warna, stok, dan harga akhir mengikuti toko. <a href="/affiliate-info">Info affiliate</a></p>${relatedLooksMarkup}</div></div>`;
           if (!els.productModal.open) els.productModal.showModal();
         }
         function articlePlainText(blocks) {
@@ -2657,6 +2683,15 @@
             moveLookCarousel(wrap, next);
             return;
           }
+          const styleLink = event.target.closest("[data-modal-style-link]");
+          if (styleLink && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+            event.preventDefault();
+            const href = styleLink.getAttribute("href");
+            closeContentDialogs();
+            window.dispatchEvent(new CustomEvent("comootd:close-curator-route"));
+            if (href) { history.pushState({}, "", href); applyContentRoute({ notify: true }); ensureCatalogueRouteLayer().scrollTo({ top: 0, behavior: "auto" }); }
+            return;
+          }
           const like=event.target.closest("[data-toggle-main-like]"); if(like){void toggleMainLookLike(like.dataset.toggleMainLike);return;}
           const share=event.target.closest("[data-share-look]"); if(share){void shareEntity("look",share.dataset.shareLook);return;}
           const product=event.target.closest("[data-open-product]"); if(product) openProduct(product.dataset.openProduct);
@@ -2694,6 +2729,15 @@
         });
         els.productModal.addEventListener("click",(event)=>{
           if(event.target===els.productModal){closeContentView();return;}
+          const styleLink = event.target.closest("[data-modal-style-link]");
+          if (styleLink && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+            event.preventDefault();
+            const href = styleLink.getAttribute("href");
+            closeContentDialogs();
+            window.dispatchEvent(new CustomEvent("comootd:close-curator-route"));
+            if (href) { history.pushState({}, "", href); applyContentRoute({ notify: true }); ensureCatalogueRouteLayer().scrollTo({ top: 0, behavior: "auto" }); }
+            return;
+          }
           const share=event.target.closest("[data-share-product]"); if(share){void shareEntity("product",share.dataset.shareProduct,{variantId:share.dataset.shareVariant||""});return;}
           const relatedLook=event.target.closest("[data-open-product-look]"); if(relatedLook){openLook(relatedLook.dataset.openProductLook);return;}
           const variant=event.target.closest("[data-select-product-variant]");
@@ -2879,13 +2923,13 @@
           const detail=usedIn.length?` Produk ini dipakai di ${usedIn.length} look; item terkait juga akan hilang dari look tersebut.`:"";
           if(confirm(`Hapus produk “${item.name}”?${detail}`)){if(editingProductId===item.id)resetProductEditor();state.products=state.products.filter((productItem)=>productItem.id!==item.id);state.looks=state.looks.map((entry)=>({...entry,items:entry.items.filter((lookItem)=>lookItem.productId!==item.id)})).filter((entry)=>entry.items.length>=2);state.newSeriesLookIds=(state.newSeriesLookIds||[]).filter((id)=>state.looks.some((entry)=>entry.id===id));saveState();renderAll();showToast("Produk dan referensi terkait berhasil dihapus.");}
         });
-        els.studioRequestsList.addEventListener("input",(event)=>{
+        els.studioRequestsList?.addEventListener("input",(event)=>{
           const form=event.target.closest("[data-admin-request-form]"); if(form) syncRequestDraft(form);
         });
-        els.studioRequestsList.addEventListener("change",(event)=>{
+        els.studioRequestsList?.addEventListener("change",(event)=>{
           const form=event.target.closest("[data-admin-request-form]"); if(form) syncRequestDraft(form);
         });
-        els.studioRequestsList.addEventListener("click",async(event)=>{
+        els.studioRequestsList?.addEventListener("click",async(event)=>{
           const add=event.target.closest("[data-add-request-rec]");
           if(add) {
             const id=String(add.dataset.addRequestRec||"");

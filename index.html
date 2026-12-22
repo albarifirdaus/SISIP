@@ -52,7 +52,7 @@
     <link rel="stylesheet" href="/assets/features/privacy-center.css?v=20261220-9" />
     <link rel="stylesheet" href="/assets/components/site-loader.css?v=20260903-3" />
     <link rel="stylesheet" href="/assets/components/image-optimizer.css?v=20260912-1" />
-    <link rel="stylesheet" href="/assets/styles/ui-polish.css?v=20261220-16" />
+    <link rel="stylesheet" href="/assets/styles/ui-polish.css?v=20261222-19" />
   </head>
   <body>
     <div class="site-loader is-hidden" id="siteLoader" role="status" aria-label="Memuat COMOOTD" hidden>
@@ -173,28 +173,6 @@
           </div>
         </div>
         <div class="home-style-pills" id="homeQuickStyles" role="group" aria-label="Filter style cepat"></div>
-        <div class="filter-toolbar home-catalogue-controls" aria-label="Filter katalog look" hidden>
-          <div class="field has-icon">
-            <label for="searchInput">Cari look, produk, atau curator</label>
-            <input id="searchInput" type="search" placeholder="Contoh: linen, formal, atau @curator" autocomplete="off" />
-          </div>
-          <div class="field">
-            <label for="genderFilter">Gender</label>
-            <select id="genderFilter"><option value="all">Semua gender</option><option value="Pria">Pria</option><option value="Wanita">Wanita</option><option value="Uniseks">Uniseks</option></select>
-          </div>
-          <div class="field">
-            <label for="styleFilter">Style</label>
-            <select id="styleFilter"><option value="all">Semua style</option></select>
-          </div>
-          <div class="field">
-            <label for="sortFilter">Urutkan</label>
-            <select id="sortFilter"><option value="popular">Paling populer</option><option value="newest">Terbaru</option><option value="low">Harga terendah</option><option value="high">Harga tertinggi</option></select>
-          </div>
-        </div>
-        <div class="filter-row home-catalogue-controls" hidden>
-          <div class="active-filter" id="styleChips" aria-label="Filter style cepat"></div>
-          <span class="result-count microcopy" id="resultCount"></span>
-        </div>
         <div class="discovery-rail-shell" data-discovery-carousel="looks">
           <div class="discovery-rail-controls" role="group" aria-label="Navigasi look populer">
             <span class="eyebrow" data-discovery-status aria-live="polite">01 / 01</span>
@@ -373,7 +351,6 @@
           <button class="studio-tab is-active" type="button" data-studio-tab="looks" role="tab">Looks</button>
           <button class="studio-tab" type="button" data-studio-tab="series" role="tab">New Series</button>
           <button class="studio-tab" type="button" data-studio-tab="journal" role="tab">Journal</button>
-          <button class="studio-tab" type="button" data-studio-tab="requests" role="tab">Requests</button>
           <button class="studio-tab" type="button" data-studio-tab="products" role="tab">Produk</button>
           <button class="studio-tab" type="button" data-studio-tab="curators" role="tab">Curators</button>
           <button class="studio-tab" type="button" data-studio-tab="insights" role="tab">Insights</button>
@@ -524,14 +501,6 @@
           </section>
         </div>
 
-        <div class="studio-panel" id="studioRequestsPanel" data-studio-panel="requests">
-          <section class="studio-section">
-            <h3>Request outfit masuk</h3>
-            <p>Brief hanya datang dari akun COMOOTD. Tulis balasan untuk member, simpan catatan internal, lalu pilih look atau produk published yang ingin dikirimkan.</p>
-            <div class="request-admin-list" id="studioRequestsList"></div>
-          </section>
-        </div>
-
         <div class="studio-panel" id="studioProductsPanel" data-studio-panel="products">
           <section class="studio-section" id="bulkImportSection">
             <h3>Import products</h3>
@@ -602,10 +571,10 @@
     <script defer src="/assets/components/image-cropper.js?v=20261220-15"></script>
     <script defer src="/assets/core/utils.js"></script>
     <script defer src="/assets/components/notification.js"></script>
-    <script defer src="/assets/components/navigation.js"></script>
+    <script defer src="/assets/components/navigation.js?v=20261222-19"></script>
     <script defer src="/assets/components/filters.js"></script>
     <script defer src="/assets/features/directory-pagination.js?v=20260911-1"></script>
-    <script defer src="/assets/pages/catalogue-directory.js?v=20261222-18"></script>
+    <script defer src="/assets/pages/catalogue-directory.js?v=20261222-19"></script>
     <script defer src="/assets/admin/bulk-import.js?v=20261220-9"></script>
     <script defer src="/assets/components/catalog-media.js?v=20261220-16"></script>
     <script defer src="/config.js"></script>
@@ -615,9 +584,9 @@
     <script defer src="/assets/features/privacy-center.js?v=20261222-18"></script>
     <script defer src="/assets/features/platform-insights.js?v=20261220-17"></script>
     <script defer src="/assets/features/member-retention.js?v=20261222-18"></script>
-    <script defer src="/assets/pages/home.js?v=20261222-18"></script>
+    <script defer src="/assets/pages/home.js?v=20261222-19"></script>
     <script defer src="/assets/features/curator-drafts.js?v=20261220-17"></script>
-    <script defer src="/assets/features/curator-studio.js?v=20261222-18"></script>
+    <script defer src="/assets/features/curator-studio.js?v=20261222-19"></script>
     <script defer src="/assets/features/style-picker.js?v=20260910-1"></script>
     <script defer src="/assets/features/social-action-help.js?v=20260909-1"></script>
   </body>

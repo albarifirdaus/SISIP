@@ -2831,3 +2831,147 @@ dialog::backdrop,
     flex: 1 1 auto;
   }
 }
+
+/* ============================================================
+   Active Nav Indicator, Clickable Style Tags & Skeleton Cards
+   ============================================================ */
+.desktop-nav a {
+  position: relative;
+}
+.desktop-nav a.is-active {
+  color: #111111;
+  font-weight: 650;
+}
+.desktop-nav a.is-active::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -6px;
+  height: 2.5px;
+  border-radius: 999px;
+  background: #fbbf24;
+}
+.mobile-nav-primary a.is-active {
+  color: #111111;
+  font-weight: 700;
+}
+.mobile-nav-primary a.is-active span {
+  color: #8a5a00;
+}
+
+.tag.tag--link {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background .15s ease, border-color .15s ease, color .15s ease, transform .12s ease;
+}
+.tag.tag--link:hover {
+  background: #111111;
+  border-color: #111111;
+  color: #ffffff;
+}
+.tag.tag--link:focus-visible {
+  outline: 2px solid #111111;
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@keyframes comootdSkeletonShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+.catalogue-skeleton-card {
+  display: grid;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid #d1d5db;
+  border-radius: 16px;
+  background: #ffffff;
+}
+.catalogue-skeleton-card .skel-media,
+.catalogue-skeleton-card .skel-line,
+.curator-profile-skeleton .skel-banner,
+.curator-profile-skeleton .skel-avatar,
+.curator-profile-skeleton .skel-line {
+  display: block;
+  background: linear-gradient(90deg, #e8e8e8 25%, #f4f4f5 50%, #e8e8e8 75%);
+  background-size: 200% 100%;
+  animation: comootdSkeletonShimmer 1.3s ease-in-out infinite;
+}
+.catalogue-skeleton-card .skel-media {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  border-radius: 11px;
+}
+.catalogue-skeleton-card.is-square .skel-media {
+  aspect-ratio: 1 / 1;
+}
+.catalogue-skeleton-card.is-curator .skel-media {
+  aspect-ratio: 16 / 9;
+}
+.catalogue-skeleton-card.is-journal .skel-media {
+  aspect-ratio: 4 / 3;
+}
+.catalogue-skeleton-card .skel-line {
+  height: 12px;
+  width: 82%;
+  border-radius: 999px;
+}
+.catalogue-skeleton-card .skel-line.skel-short {
+  height: 10px;
+  width: 52%;
+}
+.curator-profile-skeleton {
+  max-width: 720px;
+  margin: 0 auto;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding-bottom: 24px;
+  border-radius: 20px;
+  background: #ffffff;
+  overflow: hidden;
+}
+.curator-profile-skeleton .skel-banner {
+  width: 100%;
+  height: 148px;
+}
+.curator-profile-skeleton .skel-avatar {
+  width: 104px;
+  height: 104px;
+  border-radius: 50%;
+  margin-top: -54px;
+  border: 4px solid #ffffff;
+}
+.curator-profile-skeleton .skel-line.skel-title {
+  width: 180px;
+  height: 18px;
+  border-radius: 999px;
+}
+.curator-profile-skeleton .skel-line.skel-short {
+  width: 120px;
+  height: 12px;
+  border-radius: 999px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .catalogue-skeleton-card .skel-media,
+  .catalogue-skeleton-card .skel-line,
+  .curator-profile-skeleton .skel-banner,
+  .curator-profile-skeleton .skel-avatar,
+  .curator-profile-skeleton .skel-line {
+    animation: none;
+  }
+}

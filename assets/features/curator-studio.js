@@ -753,6 +753,7 @@
     document.body.classList.remove("curator-route-open");
     document.title = state.initialTitle;
     if (navigate && routeInfo().type !== "none") history.pushState({}, "", "/");
+    window.dispatchEvent(new CustomEvent("comootd:nav-sync"));
   }
   let renderingRoute=false;
   function renderRoute() {
@@ -771,6 +772,7 @@
     document.getElementById("openGraphUrl")?.setAttribute("content", pagination.canonical());
     document.getElementById("openGraphTitle")?.setAttribute("content", document.title);
     document.getElementById("twitterTitle")?.setAttribute("content", document.title);
+    window.dispatchEvent(new CustomEvent("comootd:nav-sync"));
   }
   function renderRouteView() {
     const layer = document.getElementById("curatorRouteLayer");
@@ -798,7 +800,11 @@
       if(route.type==="directory") {
         directoryResult={entries:[],total:0,page:1,pageSize:12};
         layer.innerHTML=directoryMarkup();
-        layer.querySelector(".curator-directory-grid").innerHTML='<p class="directory-loading" role="status">Memuat kurator…</p>';
+        const dirGrid = layer.querySelector(".curator-directory-grid");
+        if (dirGrid) {
+          dirGrid.setAttribute("aria-busy", "true");
+          dirGrid.innerHTML = `${Array.from({ length: 6 }, () => '<article class="catalogue-skeleton-card is-curator" aria-hidden="true"><span class="skel-media"></span><span class="skel-line"></span><span class="skel-line skel-short"></span></article>').join("")}<p class="sr-only" role="status">Memuat kurator…</p>`;
+        }
         layer.querySelector(".curator-directory-result").textContent="";
       } else {
         const renderedHandle = layer.querySelector("[data-curator-profile-handle]")?.dataset.curatorProfileHandle || "";
@@ -810,9 +816,9 @@
             pill.setAttribute("aria-pressed", String(selected));
           });
           const grid = catalogSection.querySelector(".curator-look-grid, .curator-empty");
-          if (grid) grid.outerHTML = '<div class="curator-look-grid"><p class="directory-loading" role="status">Memuat kurasi…</p></div>';
+          if (grid) grid.outerHTML = `<div class="curator-look-grid" aria-busy="true">${Array.from({ length: 4 }, () => '<article class="catalogue-skeleton-card" aria-hidden="true"><span class="skel-media"></span><span class="skel-line"></span><span class="skel-line skel-short"></span></article>').join("")}<p class="sr-only" role="status">Memuat kurasi…</p></div>`;
         } else {
-          layer.innerHTML='<main class="curator-route-body curator-route-body--profile"><p class="directory-loading" role="status">Memuat profil…</p></main>';
+          layer.innerHTML='<main class="curator-route-body curator-route-body--profile"><div class="curator-profile-skeleton" aria-busy="true"><span class="skel-banner"></span><span class="skel-avatar"></span><span class="skel-line skel-title"></span><span class="skel-line skel-short"></span></div><p class="sr-only" role="status">Memuat profil…</p></main>';
         }
       }
       if(field){const input=layer.querySelector(`[data-curator-directory-filter="${field}"]`);input?.focus({preventScroll:true});if(caret!==null) input?.setSelectionRange(caret,caret);}
@@ -2060,6 +2066,7 @@
         button.textContent = active ? "Mengikuti ✓" : "Ikuti";
       });
     });
+    window.addEventListener("comootd:close-curator-route", () => closeRoute({ navigate: false }));
     installStudioCapture();
     installMemberPromptObserver();
     const api = cloud();
