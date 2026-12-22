@@ -49,7 +49,7 @@
       banner.setAttribute("aria-label", "Pilihan privasi COMOOTD");
       document.body.append(banner);
     }
-    banner.innerHTML = `<div><p class="eyebrow">COMOOTD / PRIVACY</p><h2>Kamu yang menentukan data opsional.</h2><p>Fungsi dasar tetap berjalan. Analytics anonim dan riwayat aktivitas hanya aktif jika kamu izinkan.</p><a href="/privacy">Pelajari kebijakan privasi ↗</a></div><div class="privacy-banner-actions"><button class="small-button muted" type="button" data-privacy-essential>Hanya esensial</button><button class="small-button" type="button" data-privacy-allow>Izinkan opsional</button></div>`;
+    banner.innerHTML = `<div><p class="eyebrow">COMOOTD / PRIVASI</p><h2>Kamu yang menentukan data opsional.</h2><p>Fungsi dasar tetap berjalan. Analytics anonim dan riwayat aktivitas hanya aktif jika kamu izinkan.</p><a href="/privacy">Pelajari kebijakan privasi</a></div><div class="privacy-banner-actions"><button class="small-button muted" type="button" data-privacy-essential>Hanya esensial</button><button class="small-button" type="button" data-privacy-allow>Izinkan opsional</button></div>`;
   }
 
   function renderPanel(root) {
@@ -57,17 +57,17 @@
     root.dataset.privacyCenter = "true";
     const acceptedPrivacy = remote?.privacyAcknowledgedAt || "";
     const acceptedTerms = remote?.termsAcceptedAt || "";
-    root.innerHTML = `<div class="privacy-center-head"><div><p class="eyebrow">PRIVACY CENTER</p><h3>Data kamu, kendali kamu.</h3></div><a href="/privacy">Baca kebijakan ↗</a></div>
+    root.innerHTML = `<div class="privacy-center-head"><div><p class="eyebrow">PUSAT PRIVASI</p><h3>Data kamu, kendali kamu.</h3></div><a href="/privacy">Baca kebijakan</a></div>
       <p class="privacy-center-copy">Atur pemrosesan opsional, unduh salinan data akun, atau kelola penghapusan akun.</p>
       <form class="privacy-choice-form" data-privacy-choice-form>
         <label class="privacy-choice"><span><strong>Analytics minim data</strong><small>Membantu mengukur kunjungan dan klik tanpa menyimpan IP atau user-agent.</small></span><input type="checkbox" name="analytics"${choice.analyticsEnabled ? " checked" : ""}></label>
-        <label class="privacy-choice"><span><strong>Riwayat untuk rekomendasi</strong><small>Menggunakan item tersimpan dan baru dilihat untuk menyusun feed. Preferensi style yang kamu isi tetap dapat dipakai.</small></span><input type="checkbox" name="personalization"${choice.activityPersonalizationEnabled ? " checked" : ""}></label>
+        <label class="privacy-choice"><span><strong>Riwayat dilihat di akun</strong><small>Menyimpan daftar look dan produk yang baru kamu buka agar mudah dilihat kembali di profil.</small></span><input type="checkbox" name="personalization"${choice.activityPersonalizationEnabled ? " checked" : ""}></label>
         <label class="privacy-policy-check"><input type="checkbox" name="privacyAccepted"${acceptedPrivacy ? " checked" : ""}> <span>Saya sudah membaca <a href="/privacy">Kebijakan Privasi</a>.</span></label>
         <label class="privacy-policy-check"><input type="checkbox" name="termsAccepted"${acceptedTerms ? " checked" : ""}> <span>Saya menyetujui <a href="/terms">Ketentuan Penggunaan</a>.</span></label>
         <p class="privacy-status" data-privacy-status aria-live="polite">${feedback || (remote ? `Pilihan akun tersimpan · versi ${PRIVACY_VERSION}` : signedIn ? "Simpan pilihan agar berlaku di semua perangkat." : "Masuk untuk menyimpan pilihan di akun.")}</p>
         <button class="small-button" type="submit"${busy ? " disabled" : ""}>${busy ? "Menyimpan…" : "Simpan pilihan"}</button>
       </form>
-      <div class="privacy-data-actions"><article><h4>Unduh data akun</h4><p>Ekspor profil, preferensi, koleksi, like, request, dan aktivitas akun dalam format JSON.</p><button class="small-button muted" type="button" data-privacy-export${!signedIn || busy ? " disabled" : ""}>Unduh data</button></article><article class="privacy-danger"><h4>Hapus akun</h4><p>Member biasa dapat menghapus akun secara permanen. Akun Curator/Admin diproses manual untuk melindungi konten publik.</p><button class="small-button danger" type="button" data-privacy-open-delete${!signedIn || busy ? " disabled" : ""}>Kelola penghapusan</button></article></div>
+      <div class="privacy-data-actions"><article><h4>Unduh data akun</h4><p>Ekspor profil, preferensi style, koleksi tersimpan, like, dan riwayat aktivitas dalam format JSON.</p><button class="small-button muted" type="button" data-privacy-export${!signedIn || busy ? " disabled" : ""}>Unduh data</button></article><article class="privacy-danger"><h4>Hapus akun</h4><p>Member biasa dapat menghapus akun secara permanen. Akun Curator/Admin diproses manual untuk melindungi konten publik.</p><button class="small-button danger" type="button" data-privacy-open-delete${!signedIn || busy ? " disabled" : ""}>Kelola penghapusan</button></article></div>
       <div class="privacy-delete-confirm" data-privacy-delete-confirm hidden><p><strong>Tindakan permanen.</strong> Data akun member akan dihapus dan tidak dapat dipulihkan.</p><label>Ketik <b>HAPUS AKUN</b><input type="text" autocomplete="off" data-privacy-delete-input></label><div><button class="small-button muted" type="button" data-privacy-cancel-delete>Batal</button><button class="small-button danger" type="button" data-privacy-delete disabled>Hapus permanen</button></div><p class="privacy-status" data-privacy-delete-status aria-live="polite"></p></div>`;
   }
 

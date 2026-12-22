@@ -2,10 +2,10 @@ const CONTENT_SPECS = {
   look: {
     table: "looks",
     select: "id,slug,title,excerpt,cover_image_path,cover_alt_text,style_tags,gender_target,published_at,updated_at",
-    title: (row) => `${row.title || "Look"} — COMOOTD Look`,
+    title: (row) => `${row.title || "Look"} | COMOOTD Look`,
     description: (row) => {
       const styles = Array.isArray(row.style_tags) ? row.style_tags.filter(Boolean).slice(0, 3) : [];
-      return styles.length ? `${styles.join(" · ")} — temukan setiap item dalam look ini di COMOOTD.` : "Temukan setiap item dalam look kurasi COMOOTD ini.";
+      return styles.length ? `${styles.join(" · ")}. Lihat detail setiap item dalam look ini di COMOOTD.` : "Lihat detail setiap item dalam look kurasi COMOOTD ini.";
     },
     type: "website",
     imageAlt: (row) => row.cover_alt_text || `Look ${row.title || "COMOOTD"}`
@@ -13,12 +13,12 @@ const CONTENT_SPECS = {
   product: {
     table: "products",
     select: "id,slug,name,brand,item_type,price_idr,affiliate_platform,cover_image_path,style_tags,gender_target,is_available,published_at,updated_at",
-    title: (row) => `${row.name || "Produk"} — COMOOTD`,
+    title: (row) => `${row.name || "Produk"} | COMOOTD`,
     description: (row) => {
       const price = Number(row.price_idr || 0);
       const styles = Array.isArray(row.style_tags) ? row.style_tags.filter(Boolean).slice(0, 3) : [];
       const formattedPrice = Number.isFinite(price) && price > 0 ? `Rp${price.toLocaleString("id-ID")}` : "Pilihan kurasi COMOOTD";
-      return `${formattedPrice}${styles.length ? ` · ${styles.join(" · ")}` : ""} — pilihan kurasi COMOOTD yang mudah dipadankan.`;
+      return `${formattedPrice}${styles.length ? ` · ${styles.join(" · ")}` : ""}. Produk kurasi COMOOTD dengan tautan langsung ke toko.`;
     },
     type: "website",
     imageAlt: (row) => row.name || "Produk pilihan COMOOTD"
@@ -26,7 +26,7 @@ const CONTENT_SPECS = {
   article: {
     table: "articles",
     select: "id,slug,title,excerpt,body_markdown,cover_image_path,cover_alt_text,category,style_tags,published_at,updated_at,created_at,article_blocks(position,block_type,text_content,heading_level,image_path,image_alt_text,caption),article_ctas(position,target_type,label,look_id,look:looks(id,slug,title,creator_id))",
-    title: (row) => `${row.title || "Journal"} — COMOOTD Journal`,
+    title: (row) => `${row.title || "Journal"} | COMOOTD Journal`,
     description: (row) => row.excerpt || "Catatan style dari COMOOTD.",
     type: "article",
     imageAlt: (row) => row.cover_alt_text || row.title || "Artikel COMOOTD Journal"
@@ -35,7 +35,7 @@ const CONTENT_SPECS = {
 
 const SITE_NAME = "COMOOTD";
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-const SITE_DESCRIPTION = "Kurasi fashion all-gender untuk membantu menemukan look yang terasa tepat dan mudah dipadankan.";
+const SITE_DESCRIPTION = "Lihat inspirasi outfit harian dari kurator komunitas Indonesia, lengkap dengan referensi postur dan tautan langsung ke Shopee, TikTok Shop, atau web brand.";
 const SITE_LOCALE = "id_ID";
 const SITEMAP_PAGE_SIZE = 1000;
 const SITEMAP_URLS_PER_FILE = 5000;
@@ -203,7 +203,7 @@ function normaliseMetadata(env, source) {
   const type = ["article", "profile"].includes(source?.type) ? source.type : "website";
   const indexable = source?.indexable !== false;
   return {
-    title: clippedText(source?.title || `${SITE_NAME} — Temukan look yang kamu banget.`, 120),
+    title: clippedText(source?.title || `${SITE_NAME} | Inspirasi Outfit Komunitas & Link Belanja Langsung`, 120),
     description: clippedText(source?.description || SITE_DESCRIPTION, 300),
     canonical,
     type,
@@ -536,7 +536,7 @@ function articleNoscriptFallback(env, row, metadata, curatorMap = new Map()) {
   const date = isoTimestamp(row?.published_at);
   const headline = clippedText(row?.title || metadata?.title || "COMOOTD Journal", 180);
   const relatedLooks = articleRelatedLooks(row);
-  const relatedMarkup = relatedLooks.length ? `<aside><h2>Looks yang dibahas</h2><ul>${relatedLooks.map((cta) => { const curator=curatorMap.get(cta.look.creator_id); const curatorName=clippedText(curator?.display_name,80)||"COMOOTD"; return `<li><a href="${escapeHtml(canonicalUrl(env, `/looks/${encodeURIComponent(cta.look.slug)}`))}">${escapeHtml(cta.look.title)}</a> — dikurasi oleh ${escapeHtml(curatorName)}</li>`; }).join("")}</ul></aside>` : "";
+  const relatedMarkup = relatedLooks.length ? `<aside><h2>Looks yang dibahas</h2><ul>${relatedLooks.map((cta) => { const curator=curatorMap.get(cta.look.creator_id); const curatorName=clippedText(curator?.display_name,80)||"COMOOTD"; return `<li><a href="${escapeHtml(canonicalUrl(env, `/looks/${encodeURIComponent(cta.look.slug)}`))}">${escapeHtml(cta.look.title)}</a> (dikurasi oleh ${escapeHtml(curatorName)})</li>`; }).join("")}</ul></aside>` : "";
   return `<noscript data-comootd-route-fallback="article"><main id="comootd-journal-fallback"><article><header><p>${escapeHtml(category)}</p><h1>${escapeHtml(headline)}</h1>${excerpt ? `<p>${escapeHtml(excerpt)}</p>` : ""}${date ? `<time datetime="${escapeHtml(date)}">${escapeHtml(date.slice(0, 10))}</time>` : ""}${tags.length ? `<ul>${tags.map((tag) => `<li>${escapeHtml(tag)}</li>`).join("")}</ul>` : ""}</header>${cover ? `<figure><img src="${escapeHtml(cover)}" alt="${escapeHtml(metadata?.imageAlt || row?.title || "Artikel COMOOTD")}" /></figure>` : ""}<section>${blockMarkup || fallbackMarkup}</section>${relatedMarkup}</article></main></noscript>`;
 }
 
@@ -641,7 +641,7 @@ function contentMetadata(env, type, row, image, curatorMap = new Map()) {
 function homeMetadata(env) {
   const canonical = canonicalUrl(env, "/");
   const metadata = {
-    title: "COMOOTD — Temukan look yang kamu banget.",
+    title: "COMOOTD | Inspirasi Outfit Komunitas & Link Belanja Langsung",
     description: SITE_DESCRIPTION,
     canonical,
     type: "website",
@@ -684,7 +684,7 @@ function withOperationalHeaders(response, env) {
 }
 
 async function errorPage(request, env, status) {
-  const title = status === 404 ? "Konten tidak tersedia — COMOOTD" : "COMOOTD sedang menyiapkan halaman ini";
+  const title = status === 404 ? "Konten tidak tersedia | COMOOTD" : "COMOOTD sedang menyiapkan halaman ini";
   const description = status === 404 ? "Konten ini belum tersedia atau sudah tidak dipublikasikan." : "Coba muat ulang beberapa saat lagi.";
   const pathname = new URL(request.url).pathname || "/";
   try {
@@ -713,13 +713,13 @@ function curatorMetadata(env, curator) {
   const identity = handle ? `${displayName} (@${handle})` : displayName;
   const description = bio
     ? `${bio}${tags.length ? ` · ${tags.join(" · ")}` : ""}`
-    : `${tags.length ? `${tags.join(" · ")} — ` : ""}Temukan kurasi outfit dari ${displayName} di COMOOTD.`;
+    : `${tags.length ? `${tags.join(" · ")}. ` : ""}Lihat kurasi outfit dari ${displayName} di COMOOTD.`;
   const canonical = canonicalUrl(env, `/curators/${encodeURIComponent(handle)}`);
   const image = storageImageUrl(env, curator?.avatar_path)
     || storageImageUrl(env, curator?.profile?.avatar_path)
     || storageImageUrl(env, curator?.latestLook?.cover_image_path);
   const metadata = {
-    title: clippedText(`${identity} — COMOOTD Curator`, 120),
+    title: clippedText(`${identity} | COMOOTD Curator`, 120),
     description: clippedText(description, 300),
     canonical,
     type: "profile",
@@ -752,7 +752,7 @@ async function renderCuratorPage(request, env, route) {
     const [shell, curator] = await Promise.all([getStaticShell(request, env), findActiveCurator(env, route.slug)]);
     if (!curator) {
       return new Response(injectMetadata(shell, {
-        title: "Curator tidak tersedia — COMOOTD",
+        title: "Curator tidak tersedia | COMOOTD",
         description: "Profil Curator ini belum tersedia atau sudah tidak aktif.",
         canonical: canonicalUrl(env, `/curators/${encodeURIComponent(route.slug)}`),
         type: "website",
@@ -774,40 +774,40 @@ function directoryMetadata(env, type) {
   const origin = siteOrigin(env);
   const metadata = {
     "curator-directory": {
-      title: "Curators — COMOOTD",
-      description: "Temukan sudut pandang, kurasi outfit, dan tautan marketplace dari Curator COMOOTD.",
+      title: "Curators | COMOOTD",
+      description: "Jelajahi kurator terpilih COMOOTD, referensi outfit sesuai postur, dan tautan produk ke toko.",
       canonical: `${origin}/curators`
     },
     "look-directory": {
-      title: "Looks — COMOOTD",
-      description: "Jelajahi kurasi outfit COMOOTD untuk berbagai style, occasion, dan mood.",
+      title: "Looks | COMOOTD",
+      description: "Kumpulan look dari tim COMOOTD dan kurator komunitas, lengkap dengan rincian item dan tautan langsung ke toko.",
       canonical: `${origin}/looks`
     },
     "comootd-look-directory": {
-      title: "Looks by COMOOTD — COMOOTD",
-      description: "Kurasi editorial resmi COMOOTD. Setiap look dilengkapi item-by-item dan tautan marketplace.",
+      title: "Looks by COMOOTD | COMOOTD",
+      description: "Pilihan outfit dari tim COMOOTD lengkap dengan detail item dan tautan toko.",
       canonical: `${origin}/looks/comootd`
     },
     "curator-look-directory": {
-      title: "Looks by Curators — COMOOTD",
-      description: "Temukan outfit pilihan dari fashion people dan Curator COMOOTD.",
+      title: "Looks by Curators | COMOOTD",
+      description: "Kurasi outfit dari kurator komunitas terpilih dengan gaya dan referensi postur masing-masing.",
       canonical: `${origin}/looks/curators`
     },
     "product-directory": {
-      title: "Products — COMOOTD",
-      description: "Produk fashion pilihan yang muncul dalam kurasi COMOOTD dan siap ditemukan di marketplace.",
+      title: "Products | COMOOTD",
+      description: "Item fashion pilihan yang tampil dalam kurasi COMOOTD dengan tautan langsung ke marketplace.",
       canonical: `${origin}/products`
     },
     "journal-directory": {
-      title: "Journal — COMOOTD",
-      description: "Catatan style, panduan mix-and-match, dan referensi fashion dari COMOOTD.",
+      title: "Journal | COMOOTD",
+      description: "Catatan style, proporsi, dan panduan padu padan untuk referensi outfit harian dari COMOOTD.",
       canonical: `${origin}/journal`
     }
   };
   const entry = metadata[type];
   if (!entry) return null;
   const result = { ...entry, type: "website", image: "", imageAlt: SITE_NAME, indexable: true };
-  const label = String(entry.title || "COMOOTD").replace(/\s+—\s+COMOOTD$/i, "");
+  const label = String(entry.title || "COMOOTD").replace(/\s+\|\s+COMOOTD$/i, "");
   result.jsonLd = schemaGraph(env, result, "CollectionPage", null, [
     { name: SITE_NAME, url: canonicalUrl(env, "/") },
     { name: label, url: entry.canonical }
@@ -872,7 +872,7 @@ async function renderStyleDirectoryPage(request, env, route) {
     if (!style) return errorPage(request, env, 404);
     const canonical = canonicalUrl(env, `/styles/${encodeURIComponent(route.slug)}`);
     const metadata = {
-      title:`${clippedText(style.name,48)} Style — Outfit & Produk Kurasi Indonesia | COMOOTD`,
+      title:`${clippedText(style.name,48)} Style: Outfit & Produk Kurasi Indonesia | COMOOTD`,
       description:`Jelajahi look ${clippedText(style.name,48)} dari COMOOTD dan curator Indonesia, lengkap dengan rincian item dan tautan marketplace.`,
       canonical,
       type:"website",
@@ -980,7 +980,7 @@ async function renderContentPage(request, env, route) {
     const [shell, entry] = await Promise.all([getStaticShell(request, env), findPublishedEntry(env, spec, route.slug)]);
     if (!entry) {
       return new Response(injectMetadata(shell, {
-        title: "Konten tidak tersedia — COMOOTD",
+        title: "Konten tidak tersedia | COMOOTD",
         description: "Konten ini belum tersedia atau sudah tidak dipublikasikan.",
         canonical: canonicalUrl(env, new URL(request.url).pathname),
         type: "website",

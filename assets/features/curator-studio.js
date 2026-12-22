@@ -534,7 +534,7 @@
             <p class="curator-card-handle">@${esc(curator.handle)}</p>
           </div>
         </div>
-        <p class="curator-card-bio">${esc(curator.bio || "Personal edits, styled with intention.")}</p>
+        ${curator.bio ? `<p class="curator-card-bio">${esc(curator.bio)}</p>` : ""}
         ${curator.jobTags.length ? `<div class="curator-card-tags">${curator.jobTags.slice(0, 3).map((tag) => `<span>${esc(tag)}</span>`).join("")}</div>` : ""}
         <div class="curator-card-stats" aria-label="Statistik ${esc(curator.displayName)}"><span><strong>${compactCount(lookCount)}</strong><small>Looks</small></span><span><strong>${compactCount(totalLikes)}</strong><small>Likes</small></span><span><strong>${compactCount(curator.followerCount)}</strong><small>Followers</small></span></div>
       </div>
@@ -549,18 +549,19 @@
     const pending = state.application?.status === "submitted";
     const leadAction = state.user
       ? (hasCurator
-        ? `<button class="button-outline curator-compact-cta" type="button" data-open-curator-studio>Curator Studio ↗</button>`
-        : `<button class="button-outline curator-compact-cta" type="button" data-open-curator-onboard>${pending ? "Cek pengajuan" : "Jadi Curator"} ↗</button>`)
-      : `<button class="button-outline curator-compact-cta" type="button" data-open-curator-account>Jadi Curator ↗</button>`;
+        ? `<button class="button-outline curator-compact-cta" type="button" data-open-curator-studio>Curator Studio</button>`
+        : `<button class="button-outline curator-compact-cta" type="button" data-open-curator-onboard>${pending ? "Cek pengajuan" : "Ajukan diri sebagai Curator"}</button>`)
+      : `<button class="button-outline curator-compact-cta" type="button" data-open-curator-account>Ajukan diri sebagai Curator</button>`;
     mount.innerHTML = `<section class="section curator-section curator-section--compact" id="curators" aria-labelledby="curatorsTitle">
       <div class="section-heading section-heading--compact">
         <div>
-          <p class="section-number eyebrow">COMMUNITY</p>
+          <p class="section-number eyebrow">KURATOR TERPILIH</p>
           <h2 class="section-title" id="curatorsTitle">Community <em>Curators</em></h2>
+          <p class="curator-home-sub">Kurator terpilih dengan karakter gaya masing-masing. Temukan referensi outfit sesuai style dan posturmu.</p>
         </div>
-        <div class="curator-heading-actions"><a class="text-link" href="${ROUTE_ROOT}" data-curator-directory>Lihat semua <span aria-hidden="true">↗</span></a>${leadAction}</div>
+        <div class="curator-heading-actions"><a class="text-link" href="${ROUTE_ROOT}" data-curator-directory>Lihat semua kurator</a>${leadAction}</div>
       </div>
-      ${curators.length ? `<div class="discovery-rail-shell" data-discovery-carousel="curators"><div class="discovery-rail-controls" aria-label="Navigasi Curator"><span class="eyebrow" data-discovery-status aria-live="polite">01 / 01</span><button type="button" data-discovery-move="-1" aria-label="Curator sebelumnya">←</button><button type="button" data-discovery-move="1" aria-label="Curator berikutnya">→</button></div><div class="curator-home-grid curator-home-grid--compact discovery-rail" tabindex="0" role="region" aria-label="Curator yang dapat digeser">${curators.slice(0, 12).map((curator, index) => curatorCardMarkup(curator, index)).join("")}</div></div>` : `<div class="curator-home-empty">Belum ada kurasi komunitas yang diterbitkan. Jadilah yang pertama membagikan sudut pandangmu.</div>`}
+      ${curators.length ? `<div class="discovery-rail-shell" data-discovery-carousel="curators"><div class="discovery-rail-controls" aria-label="Navigasi Curator"><span class="eyebrow" data-discovery-status aria-live="polite">01 / 01</span><button type="button" data-discovery-move="-1" aria-label="Curator sebelumnya">←</button><button type="button" data-discovery-move="1" aria-label="Curator berikutnya">→</button></div><div class="curator-home-grid curator-home-grid--compact discovery-rail" tabindex="0" role="region" aria-label="Curator yang dapat digeser">${curators.slice(0, 12).map((curator, index) => curatorCardMarkup(curator, index)).join("")}</div></div>` : `<div class="curator-home-empty">Profil kurator terpilih akan tampil di sini. Ajukan dirimu jika ingin membagikan katalog outfitmu.</div>`}
     </section>`;
     window.COMOOTDSyncDiscoveryRails?.();
   }
@@ -642,7 +643,7 @@
     </article>`;
   }
   function routeBarMarkup() {
-    return `<header class="curator-route-bar"><button class="curator-route-brand" type="button" data-close-curator-route aria-label="COMOOTD, kembali ke beranda"><img class="curator-route-wordmark" src="/assets/branding/comootd-wordmark-sisip-v1.png" width="540" height="180" alt="" decoding="async" /></button><button class="curator-route-back" type="button" data-close-curator-route>← Back to COMOOTD</button></header>`;
+    return `<header class="curator-route-bar"><button class="curator-route-brand" type="button" data-close-curator-route aria-label="COMOOTD, kembali ke beranda"><img class="curator-route-wordmark" src="/assets/branding/comootd-wordmark-sisip-v1.png" width="540" height="180" alt="" decoding="async" /></button><button class="curator-route-back" type="button" data-close-curator-route>← Beranda</button></header>`;
   }
   function directoryMarkup() {
     let curators = allCurators();
@@ -670,7 +671,7 @@
         ${anyActive ? `<button class="catalogue-reset-chip" type="button" data-reset-curator-filters aria-label="Reset filter kurator">Reset</button>` : ""}
       </div>
       ${quickTagPills}
-      <div class="curator-directory-filters" data-curator-filters-panel${curatorFiltersOpen ? "" : " hidden"}><label><span>Style / profile</span><select data-curator-directory-filter="tag"><option value="all">Semua tag</option>${tags.map((tag)=>`<option value="${esc(tag)}"${curatorFilters.tag===tag?" selected":""}>${esc(tag)}</option>`).join("")}</select></label><label><span>Urutkan</span><select data-curator-directory-filter="sort"><option value="popular"${curatorFilters.sort==="popular"?" selected":""}>Paling populer</option><option value="newest"${curatorFilters.sort==="newest"?" selected":""}>Terbaru</option><option value="az"${curatorFilters.sort==="az"?" selected":""}>A–Z</option></select></label></div>
+      <div class="curator-directory-filters" data-curator-filters-panel${curatorFiltersOpen ? "" : " hidden"}><label><span>Style</span><select data-curator-directory-filter="tag"><option value="all">Semua style</option>${tags.map((tag)=>`<option value="${esc(tag)}"${curatorFilters.tag===tag?" selected":""}>${esc(tag)}</option>`).join("")}</select></label><label><span>Urutkan</span><select data-curator-directory-filter="sort"><option value="popular"${curatorFilters.sort==="popular"?" selected":""}>Paling populer</option><option value="newest"${curatorFilters.sort==="newest"?" selected":""}>Terbaru</option><option value="az"${curatorFilters.sort==="az"?" selected":""}>A–Z</option></select></label></div>
       <section class="curator-directory-grid" aria-label="Daftar Curator">${curators.length ? curators.map((curator, index) => curatorCardMarkup(curator, index, true)).join("") : `<div class="curator-empty">${q || curatorFilters.tag !== "all" ? "Tidak ada kurator yang cocok. Coba nama lain atau pilih Semua tag." : "Belum ada kurator aktif. Profil kurator akan tampil di sini setelah disetujui."}</div>`}</section>
       ${pagination.markup(current,total,12)}
     </main></div>`;
@@ -711,9 +712,7 @@
             </div>
             <p class="curator-profile-subtitle">${esc(subtitleParts.join(" · "))}</p>
           </div>
-          <div class="curator-profile-intro">
-            <p class="curator-profile-bio">${esc(curator.bio || "Personal edits, styled with intention.")}</p>
-          </div>
+          ${curator.bio ? `<div class="curator-profile-intro"><p class="curator-profile-bio">${esc(curator.bio)}</p></div>` : `<div class="curator-profile-intro" hidden></div>`}
           ${publicBodyMetricsMarkup(curator)}
           ${profileSocialMarkup(curator)}
           <div class="curator-profile-stats" role="group" aria-label="Statistik ${esc(curator.displayName)}">
@@ -725,17 +724,17 @@
       </section>
       <section class="curator-catalog-section" aria-labelledby="curatorLookTitle">
         <div class="curator-profile-looks-head">
-          <h2 id="curatorLookTitle">Curated Looks</h2>
+          <h2 id="curatorLookTitle">Kurasi Look</h2>
           <span class="curator-catalog-count">${visibleLookTotal} ${visibleLookTotal === 1 ? "look" : "looks"}</span>
         </div>
         ${stylePillsMarkup}
-        ${looks.length ? `<div class="curator-look-grid">${looks.map(lookCardMarkup).join("")}</div>` : `<div class="curator-empty">${activeStyle !== "all" ? `Belum ada look dengan style “${esc(activeStyle)}”. <button class="curator-inline-reset" type="button" data-curator-profile-style="all">Lihat semua look</button>` : "Kurator ini sedang menyusun edit pertamanya. Cek lagi sebentar lagi."}</div>`}
+        ${looks.length ? `<div class="curator-look-grid">${looks.map(lookCardMarkup).join("")}</div>` : `<div class="curator-empty">${activeStyle !== "all" ? `Belum ada look dengan style “${esc(activeStyle)}”. <button class="curator-inline-reset" type="button" data-curator-profile-style="all">Lihat semua look</button>` : "Kurator ini belum mempublikasikan look."}</div>`}
       </section>
       ${profileResult ? pagination.markup(profileResult.page,profileResult.total,24) : ""}
     </main></div>`;
   }
   function notFoundMarkup(handle) {
-    return `<div class="curator-route-shell">${routeBarMarkup()}<main class="curator-route-body"><section class="curator-directory-head"><div><p class="eyebrow" style="color:var(--clay)">404 / CURATOR</p><h1>Profile<br /><span>Not Found.</span></h1></div><p class="curator-directory-copy">Kami belum menemukan profil @${esc(handle)}. Mungkin handle-nya berubah atau profilnya belum aktif.</p></section><p style="margin-top:1.4rem"><a class="button" href="${ROUTE_ROOT}" data-curator-directory>Lihat semua kurator ↗</a></p></main></div>`;
+    return `<div class="curator-route-shell">${routeBarMarkup()}<main class="curator-route-body"><section class="curator-directory-head"><div><p class="eyebrow" style="color:var(--clay)">404 / CURATOR</p><h1>Profil<br /><span>tidak ditemukan.</span></h1></div><p class="curator-directory-copy">Kami belum menemukan akun @${esc(handle)}. Mungkin handle sudah berubah atau profil belum aktif.</p></section><p style="margin-top:1.4rem"><a class="button" href="${ROUTE_ROOT}" data-curator-directory>Lihat semua kurator</a></p></main></div>`;
   }
   function routeInfo() {
     const parts = location.pathname.split("/").filter(Boolean);
@@ -763,9 +762,9 @@
   }
   function syncRouteMetadata(route, curator = null) {
     if (route.type === "directory") {
-      document.title = "Curators — COMOOTD";
+      document.title = "Curators | COMOOTD";
     } else if (route.type === "profile") {
-      document.title = curator ? `${curator.displayName} (@${curator.handle}) — COMOOTD` : "Curator tidak ditemukan — COMOOTD";
+      document.title = curator ? `${curator.displayName} (@${curator.handle}) | COMOOTD` : "Curator tidak ditemukan | COMOOTD";
     }
     if (pagination.page() > 1) document.title += ` · Page ${pagination.page()}`;
     document.getElementById("canonicalUrl")?.setAttribute("href", pagination.canonical());
@@ -877,19 +876,19 @@
   function onboardMarkup() {
     const application = state.application || {};
     if (application.status === "submitted") {
-      return `<div class="curator-onboard-shell"><button class="icon-button modal-close" type="button" data-close-curator-onboard aria-label="Tutup">×</button><p class="eyebrow" style="color:var(--clay)">COMOOTD / APPLICATION RECEIVED</p><h2>Application<br />Received.</h2><div class="curator-application-status"><strong>Pengajuan @${esc(application.requestedHandle)}</strong><span>Dikirim ${esc(humanDate(application.submittedAt))}</span><p>Tim COMOOTD akan menilai orisinalitas, konsistensi point of view, dan kualitas referensi. Hasilnya muncul di notifikasi akunmu.</p></div><p class="curator-onboard-copy">Untuk berkas tambahan, hubungi <a href="mailto:comootd@gmail.com">comootd@gmail.com</a>.</p><button class="button-outline" type="button" data-withdraw-curator-application>Batalkan pengajuan</button></div>`;
+      return `<div class="curator-onboard-shell"><button class="icon-button modal-close" type="button" data-close-curator-onboard aria-label="Tutup">×</button><p class="eyebrow" style="color:var(--clay)">PENGAJUAN CURATOR</p><h2>Pengajuan diterima.</h2><div class="curator-application-status"><strong>Pengajuan @${esc(application.requestedHandle)}</strong><span>Dikirim ${esc(humanDate(application.submittedAt))}</span><p>Tim COMOOTD sedang meninjau orisinalitas, konsistensi karakter gaya, dan kualitas referensimu. Hasil peninjauan akan muncul di ikon notifikasi di beranda.</p></div><p class="curator-onboard-copy">Untuk berkas tambahan, hubungi <a href="mailto:comootd@gmail.com">comootd@gmail.com</a>.</p><button class="button-outline" type="button" data-withdraw-curator-application>Batalkan pengajuan</button></div>`;
     }
     const rejected = application.status === "rejected";
-    return `<div class="curator-onboard-shell"><button class="icon-button modal-close" type="button" data-close-curator-onboard aria-label="Tutup">×</button><p class="eyebrow" style="color:var(--clay)">COMOOTD / CURATOR APPLICATION</p><h2>Show Your<br />Point of View.</h2><p class="curator-onboard-copy">Akun Curator hanya diaktifkan setelah peninjauan. Kami melihat sudut pandang, konsistensi konten, dan apakah referensimu membantu orang menemukan outfit dengan lebih mudah.</p>${rejected ? `<div class="curator-review-note"><strong>Pengajuan sebelumnya belum disetujui.</strong><p>${esc(application.adminNote || "Perbaiki informasi yang masih kurang, lalu kirim ulang.")}</p></div>` : ""}<form class="curator-form" data-curator-onboard-form>
+    return `<div class="curator-onboard-shell"><button class="icon-button modal-close" type="button" data-close-curator-onboard aria-label="Tutup">×</button><p class="eyebrow" style="color:var(--clay)">CURATOR APPLICATION</p><h2>Bergabung sebagai Curator COMOOTD.</h2><p class="curator-onboard-copy">COMOOTD adalah ruang kurasi selektif bagi kreator dengan sudut pandang gaya yang kuat. Setiap pengajuan ditinjau untuk menjaga kualitas katalog komunitas.</p><ul class="curator-onboard-benefits"><li><strong>Katalog publik terkurasi</strong><span>Halaman profil rapi dengan filter style dan referensi postur yang siap dibagikan ke audiensmu.</span></li><li><strong>Tautan produk mandiri</strong><span>Gunakan tautan toko atau affiliate milikmu sendiri secara langsung dan transparan.</span></li><li><strong>Insight performa</strong><span>Pantau views, klik produk, dan sumber kunjungan dari satu grafik ringkas.</span></li></ul>${rejected ? `<div class="curator-review-note"><strong>Pengajuan sebelumnya belum disetujui.</strong><p>${esc(application.adminNote || "Perbaiki informasi yang masih kurang, lalu kirim ulang.")}</p></div>` : ""}<form class="curator-form" data-curator-onboard-form>
       <div class="curator-form-grid"><div class="curator-field"><label for="curatorOnboardName">Nama tampil</label><input id="curatorOnboardName" name="displayName" maxlength="80" required placeholder="Nama kamu" value="${esc(application.displayName || "")}" /></div><div class="curator-field"><label for="curatorOnboardHandle">Handle</label><input id="curatorOnboardHandle" name="handle" minlength="3" maxlength="32" pattern="[a-z0-9]+(?:[a-z0-9_-]*[a-z0-9])?" required placeholder="contoh: araedits" autocomplete="off" value="${esc(application.requestedHandle || "")}" /><p class="curator-file-note">3–32 karakter: huruf kecil, angka, _ atau -.</p></div></div>
       <div class="curator-field"><label for="curatorOnboardEmail">Email kontak</label><input id="curatorOnboardEmail" name="contactEmail" type="email" maxlength="254" required value="${esc(application.contactEmail || state.user?.email || "")}" /></div>
       ${controlledTagPickerMarkup({ name:"profileTags", options:activeStyleOptions(), selected:application.profileTags || [], maximum:3, label:"Style utama", note:"Pilih hingga 3 style yang paling mewakili kurasimu." })}
-      <div class="curator-field"><label for="curatorOnboardBio">Your style story</label><textarea id="curatorOnboardBio" name="bio" maxlength="500" placeholder="Style apa yang paling kamu suka? Ceritakan cara kamu memadukan outfit.">${esc(application.bio || "")}</textarea></div>
+      <div class="curator-field"><label for="curatorOnboardBio">Cerita singkat style kamu</label><textarea id="curatorOnboardBio" name="bio" maxlength="500" placeholder="Karakter gaya apa yang paling kamu kuasai dan bagaimana kamu memadukan outfit?">${esc(application.bio || "")}</textarea></div>
       <div class="curator-form-grid"><div class="curator-field"><label for="curatorOnboardInstagram">Instagram (opsional)</label><input id="curatorOnboardInstagram" name="instagramUrl" type="url" placeholder="https://instagram.com/..." value="${esc(application.instagramUrl || "")}" /></div><div class="curator-field"><label for="curatorOnboardTikTok">TikTok (opsional)</label><input id="curatorOnboardTikTok" name="tiktokUrl" type="url" placeholder="https://tiktok.com/@..." value="${esc(application.tiktokUrl || "")}" /></div></div>
       <div class="curator-field"><label for="curatorOnboardPortfolio">Portofolio / link-in-bio (opsional)</label><input id="curatorOnboardPortfolio" name="portfolioUrl" type="url" placeholder="https://" value="${esc(application.portfolioUrl || "")}" /></div>
-      <div class="curator-field"><label for="curatorOnboardMotivation">Kenapa ingin menjadi Curator COMOOTD?</label><textarea id="curatorOnboardMotivation" name="motivation" minlength="20" maxlength="1200" required placeholder="Ceritakan jenis look yang ingin kamu kurasi, siapa audiensmu, dan bagaimana kamu menjaga konten tetap autentik.">${esc(application.motivation || "")}</textarea></div>
-      <p class="curator-file-note">Pengajuan masuk ke dashboard admin. Berkas tambahan dapat dikirim ke <a href="mailto:comootd@gmail.com">comootd@gmail.com</a>.</p>
-      <p class="curator-form-status" data-curator-onboard-status role="alert"></p><button class="button" type="submit">Kirim pengajuan Curator ↗</button></form></div>`;
+      <div class="curator-field"><label for="curatorOnboardMotivation">Kenapa ingin bergabung sebagai Curator COMOOTD?</label><textarea id="curatorOnboardMotivation" name="motivation" minlength="20" maxlength="1200" required placeholder="Ceritakan jenis look yang ingin kamu kurasi, siapa audiensmu, dan bagaimana kamu menjaga kurasi tetap autentik.">${esc(application.motivation || "")}</textarea></div>
+      <p class="curator-file-note">Pengajuan ditinjau langsung oleh tim COMOOTD. Berkas tambahan dapat dikirim ke <a href="mailto:comootd@gmail.com">comootd@gmail.com</a>.</p>
+      <p class="curator-form-status" data-curator-onboard-status role="alert"></p><button class="button" type="submit">Kirim pengajuan Curator</button></form></div>`;
   }
   function openAccount() {
     document.getElementById("accountButton")?.click();
@@ -909,14 +908,14 @@
     const socialMap = Object.fromEntries(curator.socials.map((item) => [item.platform, item.url]));
     const heightValue = curator.heightCm ?? "";
     const weightValue = curator.weightKg ?? "";
-    return `<section class="curator-studio-panel" data-curator-studio-panel="profile"><p class="eyebrow" style="color:var(--clay)">YOUR PUBLIC PROFILE</p><h3>Your profile.<br />Your point of view.</h3><p class="curator-studio-lede">Kenalkan style-mu lewat foto, bio, dan social links. Informasi ini akan tampil di profil publikmu.</p>
+    return `<section class="curator-studio-panel" data-curator-studio-panel="profile"><p class="eyebrow" style="color:var(--clay)">PROFIL PUBLIK</p><h3>Profil kurator kamu.</h3><p class="curator-studio-lede">Lengkapi foto, bio, referensi postur, dan tautan sosial. Informasi ini tampil di halaman profil publikmu.</p>
       <form class="curator-form" data-curator-profile-form><div class="curator-profile-photo-row">${imageMarkup(curator.avatarPath, "", "curator-profile-avatar", curator.displayName)}<div class="curator-field" style="flex:1"><label for="curatorAvatarInput">Foto profil</label><input id="curatorAvatarInput" name="avatarFile" type="file" accept="image/jpeg,image/png,image/webp" /><p class="curator-file-note">JPG, PNG, atau WebP. Maksimal 5 MB.</p></div></div>
       <div class="curator-form-grid"><div class="curator-field"><label for="curatorDisplayName">Nama tampil</label><input id="curatorDisplayName" name="displayName" maxlength="80" value="${esc(curator.displayName)}" required /></div><div class="curator-field"><label for="curatorHandle">Handle</label><input id="curatorHandle" name="handle" minlength="3" maxlength="32" value="${esc(curator.handle)}" pattern="[a-z0-9]+(?:[a-z0-9_-]*[a-z0-9])?" required /><p class="curator-file-note">Handle menjadi alamat profil kamu.</p></div></div>
       ${controlledTagPickerMarkup({ name:"profileTags", options:activeStyleOptions(), selected:curator.jobTags, maximum:3, label:"Style utama", note:"Pilih hingga 3 style yang paling mewakili kurasimu." })}<div class="curator-field"><label for="curatorBio">Bio</label><textarea id="curatorBio" name="bio" maxlength="500" placeholder="Sudut pandang style kamu.">${esc(curator.bio)}</textarea></div>
       <div class="curator-form-grid"><div class="curator-field"><label for="curatorHeightCm">Tinggi badan (cm)</label><input id="curatorHeightCm" name="heightCm" type="number" min="100" max="250" step="1" inputmode="numeric" value="${esc(heightValue)}" placeholder="Contoh: 170" /></div><div class="curator-field"><label for="curatorWeightKg">Berat badan (kg)</label><input id="curatorWeightKg" name="weightKg" type="number" min="25" max="300" step="0.1" inputmode="decimal" value="${esc(weightValue)}" placeholder="Contoh: 58" /></div></div>
       <p class="curator-file-note">Tinggi dan berat badan bersifat opsional. Jika diisi, data akan otomatis tampil pada profil publik dan look yang kamu buat.</p>
       <div><p class="curator-inline-label">Social links</p><div class="curator-social-fields">${Object.entries(SOCIAL_LABELS).map(([platform, label]) => `<div class="curator-field"><label for="curatorSocial${platform}">${esc(label)}</label><input id="curatorSocial${platform}" name="social-${esc(platform)}" type="url" placeholder="https://" value="${esc(socialMap[platform] || "")}" /></div>`).join("")}</div></div>
-      <div class="curator-form-actions"><p class="curator-form-status" data-curator-profile-status role="alert"></p><button class="button" type="submit">Simpan profil ↗</button></div></form></section>`;
+      <div class="curator-form-actions"><p class="curator-form-status" data-curator-profile-status role="alert"></p><button class="button" type="submit">Simpan profil</button></div></form></section>`;
   }
   function syncReferenceSource(row) {
     const own = row.querySelector('[name="referenceSource"]').value !== "comootd";
@@ -961,7 +960,7 @@
       <div class="curator-reference-head"><h4>Produk dalam look</h4><span class="curator-reference-count" data-curator-reference-count>${references.length} / ${MAX_REFERENCES}</span></div>
       <div class="curator-reference-list" data-curator-reference-list>${references.map(productReferenceMarkup).join("")}</div>
       <button class="curator-small-button" type="button" data-add-curator-reference${references.length >= MAX_REFERENCES ? " disabled" : ""}>+ Tambah produk</button>
-      <div class="curator-form-actions"><button class="curator-small-button" type="button" data-cancel-curator-edit>Keluar editor</button><button class="curator-small-button" type="button" data-look-step-back>Kembali</button><div><p class="curator-form-status" data-curator-look-status role="alert"></p><button class="button" type="button" data-look-step-next>Lanjut</button><button class="button" type="submit">${isExistingLook ? "Simpan perubahan" : "Terbitkan look"} ↗</button></div></div>
+      <div class="curator-form-actions"><button class="curator-small-button" type="button" data-cancel-curator-edit>Keluar editor</button><button class="curator-small-button" type="button" data-look-step-back>Kembali</button><div><p class="curator-form-status" data-curator-look-status role="alert"></p><button class="button" type="button" data-look-step-next>Lanjut</button><button class="button" type="submit">${isExistingLook ? "Simpan perubahan" : "Terbitkan look"}</button></div></div>
       </form></section>`;
   }
   function initializeLookSteps(form) {
@@ -1167,7 +1166,7 @@
       const slide = document.createElement("div");
       slide.className = "look-carousel-slide" + (idx === 0 ? " is-active" : "");
       const img = document.createElement("img");
-      img.alt = `Foto ${entry.sortOrder} — ${payload.title}`;
+      img.alt = `Foto ${entry.sortOrder}: ${payload.title}`;
       slide.append(img);
       stage.append(slide);
       if (entry.file) {
@@ -1501,13 +1500,13 @@
         const src = publicImage(state.curator.avatarPath);
         if (src) avatarNode.innerHTML = `<img src="${esc(src)}" width="48" height="48" alt="" />`;
       }
-      slot.innerHTML = `<button class="profile-shortcut-primary" type="button" data-open-curator-studio>Buka Curator Studio ↗</button><a class="profile-shortcut-secondary" href="/curators/${encodeURIComponent(state.curator.handle)}" data-curator-route="${esc(state.curator.handle)}">Lihat profil publik</a>`;
+      slot.innerHTML = `<button class="profile-shortcut-primary" type="button" data-open-curator-studio>Buka Curator Studio</button><a class="profile-shortcut-secondary" href="/curators/${encodeURIComponent(state.curator.handle)}" data-curator-route="${esc(state.curator.handle)}">Lihat profil publik</a>`;
       return;
     }
     if (roleNode) delete roleNode.dataset.curatorRole;
     const pending = state.application?.status === "submitted";
-    const adminBtn = state.user.isAdmin ? `<button class="profile-shortcut-primary" type="button" data-profile-open-admin-studio>Buka Admin Studio ↗</button>` : "";
-    const curatorBtn = `<button class="${adminBtn ? "profile-shortcut-secondary" : "profile-shortcut-primary"}" type="button" data-open-curator-onboard>${pending ? "Status pengajuan Curator ↗" : "Gabung jadi Curator ↗"}</button>`;
+    const adminBtn = state.user.isAdmin ? `<button class="profile-shortcut-primary" type="button" data-profile-open-admin-studio>Buka Admin Studio</button>` : "";
+    const curatorBtn = `<button class="${adminBtn ? "profile-shortcut-secondary" : "profile-shortcut-primary"}" type="button" data-open-curator-onboard>${pending ? "Status pengajuan Curator" : "Ajukan diri sebagai Curator"}</button>`;
     slot.innerHTML = `${adminBtn}${curatorBtn}`;
   }
   function updateLookPopularity(id, amount) {
@@ -1914,9 +1913,9 @@
       return;
     }
     const shareCurator = event.target.closest("[data-share-curator]");
-    if (shareCurator) { const curator = allCurators().find((item) => item.handle === shareCurator.dataset.shareCurator); if (curator) shareUrl(`${ROUTE_ROOT}/${curator.handle}`, `${curator.displayName} — COMOOTD`, `Lihat kurasi ${curator.displayName} di COMOOTD.`); return; }
+    if (shareCurator) { const curator = allCurators().find((item) => item.handle === shareCurator.dataset.shareCurator); if (curator) shareUrl(`${ROUTE_ROOT}/${curator.handle}`, `${curator.displayName} | COMOOTD`, `Lihat kurasi ${curator.displayName} di COMOOTD.`); return; }
     const shareLook = event.target.closest("[data-share-curator-look]");
-    if (shareLook) { const look = allLooks().find((item) => item.id === String(shareLook.dataset.shareCuratorLook)); if (look) shareUrl(`/looks/${look.slug}`, `${look.title} — COMOOTD`, `Lihat kurasi ${look.title} di COMOOTD.`); }
+    if (shareLook) { const look = allLooks().find((item) => item.id === String(shareLook.dataset.shareCuratorLook)); if (look) shareUrl(`/looks/${look.slug}`, `${look.title} | COMOOTD`, `Lihat kurasi ${look.title} di COMOOTD.`); }
   }
   function onSubmit(event) {
     const onboard = event.target.closest("[data-curator-onboard-form]");

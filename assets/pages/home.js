@@ -45,7 +45,7 @@
         const BULK_LOOK_IMPORT_MAX_ROWS = 1000;
         const BULK_LOOK_IMPORT_MAX_LOOKS = 200;
         const ARTICLES = [
-          { id: "a1", number: "01", title: "Cara membuat outfit clean tanpa terlihat kosong.", excerpt: "Outfit clean bukan berarti semua harus putih atau tanpa detail. Mulai dari bentuk, tekstur, dan satu aksen yang menahan seluruh look.", body: "Pilih satu potongan dengan struktur yang jelas—misalnya kemeja oxford, blazer rileks, atau celana berlipit. Setelah itu, buat sisanya lebih tenang. Kontras kecil antara tekstur halus dan tekstur matte sering lebih efektif daripada menambah banyak warna.\n\nSatu aksen yang punya bobot, seperti sepatu kulit gelap atau tas dengan bentuk kuat, cukup untuk memberi look sebuah titik akhir." },
+          { id: "a1", number: "01", title: "Cara membuat outfit clean tanpa terlihat kosong.", excerpt: "Outfit clean bukan berarti semua harus putih atau tanpa detail. Mulai dari bentuk, tekstur, dan satu aksen yang menahan seluruh look.", body: "Pilih satu potongan dengan struktur yang jelas, misalnya kemeja oxford, blazer rileks, atau celana berlipit. Setelah itu, buat sisanya lebih tenang. Kontras kecil antara tekstur halus dan tekstur matte sering lebih efektif daripada menambah banyak warna.\n\nSatu aksen yang punya bobot, seperti sepatu kulit gelap atau tas dengan bentuk kuat, cukup untuk memberi look sebuah titik akhir." },
           { id: "a2", number: "02", title: "Warna netral yang tetap punya arah.", excerpt: "Netral tidak selalu berarti aman. Perhatikan suhu warna, kedalaman, dan hubungan antar material.", body: "Abu hangat, olive kusam, cokelat espresso, dan hitam arang punya karakter yang berbeda dari hitam-putih murni. Gunakan dua warna netral yang suhu warnanya serupa, lalu sisipkan satu warna dengan bobot lebih pekat.\n\nDi COMOOTD, warna tidak dibaca sebagai aturan. Ia hanya alat untuk membuat potongan yang berbeda terasa berbicara satu bahasa." },
           { id: "a3", number: "03", title: "Mulai dari satu item, selesai jadi satu look.", excerpt: "Tidak perlu membeli semua hal sekaligus. Biarkan satu item yang kamu suka menentukan arah berikutnya.", body: "Satu cardigan cokelat bisa bergerak ke arah santai bersama denim, atau menjadi lebih rapi ketika dipasangkan dengan rok satin dan Mary Jane. Satu produk yang baik seharusnya membuka beberapa kemungkinan.\n\nKarena itu setiap look di katalog ini dipecah menjadi item. Kamu bisa mengambil keseluruhan arahnya, atau hanya membawa pulang satu idenya." }
         ];
@@ -790,7 +790,7 @@
           stopNewSeriesAutoplay();
           if (!entries.length) {
             if (cloudEnabled() && els.newSeriesStage?.querySelector("[data-ssr-hero]")) return;
-            els.newSeriesStage.innerHTML = `<div class="new-series-empty"><p>New Series akan hadir setelah look pertama dipublikasikan.</p></div>`;
+            els.newSeriesStage.innerHTML = `<div class="new-series-empty"><p>Sorotan look terbaru akan tampil di sini.</p></div>`;
             els.newSeriesDots.innerHTML = "";
             els.newSeriesPrev.disabled = true;
             els.newSeriesNext.disabled = true;
@@ -801,7 +801,7 @@
           const count = String(newSeriesIndex + 1).padStart(2,"0") + " / " + String(entries.length).padStart(2,"0");
           if (slide.kind === "campaign") {
             const campaign = slide.entry;
-            els.newSeriesStage.innerHTML = `<a class="new-series-slide new-series-slide--campaign" href="${esc(campaignBannerHref(campaign.link))}" aria-label="${esc(campaign.alt || "Buka campaign COMOOTD")}" style="--campaign-position:${esc(campaign.focalPosition || "center")}"><span class="new-series-visual"><img src="${esc(campaignBannerImage(campaign.image))}" alt="${esc(campaign.alt || "Campaign COMOOTD")}" /></span><span class="new-series-campaign-label">Campaign · ${count}</span><span class="new-series-campaign-open">Explore ↗</span></a>`;
+            els.newSeriesStage.innerHTML = `<a class="new-series-slide new-series-slide--campaign" href="${esc(campaignBannerHref(campaign.link))}" aria-label="${esc(campaign.alt || "Buka campaign COMOOTD")}" style="--campaign-position:${esc(campaign.focalPosition || "center")}"><span class="new-series-visual"><img src="${esc(campaignBannerImage(campaign.image))}" alt="${esc(campaign.alt || "Campaign COMOOTD")}" /></span><span class="new-series-campaign-label">Campaign · ${count}</span><span class="new-series-campaign-open">Lihat campaign</span></a>`;
           } else {
             const entry = slide.entry;
             const styles = entry.styles?.slice(0,2).join(" / ") || "Kurasi COMOOTD";
@@ -811,7 +811,7 @@
               const countNode = existingSsr.querySelector(".new-series-count");
               if (countNode) countNode.textContent = count;
             } else {
-              els.newSeriesStage.innerHTML = `<button class="new-series-slide" type="button" data-open-look="${esc(entry.id)}"><span class="new-series-visual">${lookVisual(entry,"hero")}</span><span class="new-series-overlay"><span class="new-series-count meta">${count}</span><strong>${esc(entry.title)}</strong><span class="new-series-meta">${esc(entry.gender)} · ${esc(styles)}</span><span class="new-series-open">Buka look ↗</span></span></button>`;
+              els.newSeriesStage.innerHTML = `<button class="new-series-slide" type="button" data-open-look="${esc(entry.id)}"><span class="new-series-visual">${lookVisual(entry,"hero")}</span><span class="new-series-overlay"><span class="new-series-count meta">${count}</span><strong>${esc(entry.title)}</strong><span class="new-series-meta">${esc(entry.gender)} · ${esc(styles)}</span><span class="new-series-open">Lihat look</span></span></button>`;
             }
           }
           els.newSeriesDots.innerHTML = entries.map((item,index) => `<button class="new-series-dot ${index === newSeriesIndex ? "is-active" : ""}" type="button" data-new-series-index="${index}" aria-label="Tampilkan ${item.kind === "campaign" ? "banner campaign" : `look ${index + 1}: ${esc(item.entry.title)}`}" aria-current="${index === newSeriesIndex ? "true" : "false"}"></button>`).join("");
@@ -840,8 +840,8 @@
           const configuredLook = eligible.find((look) => look.id === activeTag?.previewLookId);
           const preview = configuredLook || [...eligible].sort((a,b) => Number(b.popularity || 0) - Number(a.popularity || 0) || Number(b.createdOrder || 0) - Number(a.createdOrder || 0))[0] || getNewSeriesCandidates()[0];
           const previewMarkup = preview
-            ? `<div class="mood-preview"><button class="mood-preview-button" type="button" data-open-look="${esc(preview.id)}"><span class="mood-preview-visual">${lookVisual(preview)}</span><span class="mood-preview-overlay"><span class="mood-preview-meta">${esc(lookAttribution(preview))} / ${esc(activeTag.name)}</span><strong>${esc(preview.title)}</strong><span class="mood-preview-meta">${esc(preview.gender)} · ${esc(preview.styles.slice(0,2).join(" / ") || activeTag.name)}</span><span class="mood-preview-open">Buka look ↗</span></span></button><a class="mood-style-link" href="/styles/${esc(slugify(activeTag.name))}"><span>Semua ${esc(activeTag.name)}</span><span aria-hidden="true">↗</span></a></div>`
-            : `<div class="mood-preview"><div class="new-series-empty"><p>Preview ${esc(activeTag?.name || "style")} akan hadir setelah look dipublikasikan.</p></div></div>`;
+            ? `<div class="mood-preview"><button class="mood-preview-button" type="button" data-open-look="${esc(preview.id)}"><span class="mood-preview-visual">${lookVisual(preview)}</span><span class="mood-preview-overlay"><span class="mood-preview-meta">${esc(lookAttribution(preview))} / ${esc(activeTag.name)}</span><strong>${esc(preview.title)}</strong><span class="mood-preview-meta">${esc(preview.gender)} · ${esc(preview.styles.slice(0,2).join(" / ") || activeTag.name)}</span><span class="mood-preview-open">Lihat look</span></span></button><a class="mood-style-link" href="/styles/${esc(slugify(activeTag.name))}"><span>Semua ${esc(activeTag.name)}</span></a></div>`
+            : `<div class="mood-preview"><div class="new-series-empty"><p>Preview style ${esc(activeTag?.name || "")} akan tampil setelah look dipublikasikan.</p></div></div>`;
           const buttons = moods.map((mood, index) => `<button class="mood-button${mood.name === activeMoodStyle ? " is-active" : ""}" type="button" data-mood-style="${esc(mood.name)}" aria-pressed="${String(mood.name === activeMoodStyle)}"><strong>${esc(mood.name)}</strong><span>${String(index+1).padStart(2,"0")} ↘</span></button>`).join("");
           els.moodList.innerHTML = `${previewMarkup}<div class="mood-options" style="--mood-count:${moods.length}">${buttons}</div>`;
         }
@@ -971,7 +971,7 @@
           if (!entries.length) {
             els.lookGrid.innerHTML = activeStyle !== "all"
               ? `<div class="empty-state"><h3>Belum ada look untuk style “${esc(activeStyle)}”.</h3><p>Pilih style lain atau lihat semua koleksi.</p></div>`
-              : `<div class="empty-state"><h3>Kurasi sedang disiapkan.</h3><p>Look pilihan COMOOTD akan segera tampil di sini.</p></div>`;
+              : `<div class="empty-state"><h3>Belum ada look yang tayang.</h3><p>Jelajahi profil kurator atau unggah look pertamamu melalui Curator Studio.</p></div>`;
             window.COMOOTDSyncDiscoveryRails();
             return;
           }
@@ -1165,7 +1165,7 @@
             return candidateIds.has(configuredId) ? configuredId : (useConfiguredSlots ? "" : (fallbackIds[index] || ""));
           });
           els.newSeriesSlots.innerHTML = selectedSlotIds.map((selectedId, index) => {
-            const options = [`<option value="">— Kosongkan slot —</option>`, ...candidates.map((entry) => `<option value="${esc(entry.id)}" ${entry.id === selectedId ? "selected" : ""}>${esc(entry.title)} · ${esc(entry.gender)}</option>`)].join("");
+            const options = [`<option value="">(Kosongkan slot)</option>`, ...candidates.map((entry) => `<option value="${esc(entry.id)}" ${entry.id === selectedId ? "selected" : ""}>${esc(entry.title)} · ${esc(entry.gender)}</option>`)].join("");
             return `<label class="new-series-slot"><span class="new-series-slot-number">${String(index + 1).padStart(2,"0")}</span><select data-new-series-slot="${index + 1}" aria-label="Look New Series nomor ${index + 1}">${options}</select></label>`;
           }).join("");
           const selectedCount = selectedSlotIds.filter(Boolean).length;
@@ -1374,7 +1374,7 @@
         }
         function renderVariantSelect() {
           const chosen = getProduct(els.lookProduct.value) || state.products[0];
-          els.lookVariant.innerHTML = chosen?.variants?.map((variant)=>`<option value="${esc(variant.name)}">${esc(variant.name)}</option>`).join("") || `<option value="">—</option>`;
+          els.lookVariant.innerHTML = chosen?.variants?.map((variant)=>`<option value="${esc(variant.name)}">${esc(variant.name)}</option>`).join("") || `<option value="">-</option>`;
         }
         function renderDraftItems() {
           els.lookDraftItems.innerHTML = lookDraftItems.length ? lookDraftItems.map((item,index)=>{ const productItem=getProduct(item.productId); return `<div class="draft-item"><p><strong>${esc(productItem?.name || "Produk dihapus")}</strong><span>Warna pilihan: ${esc(item.variantName)}</span></p><button class="small-button danger" type="button" data-remove-draft="${index}">×</button></div>`; }).join("") : `<p class="microcopy" style="color:var(--taupe);margin:0">Masukkan 2–5 item untuk mempublikasikan look.</p>`;
@@ -1601,8 +1601,13 @@
           const prioritized=[...available].sort((left,right)=>Number(left.marketplace==="website")-Number(right.marketplace==="website"));
           return prioritized.map((link,index)=>({...link,isPrimary:index===0}));
         }
-        function marketplaceDestinationsMarkup(item,{contextLook="",reportType="product_link",className="marketplace-destination"}={}) {
-          return `<div class="marketplace-destinations">${marketplaceLinksOf(item).map((link,index)=>`<a class="${className}${link.isPrimary||index===0?" is-primary":""}${link.status==="reported"?" is-reported":""}" href="${esc(safeUrl(link.affiliateUrl))}" target="_blank" rel="sponsored noopener" data-insight-target="${item?.type==="reference"?"curator_item":"product"}" data-insight-id="${esc(item.id)}"${contextLook?` data-insight-context-look="${esc(contextLook)}"`:""} data-report-target="${esc(link.id?reportType:(item?.type==="reference"?"curator_item":"product"))}" data-report-id="${esc(link.id||item.id)}">${esc(link.label||MARKETPLACES[link.marketplace]?.label||"Website")} ↗</a>`).join("")}</div>`;
+        function marketplaceDestinationsMarkup(item,{contextLook="",reportType="product_link",className="marketplace-destination",verbose=false}={}) {
+          const itemName = String(item?.name || "produk ini");
+          return `<div class="marketplace-destinations">${marketplaceLinksOf(item).map((link,index)=>{
+            const platform = link.label || MARKETPLACES[link.marketplace]?.label || "Website";
+            const text = verbose ? (link.marketplace === "website" ? `Buka di ${platform}` : `Cek di ${platform}`) : platform;
+            return `<a class="${className}${link.isPrimary||index===0?" is-primary":""}${link.status==="reported"?" is-reported":""}" href="${esc(safeUrl(link.affiliateUrl))}" target="_blank" rel="sponsored noopener" aria-label="Cek ${esc(itemName)} di ${esc(platform)}" title="Cek ${esc(itemName)} di ${esc(platform)}" data-insight-target="${item?.type==="reference"?"curator_item":"product"}" data-insight-id="${esc(item.id)}"${contextLook?` data-insight-context-look="${esc(contextLook)}"`:""} data-report-target="${esc(link.id?reportType:(item?.type==="reference"?"curator_item":"product"))}" data-report-id="${esc(link.id||item.id)}">${esc(text)} ↗</a>`;
+          }).join("")}</div>`;
         }
         function safeUrl(value) { try { return affiliateUrl(value); } catch { return "#"; } }
         let contentRouteSyncing = false;
@@ -1659,9 +1664,9 @@
         function contentPresentation(type, entry, variantId = "") {
           const name = String(entry?.title || entry?.name || "COMOOTD");
           const styles = Array.isArray(entry?.styles) ? entry.styles.filter(Boolean).slice(0, 3) : [];
-          if (type === "look") return { title: `${name} — COMOOTD Look`, description: styles.length ? `${styles.join(" · ")} — temukan setiap item dalam look ini di COMOOTD.` : "Temukan setiap item dalam look kurasi COMOOTD ini.", image: safeImage(entry?.coverImage), ogType: "website" };
-          if (type === "product") { const variant = entry?.variants?.find((item) => item.id === variantId) || entry?.variants?.[0]; return { title: `${name} — COMOOTD`, description: `${money(entry?.price)}${styles.length ? ` · ${styles.join(" · ")}` : ""} — pilihan kurasi COMOOTD yang mudah dipadankan.`, image: safeImage(variant?.image || entry?.image || entry?.variants?.[0]?.image), ogType: "product" }; }
-          return { title: `${name} — COMOOTD Journal`, description: String(entry?.excerpt || "Catatan style dari COMOOTD.").trim(), image: safeImage(entry?.coverImage), ogType: "article" };
+          if (type === "look") return { title: `${name} | COMOOTD Look`, description: styles.length ? `${styles.join(" · ")}. Lihat detail setiap item dalam look ini di COMOOTD.` : "Lihat detail setiap item dalam look kurasi COMOOTD ini.", image: safeImage(entry?.coverImage), ogType: "website" };
+          if (type === "product") { const variant = entry?.variants?.find((item) => item.id === variantId) || entry?.variants?.[0]; return { title: `${name} | COMOOTD`, description: `${money(entry?.price)}${styles.length ? ` · ${styles.join(" · ")}` : ""}. Produk kurasi COMOOTD dengan tautan langsung ke toko.`, image: safeImage(variant?.image || entry?.image || entry?.variants?.[0]?.image), ogType: "product" }; }
+          return { title: `${name} | COMOOTD Journal`, description: String(entry?.excerpt || "Catatan style dari COMOOTD.").trim(), image: safeImage(entry?.coverImage), ogType: "article" };
         }
         function setMetaContent(id, value) { const node = document.getElementById(id); if (node) node.setAttribute("content", value); }
         function setOptionalMeta(id, attribute, attributeValue, value) {
@@ -1671,7 +1676,7 @@
           node.setAttribute("content", value);
         }
         function updateClientMetadata(route = null, entry = null) {
-          const presentation = route && entry ? contentPresentation(route.type, entry, route.variantId) : { title:"COMOOTD — Temukan look yang kamu banget.", description:"COMOOTD - katalog look fashion all-gender yang dikurasi untuk memudahkan menemukan style yang tepat.", image:"", ogType:"website" };
+          const presentation = route && entry ? contentPresentation(route.type, entry, route.variantId) : { title:"COMOOTD | Inspirasi Outfit Komunitas & Link Belanja Langsung", description:"Lihat inspirasi outfit harian dari kurator komunitas Indonesia, lengkap dengan referensi postur dan tautan langsung ke Shopee, TikTok Shop, atau web brand.", image:"", ogType:"website" };
           const canonical = route && entry ? contentRouteUrl(route.type, entry).href : new URL("/", window.location.origin).href;
           document.title = presentation.title;
           document.getElementById("pageTitle")?.replaceChildren(presentation.title);
@@ -1788,7 +1793,7 @@
             ...entry.styles.map((style)=>`<span class="tag">${esc(style)}</span>`),
             ...metricPills.map((metric)=>`<span class="tag tag--metric">${esc(metric)}</span>`)
           ].join("");
-          els.lookDetail.innerHTML = `<div class="look-detail"><div class="detail-visual">${lookVisual(entry,true)}</div><div class="detail-info"><p class="eyebrow">${esc(attributionText)} · ${esc(entry.gender)}</p><h2>${esc(entry.title)}</h2>${metaTagsHtml ? `<div class="look-card-tags detail-meta-tags">${metaTagsHtml}</div>` : ""}${!isCuratorLook && entry.excerpt ? `<p class="detail-description">${esc(entry.excerpt)}</p>` : ""}</div><div class="detail-actions">${lookLikeButton(entry,true)}${memberRetention.saveButton("look",entry.id)}<button class="button-outline icon-action" type="button" data-share-look="${esc(entry.id)}" aria-label="Bagikan look ${esc(entry.title)}" title="Bagikan look">${SHARE_ICON}</button></div><div class="detail-items-section"><div class="detail-items-head"><span>Item dalam look (${entry.items.length})</span>${totalEstimate > 0 ? `<strong>${esc(money(totalEstimate))}</strong>` : ""}</div><ol class="item-list" style="list-style:none;padding:0;margin:0">${itemsHtml}</ol>${isCuratorLook ? "" : `<p class="price-note">Harga referensi saat kurasi. Warna, stok, dan harga akhir dapat berubah di marketplace.</p>`}</div></div>`;
+          els.lookDetail.innerHTML = `<div class="look-detail"><div class="detail-visual">${lookVisual(entry,true)}</div><div class="detail-info"><p class="eyebrow">${esc(attributionText)} · ${esc(entry.gender)}</p><h2>${esc(entry.title)}</h2>${metaTagsHtml ? `<div class="look-card-tags detail-meta-tags">${metaTagsHtml}</div>` : ""}${!isCuratorLook && entry.excerpt ? `<p class="detail-description">${esc(entry.excerpt)}</p>` : ""}</div><div class="detail-actions">${lookLikeButton(entry,true)}${memberRetention.saveButton("look",entry.id)}<button class="button-outline icon-action" type="button" data-share-look="${esc(entry.id)}" aria-label="Bagikan look ${esc(entry.title)}" title="Bagikan look">${SHARE_ICON}</button></div><div class="detail-items-section"><div class="detail-items-head"><span>Item dalam look (${entry.items.length})</span>${totalEstimate > 0 ? `<strong>${esc(money(totalEstimate))}</strong>` : ""}</div><ol class="item-list" style="list-style:none;padding:0;margin:0">${itemsHtml}</ol>${isCuratorLook ? `<p class="price-note">Tautan produk dikelola kurator dan dapat berupa link affiliate tanpa biaya tambahan. Harga dan stok mengikuti toko. <a href="/affiliate-info">Info affiliate</a></p>` : `<p class="price-note">Harga referensi saat kurasi. Tautan dapat berupa link affiliate tanpa biaya tambahan; warna, stok, dan harga akhir mengikuti toko. <a href="/affiliate-info">Info affiliate</a></p>`}</div></div>`;
           if (!els.lookModal.open) els.lookModal.showModal();
         }
         async function openProduct(id, { navigate = true, variantId = "", replace = false } = {}) {
@@ -1806,8 +1811,8 @@
           const variants = (entry.variants || []).map((variant) => `<button class="product-variant-option${variant.id === selectedVariant?.id ? " is-selected" : ""}" type="button" data-select-product-variant="${esc(variant.id)}" aria-pressed="${String(variant.id === selectedVariant?.id)}"><span class="swatch" style="--swatch:${esc(variant.hex || "#ccc")}"></span>${esc(variant.name || "Warna pilihan")}</button>`).join("");
           const gender = ({ pria:"Pria", wanita:"Wanita", unisex:"Uniseks" })[String(entry.genderTarget || "").toLowerCase()] || "Uniseks";
           const relatedLooks=state.looks.filter((look)=>look.items?.some((item)=>item.productId===entry.id)).slice(0,4);
-          const relatedLooksMarkup=relatedLooks.length ? `<section class="product-related-looks"><h3>See It in a Look</h3><div class="product-related-look-list">${relatedLooks.map((look)=>`<button class="product-related-look" type="button" data-open-product-look="${esc(look.id)}">${lookVisual(look)}<span class="product-related-look-copy"><span>${esc(lookAttribution(look))}</span><strong>${esc(look.title)}</strong></span></button>`).join("")}</div></section>` : "";
-          els.productDetail.innerHTML = `<div class="product-detail"><div>${productArt(entry, selectedVariant,false,true)}</div><div><p class="eyebrow" style="color:var(--clay)">COMOOTD / ${esc(gender)}</p><h2>${esc(entry.name)}</h2>${entry.badge ? `<p class="eyebrow" style="color:var(--taupe)">${esc(entry.badge)}</p>` : ""}<p class="product-detail-price">${money(entry.price)}</p><div class="look-card-tags">${(entry.styles || []).map((style) => `<span class="tag">${esc(style)}</span>`).join("")}</div>${variants ? `<div class="product-variant-options" aria-label="Pilih warna">${variants}</div>` : ""}<div class="detail-actions">${marketplaceDestinationsMarkup(entry,{reportType:"product_link"})}${memberRetention.saveButton("product",entry.id)}<button class="button-outline" type="button" data-share-product="${esc(entry.id)}" data-share-variant="${esc(selectedVariant?.id || "")}">Bagikan</button></div><p class="price-note">Harga referensi saat kurasi. Warna, stok, dan harga akhir dapat berubah di marketplace.</p>${relatedLooksMarkup}</div></div>`;
+          const relatedLooksMarkup=relatedLooks.length ? `<section class="product-related-looks"><h3>Dipakai dalam Look ini</h3><div class="product-related-look-list">${relatedLooks.map((look)=>`<button class="product-related-look" type="button" data-open-product-look="${esc(look.id)}">${lookVisual(look)}<span class="product-related-look-copy"><span>${esc(lookAttribution(look))}</span><strong>${esc(look.title)}</strong></span></button>`).join("")}</div></section>` : "";
+          els.productDetail.innerHTML = `<div class="product-detail"><div>${productArt(entry, selectedVariant,false,true)}</div><div><p class="eyebrow" style="color:var(--clay)">COMOOTD / ${esc(gender)}</p><h2>${esc(entry.name)}</h2>${entry.badge ? `<p class="eyebrow" style="color:var(--taupe)">${esc(entry.badge)}</p>` : ""}<p class="product-detail-price">${money(entry.price)}</p><div class="look-card-tags">${(entry.styles || []).map((style) => `<span class="tag">${esc(style)}</span>`).join("")}</div>${variants ? `<div class="product-variant-options" aria-label="Pilih warna">${variants}</div>` : ""}<div class="detail-actions">${marketplaceDestinationsMarkup(entry,{reportType:"product_link",verbose:true})}${memberRetention.saveButton("product",entry.id)}<button class="button-outline" type="button" data-share-product="${esc(entry.id)}" data-share-variant="${esc(selectedVariant?.id || "")}">Bagikan</button></div><p class="price-note">Harga referensi saat kurasi. Tautan dapat berupa link affiliate tanpa biaya tambahan; warna, stok, dan harga akhir mengikuti toko. <a href="/affiliate-info">Info affiliate</a></p>${relatedLooksMarkup}</div></div>`;
           if (!els.productModal.open) els.productModal.showModal();
         }
         function articlePlainText(blocks) {
@@ -1848,7 +1853,7 @@
           const products = ctas.filter((cta) => cta.type === "product");
           const lookMarkup = looks.length ? `<div class="article-related-looks">${looks.map((cta) => { const look=cta.look; return `<button class="article-related-look" type="button" data-open-article-look="${esc(look.id)}" aria-label="Buka ${esc(look.title)}, ${esc(journalLookOwnerLabel(look))}"><span class="article-related-look-visual">${lookVisual(look)}</span><span class="article-related-look-copy"><small>${esc(cta.label || defaultJournalCtaLabel("look"))}</small><strong>${esc(look.title)}</strong><em>${esc(journalLookOwnerLabel(look))}</em><span>${(look.styles || []).slice(0,2).map((style)=>`<b>${esc(style)}</b>`).join("")}<b>${look.items?.length || 0} ITEM</b></span></span><span class="article-related-look-arrow" aria-hidden="true">↗</span></button>`; }).join("")}</div>` : "";
           const productMarkup = products.length ? `<div class="article-related-products">${products.map((cta) => { const product = cta.product; return `<article class="article-related-product"><button class="article-related-product-open" type="button" data-open-product="${esc(product.id)}">${productArt(product, product.variants?.[0], true)}<div><h4>${esc(product.name)}</h4><p class="microcopy" style="margin:.25rem 0 0;color:var(--taupe)">${money(product.price)}</p></div></button><a href="${esc(safeUrl(product.affiliateUrl))}" target="_blank" rel="sponsored noopener">${esc(cta.label || defaultJournalCtaLabel("product"))} ↗</a></article>`; }).join("")}</div>` : "";
-          return `<section class="article-curation"><p class="eyebrow">LOOKS REFERENSI</p><h3>Explore the Looks</h3>${lookMarkup}${productMarkup}</section>`;
+          return `<section class="article-curation"><p class="eyebrow">REFERENSI OUTFIT</p><h3>Look yang dibahas</h3>${lookMarkup}${productMarkup}</section>`;
         }
         function articleReadMinutes(article) {
           const text=[article?.excerpt,article?.body,...(article?.blocks||[]).map((block)=>block.content || block.alt || "")].join(" ").trim();
@@ -3226,7 +3231,7 @@
           const entry=source.find((item)=>item.id===id); if(!entry) return;
           const url=contentRouteUrl(type,entry,variantId).href;
           const name=entry.title || entry.name || "Kurasi";
-          const text=type === "look" ? `${name} — temukan potongannya di COMOOTD.` : type === "product" ? `${name} — pilihan kurasi COMOOTD.` : `${name} — catatan style dari COMOOTD.`;
+          const text=type === "look" ? `${name}: lihat detail itemnya di COMOOTD.` : type === "product" ? `${name}: produk kurasi COMOOTD.` : `${name}: catatan style dari COMOOTD.`;
           const label=type === "look" ? "look" : type === "product" ? "produk" : "artikel";
           try {
             if(navigator.share){ await navigator.share({title:name,text,url}); showToast(`${label[0].toUpperCase()+label.slice(1)} siap dibagikan.`); return; }

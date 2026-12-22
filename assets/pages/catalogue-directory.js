@@ -59,17 +59,17 @@
     function readRoute() {
       const pathname = browserWindow.location.pathname.replace(/\/+$/, "") || "/";
       const entries = {
-        "/looks": { key:"looks", title:"All Looks", deck:"Daily plans, different moods. Explore look dari COMOOTD dan para kurator, lengkap dengan detail produknya." },
-        "/looks/comootd": { key:"comootd", title:"Looks by COMOOTD", deck:"The COMOOTD edit. Pilihan look dari tim kami untuk inspirasi mix & match kamu." },
-        "/looks/curators": { key:"curators", title:"Looks by Curators", deck:"Different people, different takes. Temukan look dari kurator dengan style dan sudut pandangnya sendiri." },
-        "/products": { key:"products", title:"Products", deck:"Find your next piece. Explore produk berdasarkan kategori, warna, dan budget." },
-        "/journal": { key:"journal", title:"Style Journal", deck:"A little styling insight. Ide warna, proporsi, dan mix & match untuk look berikutnya." }
+        "/looks": { key:"looks", title:"All Looks", deck:"Kumpulan look dari tim COMOOTD dan kurator komunitas, lengkap dengan rincian item dan tautan langsung ke toko." },
+        "/looks/comootd": { key:"comootd", title:"Looks by COMOOTD", deck:"Pilihan outfit dari tim COMOOTD untuk referensi padu padan harian." },
+        "/looks/curators": { key:"curators", title:"Looks by Curators", deck:"Kurasi outfit dari kurator komunitas dengan karakter gaya dan referensi postur masing-masing." },
+        "/products": { key:"products", title:"Products", deck:"Temukan item fashion pilihan berdasarkan kategori, warna, marketplace, dan rentang harga." },
+        "/journal": { key:"journal", title:"Style Journal", deck:"Catatan padu padan, proporsi, dan panduan memilih item untuk referensi outfit harian." }
       };
       if (entries[pathname]) return entries[pathname];
       const styleMatch = pathname.match(/^\/styles\/([a-z0-9]+(?:-[a-z0-9]+)*)$/);
       if (styleMatch) {
         const style = (getState().styleTags || []).map((item) => typeof item === "string" ? item : item?.name).find((name) => slugify(name) === styleMatch[1]);
-        if (style) return { key:"style", styleName:style, title:`${style} Looks`, deck:`Explore look ${style} dari COMOOTD dan para kurator, lengkap dengan detail produk dan link ke toko.` };
+        if (style) return { key:"style", styleName:style, title:`${style} Looks`, deck:`Kumpulan look ${style} dari COMOOTD dan kurator komunitas, lengkap dengan detail produk dan tautan ke toko.` };
       }
       return null;
     }
@@ -125,7 +125,7 @@
     }
 
     function routeBar() {
-      return `<header class="catalogue-route-bar"><a class="catalogue-route-brand" href="/" data-close-catalogue-route><img src="/assets/branding/comootd-wordmark-sisip-v1.png" width="540" height="180" alt="COMOOTD" decoding="async" /></a><a class="catalogue-route-back" href="/" data-close-catalogue-route>← Back to home</a></header>`;
+      return `<header class="catalogue-route-bar"><a class="catalogue-route-brand" href="/" data-close-catalogue-route><img src="/assets/branding/comootd-wordmark-sisip-v1.png" width="540" height="180" alt="COMOOTD" decoding="async" /></a><a class="catalogue-route-back" href="/" data-close-catalogue-route>← Beranda</a></header>`;
     }
 
     function lookCard(entry) {
@@ -168,7 +168,7 @@
       const searchBar = `<div class="catalogue-toolbar"><div class="catalogue-search-box">${SEARCH_ICON}<input type="search" data-directory-filter="q" value="${esc(filters.q)}" placeholder="${placeholder}" aria-label="Cari katalog" /></div><button class="catalogue-filter-toggle${filtersOpen || advCount > 0 ? " is-active" : ""}" type="button" data-toggle-directory-filters aria-expanded="${String(filtersOpen)}">${FILTER_ICON}<span>Filter</span>${advCount > 0 ? `<b class="filter-badge">${advCount}</b>` : ""}</button>${anyActive ? `<button class="catalogue-reset-chip" type="button" data-reset-directory-filters aria-label="Reset semua filter">Reset</button>` : ""}</div>`;
       const panelInner = route.key === "products"
         ? `<label><span>Gender</span><select data-directory-filter="gender"><option value="all">Semua gender</option><option value="Pria"${filters.gender === "Pria" ? " selected" : ""}>Pria</option><option value="Wanita"${filters.gender === "Wanita" ? " selected" : ""}>Wanita</option><option value="Uniseks"${filters.gender === "Uniseks" ? " selected" : ""}>Uniseks</option></select></label><label><span>Kategori</span><select data-directory-filter="category"><option value="all">Semua kategori</option>${Object.entries(productCategories).map(([value,label]) => `<option value="${value}"${filters.category === value ? " selected" : ""}>${label}</option>`).join("")}</select></label><label><span>Marketplace</span><select data-directory-filter="marketplace"><option value="all">Semua marketplace</option>${Object.entries(marketplaces).map(([value,item]) => `<option value="${value}"${filters.marketplace === value ? " selected" : ""}>${esc(item.label)}</option>`).join("")}</select></label><label><span>Harga</span><select data-directory-filter="price"><option value="all">Semua harga</option><option value="under100"${filters.price === "under100" ? " selected" : ""}>Di bawah Rp100 ribu</option><option value="100to250"${filters.price === "100to250" ? " selected" : ""}>Rp100–250 ribu</option><option value="250to500"${filters.price === "250to500" ? " selected" : ""}>Rp250–500 ribu</option><option value="over500"${filters.price === "over500" ? " selected" : ""}>Di atas Rp500 ribu</option></select></label>`
-        : `<label><span>Gender</span><select data-directory-filter="gender"><option value="all">Semua gender</option><option value="Pria"${filters.gender === "Pria" ? " selected" : ""}>Pria</option><option value="Wanita"${filters.gender === "Wanita" ? " selected" : ""}>Wanita</option><option value="Uniseks"${filters.gender === "Uniseks" ? " selected" : ""}>Uniseks</option></select></label><label><span>Gaya</span><select data-directory-filter="style"><option value="all">Semua style</option>${styles.map((style) => `<option value="${esc(style)}"${filters.style === style ? " selected" : ""}>${esc(style)}</option>`).join("")}</select></label><label><span>Urutkan</span><select data-directory-filter="sort"><option value="popular"${filters.sort === "popular" ? " selected" : ""}>Paling populer</option><option value="newest"${filters.sort === "newest" ? " selected" : ""}>Terbaru</option><option value="az"${filters.sort === "az" ? " selected" : ""}>A–Z</option></select></label>`;
+        : `<label><span>Gender</span><select data-directory-filter="gender"><option value="all">Semua gender</option><option value="Pria"${filters.gender === "Pria" ? " selected" : ""}>Pria</option><option value="Wanita"${filters.gender === "Wanita" ? " selected" : ""}>Wanita</option><option value="Uniseks"${filters.gender === "Uniseks" ? " selected" : ""}>Uniseks</option></select></label><label><span>Style</span><select data-directory-filter="style"><option value="all">Semua style</option>${styles.map((style) => `<option value="${esc(style)}"${filters.style === style ? " selected" : ""}>${esc(style)}</option>`).join("")}</select></label><label><span>Urutkan</span><select data-directory-filter="sort"><option value="popular"${filters.sort === "popular" ? " selected" : ""}>Paling populer</option><option value="newest"${filters.sort === "newest" ? " selected" : ""}>Terbaru</option><option value="az"${filters.sort === "az" ? " selected" : ""}>A–Z</option></select></label>`;
       return `${searchBar}${quickPillsMarkup(route, styles)}<div class="catalogue-filter" data-directory-filters${filtersOpen ? "" : " hidden"}>${panelInner}</div>`;
     }
 
@@ -194,7 +194,7 @@
     function setMetaContent(id, value) { const node = doc.getElementById(id); if (node) node.setAttribute("content", value); }
     function updateMetadata(route) {
       const canonical = new URL(pager.canonical());
-      const title = `${route.title} — COMOOTD${pager.page()>1 ? ` · Page ${pager.page()}` : ""}`;
+      const title = `${route.title} | COMOOTD${pager.page()>1 ? ` · Page ${pager.page()}` : ""}`;
       doc.title = title;
       doc.getElementById("pageTitle")?.replaceChildren(title);
       doc.getElementById("canonicalUrl")?.setAttribute("href", canonical.href);

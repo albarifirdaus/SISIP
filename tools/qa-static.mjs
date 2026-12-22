@@ -372,7 +372,7 @@ try {
       ASSETS:{ fetch:async () => new Response(index, { headers:{ "content-type":"text/html" } }) }
     });
     const html = await response.text();
-    check(response.status === 200 && html.includes("Clean Style — Outfit &amp; Produk Kurasi Indonesia | COMOOTD"), "Worker gagal merender metadata landing page style");
+    check(response.status === 200 && html.includes("Clean Style: Outfit &amp; Produk Kurasi Indonesia | COMOOTD"), "Worker gagal merender metadata landing page style");
     check(String(response.headers.get("x-robots-tag") || "").startsWith("noindex, nofollow"), "Landing page staging tidak dilindungi noindex");
     const articleResponse = await workerModule.default.fetch(new Request("https://preview.comootd.test/journal/artikel-curator"), {
       SUPABASE_URL:"https://example.supabase.co",

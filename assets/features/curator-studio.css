@@ -1189,6 +1189,38 @@
 @media (max-width:760px) {
   .curator-pop-panel { left:0; right:auto; width:min(320px, calc(100vw - 2.2rem)); }
 }
+.curator-home-sub {
+  margin:.38rem 0 0;
+  max-width:52ch;
+  color:#4b5563;
+  font-size:.86rem;
+  line-height:1.5;
+}
+.curator-onboard-benefits {
+  list-style:none;
+  margin:0 0 1.25rem;
+  padding:0;
+  display:grid;
+  gap:.55rem;
+}
+.curator-onboard-benefits li {
+  display:grid;
+  gap:.18rem;
+  padding:.72rem .9rem;
+  border:1px solid #d1d5db;
+  border-radius:12px;
+  background:#f8f8f7;
+}
+.curator-onboard-benefits strong {
+  color:#111111;
+  font-size:.82rem;
+  font-weight:700;
+}
+.curator-onboard-benefits span {
+  color:#4b5563;
+  font-size:.78rem;
+  line-height:1.45;
+}
 @media (prefers-reduced-motion: reduce) {
   .curator-card-media img { transition:none; }
   .curator-toast { transition:none; }
