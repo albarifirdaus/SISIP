@@ -87,6 +87,18 @@
     return data?.publicUrl || "";
   }
 
+  function normalizeStoredMediaPath(value) {
+    const raw = String(value || "").trim();
+    if (!raw) return "";
+    const marker = `/storage/v1/object/public/${bucket}/`;
+    const idx = raw.indexOf(marker);
+    if (idx >= 0) {
+      const after = raw.slice(idx + marker.length).split(/[?#]/)[0];
+      try { return decodeURIComponent(after).replace(/^\/+/, ""); } catch { return after.replace(/^\/+/, ""); }
+    }
+    return raw;
+  }
+
   function controlledList(value, options, { max = 3, aliases = new Map(), label = "Tag" } = {}) {
     const source = Array.isArray(value) ? value : String(value || "").split(/[,;\n|]/);
     const canonical = new Map(options.map((item) => [item.toLowerCase(), item]));
@@ -1417,14 +1429,19 @@
     const galleryFiles = Array.isArray(input?.galleryFiles) ? input.galleryFiles : [];
     if (!rawByPosition.size && (input?.coverFile || input?.cover_file)) rawByPosition.set(1, { file: input.coverFile || input.cover_file, aspect: input.coverAspect || input.cover_aspect || "portrait" });
     if (!rawByPosition.size && galleryFiles.length) galleryFiles.slice(0, 3).forEach((file, index) => rawByPosition.set(index + 1, { file, aspect: index === 0 ? (input?.coverAspect || input?.cover_aspect || "portrait") : "portrait" }));
-    if (!existingByPosition.size && fallbackCoverPath) existingByPosition.set(1, { image_path: fallbackCoverPath, path: fallbackCoverPath, alt_text: "" });
+    const normalizedFallbackCover = normalizeStoredMediaPath(fallbackCoverPath);
+    if (!existingByPosition.size && normalizedFallbackCover) existingByPosition.set(1, { image_path: normalizedFallbackCover, path: normalizedFallbackCover, alt_text: "" });
+    const hasExplicitGallery = rawByPosition.size > 0;
 
     const entries = [];
     for (let position = 1; position <= 3; position += 1) {
       const supplied = rawByPosition.get(position);
       const existing = existingByPosition.get(position);
-      const currentPath = String(supplied?.currentPath || supplied?.current_path || supplied?.path || supplied?.imagePath || existing?.image_path || existing?.path || "").trim();
-      const file = supplied?.file || (position === 1 ? input?.coverFile || input?.cover_file || null : null);
+      if (hasExplicitGallery && !supplied) continue;
+      const suppliedPath = normalizeStoredMediaPath(supplied?.currentPath || supplied?.current_path || supplied?.path || supplied?.imagePath || "");
+      const existingPath = normalizeStoredMediaPath(existing?.image_path || existing?.path || "");
+      const currentPath = suppliedPath || (!hasExplicitGallery ? existingPath : "");
+      const file = supplied?.file || (!hasExplicitGallery && position === 1 ? input?.coverFile || input?.cover_file || null : null);
       if (!file && !currentPath) continue;
       entries.push({
         position,
@@ -1434,7 +1451,7 @@
         alt: String(supplied?.alt || supplied?.altText || supplied?.alt_text || existing?.alt_text || existing?.alt || "").trim().slice(0, 250)
       });
     }
-    return { entries, hasExplicitGallery: rawByPosition.size > 0 };
+    return { entries, hasExplicitGallery };
   }
 
   async function uploadLookGallery({ input, lookId, existingMedia, fallbackCoverPath, upload }) {
@@ -1933,7 +1950,7 @@
         upload: (file, aspect) => uploadCuratorImage(file, "looks", id, aspect)
       });
       uploadedPaths = galleryResult.uploadedPaths;
-      const coverPath = galleryResult.media[0]?.image_path || existing.cover_image_path || null;
+      const coverPath = normalizeStoredMediaPath(galleryResult.media[0]?.image_path || existing.cover_image_path || "") || null;
       const { data, error } = await db.rpc("save_contributor_look_v2", {
         // Generate the UUID client-side so the Storage path and database row
         // always describe the same look on first publish.
@@ -1963,8 +1980,8 @@
       }
       await replaceLookGallery(db, id, galleryResult.media, { shouldWrite: galleryResult.hasExplicitGallery || galleryResult.hasChanges });
       if (galleryResult.hasExplicitGallery || galleryResult.hasChanges) {
-        const previousPaths = [...(existing.look_media || []).map((item) => item.image_path), existing.cover_image_path].filter(Boolean);
-        const nextPaths = new Set(galleryResult.media.map((item) => item.image_path));
+        const previousPaths = [...(existing.look_media || []).map((item) => normalizeStoredMediaPath(item.image_path)), normalizeStoredMediaPath(existing.cover_image_path)].filter(Boolean);
+        const nextPaths = new Set([coverPath, ...galleryResult.media.map((item) => normalizeStoredMediaPath(item.image_path))].filter(Boolean));
         await removeLookStoragePaths(previousPaths.filter((path) => !nextPaths.has(path)), async (path) => {
           const ownedPath = ownedCuratorPath(current.user.id, path);
           if (ownedPath) await removeImages([ownedPath]);
@@ -2577,8 +2594,8 @@
       if (excerptError) throw excerptError;
       await replaceLookGallery(db, id, galleryResult.media, { shouldWrite: galleryResult.hasExplicitGallery || galleryResult.hasChanges });
       if (galleryResult.hasExplicitGallery || galleryResult.hasChanges) {
-        const previousPaths = [...(existing.look_media || []).map((item) => item.image_path), existing.cover_image_path].filter(Boolean);
-        const nextPaths = new Set(galleryResult.media.map((item) => item.image_path));
+        const previousPaths = [...(existing.look_media || []).map((item) => normalizeStoredMediaPath(item.image_path)), normalizeStoredMediaPath(existing.cover_image_path)].filter(Boolean);
+        const nextPaths = new Set([normalizeStoredMediaPath(nextCoverPath), ...galleryResult.media.map((item) => normalizeStoredMediaPath(item.image_path))].filter(Boolean));
         await removeLookStoragePaths(previousPaths.filter((path) => !nextPaths.has(path)), (path) => removeOwnedMedia("looks", id, path));
       }
       return id;

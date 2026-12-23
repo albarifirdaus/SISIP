@@ -252,13 +252,24 @@
     if (value === true) return true;
     return ["1", "true", "yes", "on"].includes(compact(value).toLowerCase());
   }
+  function stripPublicMediaPrefix(value) {
+    const raw = compact(value);
+    if (!raw) return "";
+    const marker = "/storage/v1/object/public/sisip-media/";
+    const idx = raw.indexOf(marker);
+    if (idx >= 0) {
+      const after = raw.slice(idx + marker.length).split(/[?#]/)[0];
+      try { return decodeURIComponent(after).replace(/^\/+/, ""); } catch { return after.replace(/^\/+/, ""); }
+    }
+    return raw;
+  }
   function normaliseGalleryEntry(raw, fallbackAspect = "portrait") {
     if (typeof raw === "string") {
-      const path = compact(raw);
+      const path = stripPublicMediaPrefix(raw);
       return path ? { path, aspect: imageAspect("", fallbackAspect), alt: "" } : null;
     }
     if (!raw || typeof raw !== "object") return null;
-    const path = compact(raw.path || raw.imagePath || raw.image_path || raw.url || raw.imageUrl || raw.image_url || raw.coverImage || raw.cover_image_path || "");
+    const path = stripPublicMediaPrefix(raw.path || raw.imagePath || raw.image_path || raw.currentPath || raw.current_path || raw.coverImagePath || raw.cover_image_path || raw.image || raw.url || raw.imageUrl || raw.image_url || raw.coverImage || "");
     if (!path) return null;
     return {
       id: compact(raw.id || raw.imageId || raw.image_id || ""),
@@ -268,7 +279,7 @@
     };
   }
   function normaliseLookGallery(raw = {}, coverImage = "", coverAspect = "portrait") {
-    const source = raw.gallery ?? raw.galleryImages ?? raw.gallery_images ?? raw.lookImages ?? raw.look_images ?? raw.images ?? [];
+    const source = raw.media ?? raw.gallery ?? raw.galleryImages ?? raw.gallery_images ?? raw.lookImages ?? raw.look_images ?? raw.images ?? [];
     const entries = Array.isArray(source) ? source : (Array.isArray(source?.images) ? source.images : asArray(source));
     const output = [];
     const paths = new Set();
@@ -278,8 +289,14 @@
       paths.add(normalised.path);
       output.push(normalised);
     };
-    if (coverImage) add({ path: coverImage, aspect: coverAspect, alt: raw.coverAlt || raw.cover_alt || raw.title || "" });
     entries.forEach(add);
+    if (coverImage) {
+      const coverNormalised = normaliseGalleryEntry({ path: coverImage, aspect: coverAspect, alt: raw.coverAlt || raw.cover_alt || raw.title || "" }, coverAspect);
+      if (coverNormalised && !paths.has(coverNormalised.path)) {
+        paths.add(coverNormalised.path);
+        output.unshift(coverNormalised);
+      }
+    }
     return output.slice(0, 3);
   }
   function initials(value) {
@@ -368,9 +385,9 @@
   }
   function normaliseLook(raw = {}) {
     const creator = raw.creator || raw.contributor || raw.contributor_profile || raw.contributor_profiles || null;
-    const coverImage = raw.coverImage || raw.cover_image_path || raw.cover_image || "";
+    const coverPath = stripPublicMediaPrefix(raw.coverImagePath || raw.cover_image_path || raw.coverImage || raw.cover_image || "");
     const coverAspect = imageAspect(raw.coverAspect || raw.cover_aspect || raw.coverImageAspect || raw.cover_image_aspect, "portrait");
-    const gallery = normaliseLookGallery(raw, coverImage, coverAspect);
+    const gallery = normaliseLookGallery(raw, coverPath, coverAspect);
     return {
       raw,
       id: String(raw.id || ""),
@@ -382,7 +399,8 @@
       styles: normaliseLookStyleTags(raw.styles || raw.styleTags || raw.style_tags, 3),
       gender: compact(raw.gender || "Uniseks") || "Uniseks",
       tone: compact(raw.tone || raw.mood || ""),
-      coverImage: coverImage || gallery[0]?.path || "",
+      coverImage: coverPath || gallery[0]?.path || "",
+      coverImagePath: coverPath || gallery[0]?.path || "",
       coverAspect,
       coverAlt: compact(raw.coverAlt || raw.cover_alt || raw.title || ""),
       gallery,
@@ -1111,7 +1129,10 @@
   function initMultiPhotoGallery(form, editing = null) {
     if (!form) return;
     if (!Array.isArray(form._curatorPhotos)) {
-      form._curatorPhotos = asArray(editing?.gallery).slice(0, 3).map((entry) => {
+      const source = asArray(editing?.gallery).length
+        ? asArray(editing.gallery)
+        : (editing?.coverImagePath || editing?.coverImage ? [{ path: editing.coverImagePath || editing.coverImage, aspect: "portrait", alt: editing.coverAlt || "" }] : []);
+      form._curatorPhotos = source.slice(0, 3).map((entry) => {
         const item = normaliseGalleryEntry(entry, "portrait");
         return item?.path ? { file: null, rawFile: null, path: item.path, aspect: "portrait", alt: item.alt || "", previewUrl: publicImage(item.path), skippedCrop: true } : null;
       }).filter(Boolean);
@@ -1350,18 +1371,22 @@
   }
   function collectGalleryPayload(form) {
     const photos = asArray(form?._curatorPhotos).slice(0, 3);
-    const gallery = photos.map((entry, index) => ({
-      sortOrder: index + 1,
-      role: index === 0 ? "cover" : "gallery",
-      file: entry.file || null,
-      aspect: "portrait",
-      currentPath: entry.path || "",
-      path: entry.path || "",
-      alt: entry.alt || ""
-    })).filter((entry) => entry.file || entry.path);
+    const gallery = photos.map((entry, index) => {
+      const normalizedPath = stripPublicMediaPrefix(entry.path || "");
+      return {
+        sortOrder: index + 1,
+        role: index === 0 ? "cover" : "gallery",
+        file: entry.file || null,
+        aspect: "portrait",
+        currentPath: normalizedPath,
+        path: normalizedPath,
+        alt: entry.alt || ""
+      };
+    }).filter((entry) => entry.file || entry.path);
     const cover = gallery[0] || null;
     return {
       coverFile: cover?.file || null,
+      currentCoverPath: cover?.path || "",
       coverAspect: "portrait",
       galleryFiles: gallery.map((entry) => entry.file).filter(Boolean),
       gallery
